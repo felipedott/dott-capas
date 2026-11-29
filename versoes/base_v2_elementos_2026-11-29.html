@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de capas · Dott Watch Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0f1512; --card:#18211c; --line:#26352d; --text:#e9efe9; --muted:#8fa196; --green:#4caf7d; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+h1 { font-size:20px; font-weight:600; margin-bottom:4px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+button, select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; }
+button:hover { border-color:var(--green); }
+button.pri { background:var(--green); color:#0b1a12; border-color:var(--green); font-weight:600; }
+button.danger:hover { border-color:#e5634d; color:#e5634d; }
+input[type=text] { background:#0f1512; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; font-size:13px; width:100%; }
+input[type=text]:focus { outline:none; border-color:var(--green); }
+
+.video { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:12px; align-items:end; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:6px; }
+.video label, .f { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.hint { color:var(--muted); font-size:12px; margin:6px 2px 16px; }
+.hint code { color:var(--green); }
+.match { width:100%; border-collapse:collapse; margin-bottom:18px; font-size:13px; }
+.match th, .match td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+.match th { color:var(--green); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+.tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.status { min-height:20px; font-size:12px; color:var(--green); margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
+.cover { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.cover h2 { font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cover h2 select { max-width:68%; }
+canvas.main { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; background:#161616; display:block; }
+.drop { border:1px dashed var(--line); border-radius:8px; padding:8px; margin:10px 0 6px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.row { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0; }
+.row input[type=range] { width:100%; }
+.txt { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:8px 0; }
+.f { margin:6px 0; }
+.pv { display:flex; gap:12px; align-items:flex-end; margin-top:10px; font-size:11px; color:var(--muted); }
+.pv canvas { border-radius:3px; display:block; }
+.ttl { margin-top:10px; padding:8px 10px; background:#0f1512; border-radius:8px; font-size:13px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.size { font-size:11px; color:var(--muted); margin-top:6px; min-height:14px; }
+
+dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:0; width:min(900px,94vw); margin:auto; }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+.mhead { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+.mhead h2 { font-size:16px; }
+.mbody { display:grid; grid-template-columns:260px 1fr; min-height:380px; }
+.mlist { border-right:1px solid var(--line); max-height:60vh; overflow:auto; padding:8px; }
+.mlist button { display:block; width:100%; text-align:left; margin-bottom:4px; background:transparent; border-color:transparent; }
+.mlist button.on { background:#0f1512; border-color:var(--green); }
+.medit { padding:14px; display:flex; flex-direction:column; gap:6px; }
+.mfoot { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 16px; border-top:1px solid var(--line); }
+.mmsg { font-size:12px; color:var(--green); }
+canvas.main { outline:none; touch-action:none; }
+details.els { margin:10px 0 0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+details.els summary { cursor:pointer; font-size:12px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.pal { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); gap:6px; margin:10px 0 8px; }
+.pal button { padding:3px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); background:#0f1512; }
+.pal img { width:64px; height:44px; display:block; }
+.ll { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; font-size:12px; color:var(--muted); }
+.ll button { padding:4px 9px; font-size:12px; }
+.ll button.on { border-color:var(--green); color:var(--green); }
+.lact { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+.lact button { padding:4px 9px; font-size:12px; }
+.lprops.off { opacity:.4; pointer-events:none; }
+.sw { display:flex; gap:6px; align-items:center; margin:4px 0 6px; }
+.sw button { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid var(--line); }
+.sw input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; border-radius:6px; }
+.row.chk { grid-template-columns:110px 1fr; }
+.help { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5; }
+@media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<h1>Gerador de capas · Dott Watch Lab</h1>
+<p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto), título grande com a barra verde e, se precisar, setas, linhas e círculos. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
+
+<div class="video">
+  <label>Marca e modelo<input type="text" id="vModelo" placeholder="ex.: Seiko SSB481"></label>
+  <label>Preço no Brasil (R$)<input type="text" id="vBr" placeholder="ex.: 2.499"></label>
+  <label>Preço fora (US$)<input type="text" id="vUs" placeholder="ex.: 299"></label>
+  <button id="newBtn">Novo vídeo</button>
+</div>
+<p class="hint">Use <code>{modelo}</code>, <code>{preco_br}</code> e <code>{preco_us}</code> dentro dos textos e títulos. Variável sem valor continua aparecendo entre chaves, para você notar que falta preencher.</p>
+
+<table class="match" id="match"></table>
+
+<div class="tools">
+  <label><input type="checkbox" id="guides" checked> mostrar zonas proibidas (duração e capítulos)</label>
+  <button id="sameBtn">Usar a foto da capa A nas 3</button>
+  <button id="mgrBtn">Gerenciar conceitos</button>
+  <button id="saveBtn">Salvar projeto (JSON)</button>
+  <button id="openBtn">Abrir projeto (JSON)</button>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+  <button class="pri" id="allBtn">Baixar as 3 capas</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<div class="grid" id="grid"></div>
+
+<dialog id="mgr">
+  <div class="mhead"><h2>Gerenciar conceitos</h2><button id="mClose">Fechar</button></div>
+  <div class="mbody">
+    <div class="mlist" id="mList"></div>
+    <div class="medit" id="mEdit">
+      <label class="f">Nome interno<input type="text" id="mName"></label>
+      <label class="f">Texto da capa, linha 1<input type="text" id="mL0"></label>
+      <label class="f">Linha 2<input type="text" id="mL1"></label>
+      <label class="f">Linha 3<input type="text" id="mL2"></label>
+      <label class="f">Título do vídeo<input type="text" id="mTitle"></label>
+      <label class="f">Ângulo testado<input type="text" id="mAngle"></label>
+      <div><button class="danger" id="mDel">Apagar este conceito</button></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button id="mAdd">Novo conceito</button>
+    <button id="mExp">Exportar JSON</button>
+    <button id="mImp">Importar JSON</button>
+    <button id="mReset">Restaurar padrão</button>
+    <input type="file" id="mFile" accept=".json,application/json" hidden>
+    <span class="mmsg" id="mMsg"></span>
+  </div>
+</dialog>
+
+<script>
+const W = 1920, H = 1080;
+const FONT = '"Anton","Impact","Arial Black",sans-serif';
+const GREEN = '#3daa78';
+const SLOTS = ['A','B','C'];
+const NUM_KEYS = ['z','ox','oy','dim','ts'];
+const CUSTOM = '__custom';
+const LS_KEY = 'dottwatch.capas.biblioteca.v1';
+const $ = id => document.getElementById(id);
+
+/* ---------- biblioteca de conceitos ---------- */
+const DEFAULT_LIB = [
+  { id:'injusticiado', name:'Injustiçado', lines:['INJUSTIÇADO','',''], title:'{modelo}: o injustiçado, review completo', angle:'Opinião contra o consenso' },
+  { id:'podia', name:'Podia ser melhor', lines:['PODIA','SER','MELHOR'], title:'{modelo}: o que ele acerta e o que podia ser melhor', angle:'Contras honestos' },
+  { id:'preco_br', name:'Preço no Brasil', lines:['{preco_br}','',''], title:'Esse relógio custa {preco_br} no Brasil. Será que vale?', angle:'Preço no Brasil' },
+  { id:'preco_us', name:'Preço lá fora', lines:['{preco_us}','LÁ FORA',''], title:'{modelo}: {preco_us} lá fora e {preco_br} aqui. Vale a diferença?', angle:'Diferença de preço entre Brasil e exterior' },
+  { id:'vale', name:'Vale a pena?', lines:['VALE A','PENA?',''], title:'{modelo} vale a pena? Review completo', angle:'Pergunta direta' },
+  { id:'errei', name:'Errei?', lines:['ERREI?','',''], title:'Achei que o {modelo} seria uma decepção. Será que errei?', angle:'Reviravolta pessoal' },
+  { id:'incomoda', name:'O que me incomoda', lines:['O QUE ME','INCOMODA',''], title:'{modelo}: o que me incomoda nele', angle:'Contras primeiro' },
+  { id:'custo', name:'Melhor custo-benefício', lines:['MELHOR','CUSTO','BENEFÍCIO'], title:'{modelo}: o melhor custo-benefício da faixa?', angle:'Valor pelo dinheiro' },
+  { id:'arrependi', name:'Comprei e me arrependi?', lines:['COMPREI E','ME ARREPENDI?',''], title:'Comprei o {modelo} e me arrependi?', angle:'Confissão de compra' },
+  { id:'ninguem', name:'Ninguém lembra', lines:['O RELÓGIO','QUE NINGUÉM','LEMBRA'], title:'{modelo}: o relógio que ninguém lembra', angle:'Curiosidade sobre o esquecido' },
+  { id:'honesto', name:'Sem filtro', lines:['SEM','FILTRO',''], title:'{modelo}: review honesto, sem filtro', angle:'Autoridade e honestidade' },
+  { id:'superestimado', name:'Superestimado?', lines:['SUPER','ESTIMADO?',''], title:'{modelo} é superestimado? Minha opinião sincera', angle:'Opinião contra o hype' }
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function cleanLib(a) {
+  if (!Array.isArray(a)) return null;
+  return a.filter(o => o && typeof o === 'object').map(o => ({
+    id: String(o.id || uid()),
+    name: String(o.name || 'Sem nome').slice(0, 60),
+    lines: [0,1,2].map(i => String((Array.isArray(o.lines) && o.lines[i]) || '')),
+    title: String(o.title || ''),
+    angle: String(o.angle || '')
+  }));
+}
+function loadLib() {
+  const raw = lsGet(LS_KEY);
+  if (raw) { try { const c = cleanLib(JSON.parse(raw)); if (c) return c; } catch (e) {} }
+  return clone(DEFAULT_LIB);
+}
+let lib = loadLib();
+function saveLib() { return lsSet(LS_KEY, JSON.stringify(lib)); }
+
+/* ---------- variáveis ---------- */
+function vars() {
+  const money = (v, p) => { v = v.trim().replace(/^(R\$|US\$|\$)\s*/i, ''); return v ? p + ' ' + v : ''; };
+  return { modelo: $('vModelo').value.trim(), preco_br: money($('vBr').value, 'R$'), preco_us: money($('vUs').value, 'US$') };
+}
+function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|preco_br|preco_us)\}/g, (m, k) => v[k] || m); }
+
+/* ---------- estado ---------- */
+const state = {};
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], title:'', angle:'', layers:[], sel:-1 });
+for (const id of SLOTS) state[id] = blankCard();
+const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
+let showGuides = true;
+let statusTimer = null;
+function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function slug(t, fallback) {
+  const s = String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9$-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return s || fallback;
+}
+
+/* ---------- UI dos cartões ---------- */
+function fillSelects() {
+  for (const id of SLOTS) {
+    const sel = $('sel' + id); sel.innerHTML = '';
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add(CUSTOM, 'Personalizado (em branco)');
+    for (const c of lib) add(c.id, c.name);
+    sel.value = lib.some(c => c.id === state[id].cid) ? state[id].cid : CUSTOM;
+  }
+}
+function syncUI(id) {
+  const s = state[id];
+  $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
+  $('side' + id).value = s.side;
+  for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
+  for (let i = 0; i < 3; i++) $('l' + i + id).value = s.lines[i];
+  $('t' + id).value = s.title; $('a' + id).value = s.angle;
+  syncLayerUI(id);
+}
+function applyConcept(id, cid) {
+  const s = state[id], c = lib.find(x => x.id === cid);
+  s.cid = c ? cid : CUSTOM;
+  s.lines = c ? c.lines.slice() : ['','',''];
+  s.title = c ? c.title : ''; s.angle = c ? c.angle : '';
+  syncUI(id); refresh(id);
+}
+function resolvedLines(s) { return s.lines.map(fill).filter(t => t.trim()); }
+
+function renderMatch() {
+  const t = $('match'); t.innerHTML = '';
+  const tr = document.createElement('tr');
+  for (const h of ['Par', 'Texto da capa', 'Título', 'Ângulo testado']) { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const id of SLOTS) {
+    const s = state[id], r = document.createElement('tr');
+    for (const v of [id, resolvedLines(s).join(' '), fill(s.title), fill(s.angle)]) { const td = document.createElement('td'); td.textContent = v; r.appendChild(td); }
+    t.appendChild(r);
+  }
+}
+function refresh(id) {
+  $('ttl' + id).textContent = fill(state[id].title);
+  renderMatch(); render(id);
+}
+function refreshAll() { for (const id of SLOTS) $('ttl' + id).textContent = fill(state[id].title); renderMatch(); renderAll(); }
+
+function build() {
+  const grid = $('grid');
+  for (const id of SLOTS) {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    el.innerHTML = `
+      <h2><span>Capa ${id}</span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
+      <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
+      <div class="drop"><span>Foto do relógio (sem texto)</span><input type="file" accept="image/*" id="file${id}"></div>
+      <div class="row"><span>Zoom</span><input type="range" min="80" max="300" value="100" data-id="${id}" data-k="z"><b id="v${id}z">100</b></div>
+      <div class="row"><span>Foto X</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="ox"><b id="v${id}ox">0</b></div>
+      <div class="row"><span>Foto Y</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="oy"><b id="v${id}oy">0</b></div>
+      <div class="row"><span>Escurecer fundo</span><input type="range" min="0" max="60" value="0" data-id="${id}" data-k="dim"><b id="v${id}dim">0</b></div>
+      <div class="row"><span>Tamanho texto</span><input type="range" min="50" max="130" value="100" data-id="${id}" data-k="ts"><b id="v${id}ts">100</b></div>
+      <div class="row"><span>Texto à</span>
+        <select id="side${id}" data-id="${id}" data-k="side"><option value="left">esquerda</option><option value="right">direita</option></select><span></span></div>
+      <div class="txt">
+        <input type="text" id="l0${id}" data-id="${id}" data-line="0" placeholder="Linha 1">
+        <input type="text" id="l1${id}" data-id="${id}" data-line="1" placeholder="Linha 2">
+        <input type="text" id="l2${id}" data-id="${id}" data-line="2" placeholder="Linha 3">
+      </div>
+      <label class="f">Título do vídeo<input type="text" id="t${id}" data-id="${id}" data-f="title"></label>
+      <label class="f">Ângulo testado<input type="text" id="a${id}" data-id="${id}" data-f="angle"></label>
+      <details class="els" open>
+        <summary>Elementos (setas, linhas, círculos)</summary>
+        <div class="pal" id="pal${id}"></div>
+        <div class="ll" id="ll${id}"></div>
+        <div class="lact">
+          <button data-act="lup" data-id="${id}">Subir</button>
+          <button data-act="ldn" data-id="${id}">Descer</button>
+          <button data-act="ldup" data-id="${id}">Duplicar</button>
+          <button data-act="ldel" data-id="${id}" class="danger">Apagar</button>
+          <button data-act="lcopy" data-id="${id}">Copiar para as outras capas</button>
+        </div>
+        <div class="lprops" id="lp${id}">
+          <div class="sw" id="sw${id}">
+            <button data-act="sw" data-id="${id}" data-color="#3daa78" style="background:#3daa78" title="Verde da marca"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffffff" style="background:#ffffff" title="Branco"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffd400" style="background:#ffd400" title="Amarelo"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ff3b30" style="background:#ff3b30" title="Vermelho"></button>
+            <button data-act="sw" data-id="${id}" data-color="#111111" style="background:#111111" title="Preto"></button>
+            <input type="color" value="#3daa78" data-id="${id}" data-lp="color" title="Outra cor">
+          </div>
+          <div class="row"><span>Espessura</span><input type="range" min="4" max="80" value="26" data-id="${id}" data-lp="th"><b id="lpv${id}th">26</b></div>
+          <div class="row"><span>Contorno preto</span><input type="range" min="0" max="24" value="8" data-id="${id}" data-lp="ow"><b id="lpv${id}ow">8</b></div>
+          <div class="row"><span>Opacidade</span><input type="range" min="20" max="100" value="100" data-id="${id}" data-lp="op"><b id="lpv${id}op">100</b></div>
+          <div class="row"><span>Rotação</span><input type="range" min="-180" max="180" value="0" data-id="${id}" data-lp="rot"><b id="lpv${id}rot">0</b></div>
+          <div class="row chk"><span>Sombra</span><input type="checkbox" checked data-id="${id}" data-lp="shadow"></div>
+        </div>
+        <p class="help">Clique no elemento para selecionar e arraste para mover. Os cantos redimensionam (Shift mantém a proporção) e a bolinha acima gira (Shift trava em 15 graus). Delete apaga e as setas do teclado movem, com o canvas selecionado.</p>
+      </details>
+      <div class="pv">
+        <div><canvas id="p120${id}" width="120" height="68"></canvas>120 px (celular)</div>
+        <div><canvas id="p240${id}" width="240" height="135"></canvas>240 px (lateral)</div>
+        <button data-dl="${id}">Baixar JPG</button>
+      </div>
+      <div class="size" id="size${id}"></div>
+      <div class="ttl"><span id="ttl${id}"></span><button data-copy="${id}">Copiar título</button></div>`;
+    grid.appendChild(el);
+  }
+  fillSelects();
+  grid.addEventListener('input', e => {
+    const t = e.target, id = t.dataset.id; if (!id) return;
+    if (t.dataset.k === 'concept') { applyConcept(id, t.value); return; }
+    if (t.dataset.lp) { setLayerProp(id, t); return; }
+    const s = state[id];
+    if (t.dataset.k) {
+      const k = t.dataset.k;
+      s[k] = (k === 'side') ? t.value : +t.value;
+      const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
+    }
+    if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
+    if (t.dataset.f) s[t.dataset.f] = t.value;
+    refresh(id);
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dl) exportOne(b.dataset.dl);
+    if (b.dataset.copy) copyTitle(b);
+    if (b.dataset.act) layerAction(b);
+  });
+  for (const id of SLOTS) {
+    buildPalette(id); setupCanvasEdit(id);
+    $('file' + id).addEventListener('change', e => loadFile(id, e.target.files[0]));
+    const cv = $('cv' + id);
+    cv.addEventListener('dragover', e => e.preventDefault());
+    cv.addEventListener('drop', e => { e.preventDefault(); loadFile(id, e.dataTransfer.files[0]); });
+  }
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', refreshAll);
+  $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
+  $('sameBtn').addEventListener('click', () => {
+    if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
+    for (const id of ['B', 'C']) state[id].img = state.A.img;
+    renderAll();
+  });
+  $('allBtn').addEventListener('click', async () => {
+    for (const id of SLOTS) { await exportOne(id); await new Promise(r => setTimeout(r, 400)); }
+  });
+  $('newBtn').addEventListener('click', newVideo);
+  $('saveBtn').addEventListener('click', saveProject);
+  $('openBtn').addEventListener('click', () => $('openFile').click());
+  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
+  for (const id of SLOTS) applyConcept(id, DEFAULT_PICK[id]);
+}
+
+async function copyTitle(b) {
+  const txt = fill(state[b.dataset.copy].title);
+  try { await navigator.clipboard.writeText(txt); }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (__) {} ta.remove();
+  }
+  const old = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = old, 1200);
+}
+
+function loadFile(id, f) {
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => { state[id].img = img; render(id); };
+  img.onerror = () => setStatus('Não consegui abrir essa imagem.');
+  img.src = URL.createObjectURL(f);
+}
+
+/* ---------- desenho ---------- */
+function drawPhoto(x, s) {
+  x.fillStyle = '#161616'; x.fillRect(0, 0, W, H);
+  if (s.img) {
+    const sc = Math.max(W / s.img.width, H / s.img.height) * s.z / 100;
+    const w = s.img.width * sc, h = s.img.height * sc;
+    let dx = (W - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
+    if (w >= W) dx = Math.min(0, Math.max(W - w, dx));
+    if (h >= H) dy = Math.min(0, Math.max(H - h, dy));
+    x.drawImage(s.img, dx, dy, w, h);
+  } else {
+    x.fillStyle = '#26352d'; x.font = `60px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('SOLTE A FOTO DO RELÓGIO AQUI', W / 2, H / 2); x.textAlign = 'left';
+  }
+  if (s.dim > 0) { x.fillStyle = `rgba(0,0,0,${s.dim / 100})`; x.fillRect(0, 0, W, H); }
+}
+
+function drawText(x, s) {
+  const lines = resolvedLines(s).map(t => t.toLocaleUpperCase('pt-BR'));
+  if (!lines.length) return;
+  // o limite vale para o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
+  const maxW = lines.length === 1 ? W * 0.53 : W * 0.44;
+  x.font = `100px ${FONT}`;
+  const capR = x.measureText('H').actualBoundingBoxAscent / 100;
+  const extra = capR * 0.16 + capR * 0.2 + 0.11;
+  let fs = 330 * s.ts / 100;
+  for (const t of lines) { const w = x.measureText(t).width / 100; if (w > 0) fs = Math.min(fs, maxW / (w + extra)); }
+  x.font = `${fs}px ${FONT}`;
+  const cap = x.measureText('H').actualBoundingBoxAscent;
+  const gap = cap * 0.26;  // respiro maior que o contorno (11% da fonte) para linhas nao se cobrirem
+  const total = lines.length * cap + (lines.length - 1) * gap;
+  const top = H * 0.5 - total / 2;
+  const lineW = Math.max(...lines.map(t => x.measureText(t).width));
+  const barW = cap * 0.16, pad = cap * 0.2;
+  const blockW = barW + pad + lineW + fs * 0.055;
+  const bx = s.side === 'left' ? 100 : W - 100 - blockW;
+  x.fillStyle = GREEN; x.fillRect(bx, top, barW, total);
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
+  const tx = bx + barW + pad;
+  x.font = `${fs}px ${FONT}`;
+  // primeiro todos os contornos (com sombra), depois todos os preenchimentos
+  lines.forEach((t, i) => {
+    const by = top + cap + i * (cap + gap);
+    x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
+    x.strokeStyle = '#000'; x.lineWidth = fs * 0.11;
+    x.strokeText(t, tx, by);
+  });
+  x.shadowColor = 'transparent';
+  x.fillStyle = '#fff';
+  lines.forEach((t, i) => x.fillText(t, tx, top + cap + i * (cap + gap)));
+}
+
+function drawGuides(x) {
+  x.save();
+  x.fillStyle = 'rgba(255,60,60,0.28)'; x.strokeStyle = 'rgba(255,60,60,0.9)'; x.lineWidth = 3;
+  x.fillRect(W - 300, H - 110, 300, 110); x.strokeRect(W - 300, H - 110, 300, 110);
+  x.fillRect(0, H - 60, 360, 60); x.strokeRect(0, H - 60, 360, 60);
+  x.restore();
+}
+
+function render(id, ui = true) {
+  const s = state[id];
+  const cv = $('cv' + id), x = cv.getContext('2d');
+  x.save();
+  x.clearRect(0, 0, W, H);
+  drawPhoto(x, s);
+  drawText(x, s);
+  for (const L of s.layers) drawLayer(x, L);
+  x.restore();
+  $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
+  $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
+  if (ui && showGuides) drawGuides(x);
+  if (ui && s.layers[s.sel]) drawSelection(x, s.layers[s.sel]);
+}
+function renderAll() { for (const id of SLOTS) render(id); }
+
+/* ---------- elementos: formas vetoriais ---------- */
+const GREEN_DEF = '#3daa78', HS = 28, ROT_D = 70;
+function starPath(w, h, points, inner) {
+  const p = new Path2D(), n = points * 2;
+  for (let i = 0; i < n; i++) {
+    const r = i % 2 ? inner : 1, a = -Math.PI / 2 + i * Math.PI / points;
+    const x = Math.cos(a) * r * w / 2, y = Math.sin(a) * r * h / 2;
+    i ? p.lineTo(x, y) : p.moveTo(x, y);
+  }
+  p.closePath(); return p;
+}
+function headAt(p, bx, by, dx, dy, len, hw) {
+  p.moveTo(bx - dy * hw, by + dx * hw); p.lineTo(bx + dx * len, by + dy * len); p.lineTo(bx + dy * hw, by - dx * hw); p.closePath();
+}
+function lineP(pts) { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); return p; }
+function arrowPoly(w, h, both) {
+  const a = -w / 2, b = w / 2, sh = h * 0.34, hl = Math.min(h, w * 0.45), p = new Path2D();
+  if (both) {
+    p.moveTo(a, 0); p.lineTo(a + hl, -h / 2); p.lineTo(a + hl, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2);
+    p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a + hl, sh / 2); p.lineTo(a + hl, h / 2);
+  } else {
+    p.moveTo(a, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2); p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a, sh / 2);
+  }
+  p.closePath(); return { fill: p };
+}
+const SHAPES = {
+  seta: { name: 'Seta', w: 420, h: 150, make: (w, h) => arrowPoly(w, h, false) },
+  setaDupla: { name: 'Seta dupla', w: 460, h: 150, make: (w, h) => arrowPoly(w, h, true) },
+  setaCurva: { name: 'Seta curva', w: 380, h: 260, th: 26, make(w, h, th) {
+    const hl = Math.max(th * 2.2, Math.min(w, h) * 0.28), hw = hl * 0.7;
+    const S = { x: -w / 2 + th / 2, y: h / 2 - th / 2 }, C = { x: -w / 2 + th / 2, y: -h / 2 + hw }, E = { x: w / 2 - hl, y: -h / 2 + hw };
+    let dx = E.x - C.x, dy = E.y - C.y; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    const line = new Path2D(); line.moveTo(S.x, S.y); line.quadraticCurveTo(C.x, C.y, E.x, E.y);
+    const fill = new Path2D(); headAt(fill, E.x, E.y, dx, dy, hl, hw);
+    return { line, fill };
+  } },
+  linha: { name: 'Linha', w: 520, h: 60, th: 26, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]) }) },
+  tracejada: { name: 'Tracejada', w: 520, h: 60, th: 24, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]), dash: [th * 0.9, th * 1.9] }) },
+  circulo: { name: 'Círculo', w: 220, h: 220, make(w, h) { const p = new Path2D(); p.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2); return { fill: p }; } },
+  anel: { name: 'Anel', w: 300, h: 300, th: 24, make(w, h, th) { const p = new Path2D(); p.ellipse(0, 0, Math.max(1, w / 2 - th / 2), Math.max(1, h / 2 - th / 2), 0, 0, Math.PI * 2); return { line: p }; } },
+  maoLivre: { name: 'À mão', w: 340, h: 260, th: 22, make(w, h, th) {
+    const rx = Math.max(1, w / 2 - th / 2) * 0.96, ry = Math.max(1, h / 2 - th / 2) * 0.96, pts = [], N = 90;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = -Math.PI * 0.55 + t * Math.PI * 2.14, k = 1 + 0.05 * Math.sin(a * 2 + 0.6) - 0.07 * t;
+      pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
+    }
+    return { line: lineP(pts) };
+  } },
+  retangulo: { name: 'Retângulo', w: 380, h: 240, th: 22, make(w, h, th) { const p = new Path2D(); p.rect(-w / 2 + th / 2, -h / 2 + th / 2, Math.max(1, w - th), Math.max(1, h - th)); return { line: p }; } },
+  sublinhado: { name: 'Sublinhado', w: 480, h: 70, th: 20, make(w, h, th) {
+    const p = new Path2D(); p.moveTo(-w / 2 + th / 2, h * 0.25); p.quadraticCurveTo(0, -h * 0.45, w / 2 - th / 2, -h * 0.05); return { line: p };
+  } },
+  colchete: { name: 'Colchete', w: 110, h: 320, th: 22, make: (w, h, th) => ({ line: lineP([[w / 2 - th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, h / 2 - th / 2], [w / 2 - th / 2, h / 2 - th / 2]]) }) },
+  x: { name: 'X', w: 220, h: 220, th: 30, make(w, h, th) {
+    const p = new Path2D(), a = -w / 2 + th / 2, b = w / 2 - th / 2, c = -h / 2 + th / 2, d = h / 2 - th / 2;
+    p.moveTo(a, c); p.lineTo(b, d); p.moveTo(b, c); p.lineTo(a, d); return { line: p };
+  } },
+  visto: { name: 'Visto', w: 240, h: 200, th: 34, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, h * 0.05], [-w * 0.12, h / 2 - th / 2], [w / 2 - th / 2, -h / 2 + th / 2]]) }) },
+  exclamacao: { name: 'Exclamação', w: 130, h: 300, make(w, h) {
+    const p = new Path2D(), bw = w * 0.4, r = w * 0.22, top = -h / 2, bot = h * 0.16;
+    p.moveTo(-bw / 2, top + bw / 2); p.arc(0, top + bw / 2, bw / 2, Math.PI, 0); p.lineTo(bw * 0.3, bot); p.lineTo(-bw * 0.3, bot); p.closePath();
+    p.moveTo(r, h / 2 - r); p.arc(0, h / 2 - r, r, 0, Math.PI * 2);
+    return { fill: p };
+  } },
+  estrela: { name: 'Estrela', w: 260, h: 250, make: (w, h) => ({ fill: starPath(w, h, 5, 0.42) }) },
+  explosao: { name: 'Explosão', w: 360, h: 300, make: (w, h) => ({ fill: starPath(w, h, 14, 0.74) }) }
+};
+const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H;
+const sctx = scratch.getContext('2d');
+const hctx = document.createElement('canvas').getContext('2d');
+
+function paintLayer(x, L) {
+  const def = SHAPES[L.shape]; if (!def) return;
+  const g = def.make(L.w, L.h, L.th);
+  x.save(); x.translate(L.x, L.y); x.rotate(L.rot * Math.PI / 180);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  const shOn = () => { if (L.shadow) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const shOff = () => { x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; };
+  if (L.ow > 0) {
+    shOn(); x.strokeStyle = '#000';
+    if (g.line) { x.lineWidth = L.th + 2 * L.ow; x.setLineDash(g.dash || []); x.stroke(g.line); }
+    if (g.fill) { x.lineWidth = 2 * L.ow; x.setLineDash([]); x.stroke(g.fill); }
+    shOff();
+  } else shOn();
+  x.fillStyle = L.color; x.strokeStyle = L.color;
+  if (g.fill) x.fill(g.fill);
+  if (g.line) { x.lineWidth = L.th; x.setLineDash(g.dash || []); x.stroke(g.line); }
+  x.restore();
+}
+function drawLayer(x, L) {
+  if (L.op >= 100) { paintLayer(x, L); return; }
+  sctx.clearRect(0, 0, W, H); paintLayer(sctx, L);
+  x.save(); x.globalAlpha = L.op / 100; x.drawImage(scratch, 0, 0); x.restore();
+}
+function drawSelection(x, L) {
+  x.save(); x.translate(L.x, L.y); x.rotate(L.rot * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]); x.strokeRect(-L.w / 2, -L.h / 2, L.w, L.h); x.setLineDash([]);
+  x.beginPath(); x.moveTo(0, -L.h / 2); x.lineTo(0, -L.h / 2 - ROT_D); x.stroke();
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    x.fillStyle = '#fff'; x.fillRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS); x.strokeRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS);
+  }
+  x.beginPath(); x.arc(0, -L.h / 2 - ROT_D, HS * 0.6, 0, Math.PI * 2); x.fillStyle = '#00e5ff'; x.fill();
+  x.restore();
+}
+function shapeThumb(key) {
+  const def = SHAPES[key], c = document.createElement('canvas'); c.width = 64; c.height = 44;
+  const f = Math.min(52 / def.w, 34 / def.h);
+  paintLayer(c.getContext('2d'), { shape: key, x: 32, y: 22, w: def.w * f, h: def.h * f, rot: 0, color: '#ffffff', th: (def.th || 26) * f, ow: 1.5, op: 100, shadow: false });
+  return c.toDataURL();
+}
+let thumbs = null;
+function buildPalette(id) {
+  if (!thumbs) { thumbs = {}; for (const k in SHAPES) thumbs[k] = shapeThumb(k); }
+  const box = $('pal' + id); box.innerHTML = '';
+  for (const k in SHAPES) {
+    const b = document.createElement('button'); b.dataset.act = 'add'; b.dataset.id = id; b.dataset.shape = k; b.title = 'Adicionar ' + SHAPES[k].name;
+    const im = document.createElement('img'); im.src = thumbs[k]; im.alt = SHAPES[k].name;
+    const sp = document.createElement('span'); sp.textContent = SHAPES[k].name;
+    b.append(im, sp); box.appendChild(b);
+  }
+}
+const numIn = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
+function sanitizeLayer(o) {
+  if (!o || !SHAPES[o.shape]) return null;
+  const def = SHAPES[o.shape];
+  return {
+    shape: o.shape, x: numIn(o.x, -200, W + 200, W / 2), y: numIn(o.y, -200, H + 200, H / 2),
+    w: numIn(o.w, 20, 4000, def.w), h: numIn(o.h, 20, 4000, def.h), rot: numIn(o.rot, -180, 180, 0),
+    color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : GREEN_DEF, th: numIn(o.th, 4, 80, def.th || 26),
+    ow: numIn(o.ow, 0, 24, 8), op: numIn(o.op, 20, 100, 100), shadow: o.shadow !== false
+  };
+}
+function addLayer(id, key) {
+  const s = state[id], def = SHAPES[key];
+  if (s.layers.length >= 60) { setStatus('Limite de 60 elementos por capa.'); return; }
+  const n = s.layers.length % 5;
+  s.layers.push({ shape: key, x: (s.side === 'left' ? W * 0.72 : W * 0.28) + n * 36, y: H * 0.5 + n * 36, w: def.w, h: def.h, rot: 0, color: GREEN_DEF, th: def.th || 26, ow: 8, op: 100, shadow: true });
+  s.sel = s.layers.length - 1; syncLayerUI(id); render(id);
+}
+function syncLayerUI(id) {
+  const s = state[id], box = $('ll' + id); if (!box) return;
+  box.innerHTML = '';
+  if (!s.layers.length) box.textContent = 'Nenhum elemento nesta capa.';
+  s.layers.forEach((L, i) => {
+    const b = document.createElement('button'); b.dataset.act = 'lsel'; b.dataset.id = id; b.dataset.i = i;
+    b.textContent = `${i + 1}. ${SHAPES[L.shape].name}`; if (i === s.sel) b.className = 'on'; box.appendChild(b);
+  });
+  const L = s.layers[s.sel]; $('lp' + id).classList.toggle('off', !L);
+  for (const el of document.querySelectorAll(`[data-id="${id}"][data-lp]`)) {
+    const k = el.dataset.lp; el.disabled = !L; if (!L) continue;
+    if (k === 'shadow') el.checked = L.shadow; else el.value = L[k];
+    const lab = $('lpv' + id + k); if (lab) lab.textContent = L[k];
+  }
+}
+function setLayerProp(id, t) {
+  const s = state[id], L = s.layers[s.sel]; if (!L) return;
+  const k = t.dataset.lp;
+  L[k] = k === 'shadow' ? t.checked : k === 'color' ? t.value : +t.value;
+  const lab = $('lpv' + id + k); if (lab) lab.textContent = L[k];
+  render(id);
+}
+function layerAction(b) {
+  const id = b.dataset.id, s = state[id], a = b.dataset.act, i = s.sel;
+  if (a === 'add') return addLayer(id, b.dataset.shape);
+  if (a === 'lsel') { s.sel = +b.dataset.i; syncLayerUI(id); return render(id); }
+  if (a === 'sw') { const L = s.layers[i]; if (!L) return; L.color = b.dataset.color; document.querySelector(`[data-id="${id}"][data-lp="color"]`).value = L.color; return render(id); }
+  if (a === 'lcopy') {
+    if (!s.layers.length) { setStatus('Esta capa não tem elementos para copiar.'); return; }
+    const others = SLOTS.filter(o => o !== id);
+    if (others.some(o => state[o].layers.length) && !confirm('As outras capas já têm elementos. Substituir pelos desta?')) return;
+    for (const o of others) { state[o].layers = clone(s.layers); state[o].sel = -1; syncLayerUI(o); render(o); }
+    setStatus(`Elementos da capa ${id} copiados para ${others.join(' e ')}.`); return;
+  }
+  const L = s.layers[i]; if (!L) { setStatus('Selecione um elemento primeiro.'); return; }
+  if (a === 'ldel') { s.layers.splice(i, 1); s.sel = -1; }
+  if (a === 'ldup') { s.layers.push({ ...L, x: L.x + 40, y: L.y + 40 }); s.sel = s.layers.length - 1; }
+  if (a === 'lup' && i < s.layers.length - 1) { [s.layers[i], s.layers[i + 1]] = [s.layers[i + 1], s.layers[i]]; s.sel = i + 1; }
+  if (a === 'ldn' && i > 0) { [s.layers[i], s.layers[i - 1]] = [s.layers[i - 1], s.layers[i]]; s.sel = i - 1; }
+  syncLayerUI(id); render(id);
+}
+
+function toCanvas(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, k: W / r.width }; }
+function toLocal(L, p) { const a = -L.rot * Math.PI / 180, dx = p.x - L.x, dy = p.y - L.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
+function hitLayer(L, p) {
+  const g = SHAPES[L.shape].make(L.w, L.h, L.th), lp = toLocal(L, p);
+  hctx.setLineDash([]);
+  if (g.line) { hctx.lineWidth = L.th + 2 * L.ow + 14; if (hctx.isPointInStroke(g.line, lp.x, lp.y)) return true; }
+  if (g.fill) { hctx.lineWidth = 2 * L.ow + 14; if (hctx.isPointInPath(g.fill, lp.x, lp.y) || hctx.isPointInStroke(g.fill, lp.x, lp.y)) return true; }
+  return false;
+}
+function handleAt(L, p) {
+  const lp = toLocal(L, p), tol = 20 * p.k;
+  if (Math.hypot(lp.x, lp.y + L.h / 2 + ROT_D) < tol * 1.2) return 'rot';
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(lp.x - sx * L.w / 2, lp.y - sy * L.h / 2) < tol) return 'scale';
+  return null;
+}
+function setupCanvasEdit(id) {
+  const cv = $('cv' + id); cv.tabIndex = 0;
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const s = state[id], p = toCanvas(cv, e); cv.focus({ preventScroll: true });
+    const L = s.layers[s.sel];
+    const h = L && handleAt(L, p);
+    if (h) { drag = { mode: h, w0: L.w, h0: L.h }; cv.setPointerCapture(e.pointerId); return; }
+    for (let i = s.layers.length - 1; i >= 0; i--) {
+      if (hitLayer(s.layers[i], p)) {
+        s.sel = i; syncLayerUI(id); render(id);
+        drag = { mode: 'move', ox: p.x - s.layers[i].x, oy: p.y - s.layers[i].y }; cv.setPointerCapture(e.pointerId); return;
+      }
+    }
+    if (s.sel !== -1) { s.sel = -1; syncLayerUI(id); render(id); }
+  });
+  cv.addEventListener('pointermove', e => {
+    const s = state[id], p = toCanvas(cv, e), L = s.layers[s.sel];
+    if (!drag) {
+      const h = L && handleAt(L, p);
+      cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : s.layers.some(l => hitLayer(l, p)) ? 'move' : 'default';
+      return;
+    }
+    if (!L) return;
+    if (drag.mode === 'move') { L.x = Math.min(W, Math.max(0, p.x - drag.ox)); L.y = Math.min(H, Math.max(0, p.y - drag.oy)); }
+    if (drag.mode === 'rot') {
+      let a = Math.atan2(p.x - L.x, -(p.y - L.y)) * 180 / Math.PI;
+      if (e.shiftKey) a = Math.round(a / 15) * 15;
+      L.rot = Math.round(Math.max(-180, Math.min(180, a)));
+    }
+    if (drag.mode === 'scale') {
+      const lp = toLocal(L, p);
+      let nw = Math.max(20, 2 * Math.abs(lp.x)), nh = Math.max(20, 2 * Math.abs(lp.y));
+      if (e.shiftKey) { const k = Math.max(nw / drag.w0, nh / drag.h0); nw = drag.w0 * k; nh = drag.h0 * k; }
+      L.w = Math.min(4000, nw); L.h = Math.min(4000, nh);
+    }
+    syncLayerUI(id); render(id);
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('keydown', e => {
+    const s = state[id], L = s.layers[s.sel]; if (!L) return;
+    const st = e.shiftKey ? 20 : 4;
+    if (e.key === 'Delete' || e.key === 'Backspace') { s.layers.splice(s.sel, 1); s.sel = -1; }
+    else if (e.key === 'Escape') s.sel = -1;
+    else if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st;
+    else if (e.key === 'ArrowUp') L.y -= st; else if (e.key === 'ArrowDown') L.y += st;
+    else return;
+    e.preventDefault(); syncLayerUI(id); render(id);
+  });
+}
+
+/* ---------- exportação ---------- */
+function blobOf(id) {
+  return new Promise(res => {
+    const c = $('cv' + id);
+    render(id, false);
+    let q = 0.92;
+    const tryQ = () => c.toBlob(b => {
+      if (b.size > 1.95 * 1024 * 1024 && q > 0.5) { q -= 0.08; tryQ(); }
+      else { render(id); res({ b, q }); }
+    }, 'image/jpeg', q);
+    tryQ();
+  });
+}
+async function exportOne(id) {
+  const { b, q } = await blobOf(id);
+  $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}`;
+  const txt = resolvedLines(state[id]).join(' ');
+  download(b, `capa_${id}_${slug(txt, 'sem-texto')}.jpg`);
+}
+
+/* ---------- projeto ---------- */
+function saveProject() {
+  const data = {
+    tipo: 'dottwatch-capas-projeto', versao: 1,
+    video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value },
+    capas: {}
+  };
+  for (const id of SLOTS) {
+    const s = state[id];
+    data.capas[id] = { cid: s.cid, lines: s.lines.slice(), title: s.title, angle: s.angle, side: s.side, z: s.z, ox: s.ox, oy: s.oy, dim: s.dim, ts: s.ts, elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow })) };
+  }
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `projeto_${slug($('vModelo').value, 'capas')}.json`);
+  setStatus('Projeto salvo. A foto não entra no arquivo, suba de novo ao retomar.');
+}
+async function openProject(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.tipo !== 'dottwatch-capas-projeto' || !d.capas) throw new Error('formato');
+    const v = d.video || {};
+    $('vModelo').value = String(v.modelo || ''); $('vBr').value = String(v.preco_br || ''); $('vUs').value = String(v.preco_us || '');
+    for (const id of SLOTS) {
+      const c = d.capas[id]; if (!c) continue;
+      const s = state[id];
+      s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
+      s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
+      s.title = String(c.title || ''); s.angle = String(c.angle || '');
+      s.side = c.side === 'right' ? 'right' : 'left';
+      for (const k of NUM_KEYS) {
+        const sl = document.querySelector(`[data-id="${id}"][data-k="${k}"]`);
+        const n = Number(c[k]);
+        s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
+      }
+      s.layers = (Array.isArray(c.elementos) ? c.elementos : []).map(sanitizeLayer).filter(Boolean).slice(0, 60); s.sel = -1;
+      syncUI(id);
+    }
+    refreshAll();
+    setStatus('Projeto aberto. Suba as fotos de novo.');
+  } catch (e) { setStatus('Arquivo de projeto inválido.'); }
+}
+function newVideo() {
+  if (!confirm('Limpar dados do vídeo, fotos e elementos? A biblioteca de conceitos continua.')) return;
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).value = '';
+  for (const id of SLOTS) {
+    const s = state[id];
+    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0; s.layers = []; s.sel = -1;
+    $('file' + id).value = ''; $('size' + id).textContent = '';
+    syncUI(id);
+  }
+  refreshAll();
+  setStatus('Novo vídeo. Textos dos conceitos mantidos, fotos, ajustes da foto e elementos zerados.');
+}
+
+/* ---------- gerenciar conceitos ---------- */
+let mSel = null;
+function mMsg(t) { $('mMsg').textContent = t; }
+function mList() {
+  const box = $('mList'); box.innerHTML = '';
+  for (const c of lib) {
+    const b = document.createElement('button');
+    b.textContent = c.name; b.dataset.cid = c.id; b.className = c.id === mSel ? 'on' : '';
+    b.addEventListener('click', () => { mSel = c.id; mList(); mForm(); });
+    box.appendChild(b);
+  }
+}
+function mForm() {
+  const c = lib.find(x => x.id === mSel), off = !c;
+  for (const k of ['mName', 'mL0', 'mL1', 'mL2', 'mTitle', 'mAngle']) { $(k).disabled = off; }
+  $('mDel').disabled = off;
+  $('mName').value = c ? c.name : ''; $('mL0').value = c ? c.lines[0] : ''; $('mL1').value = c ? c.lines[1] : ''; $('mL2').value = c ? c.lines[2] : '';
+  $('mTitle').value = c ? c.title : ''; $('mAngle').value = c ? c.angle : '';
+}
+function mCommit() {
+  const c = lib.find(x => x.id === mSel); if (!c) return;
+  c.name = $('mName').value || 'Sem nome';
+  c.lines = [$('mL0').value, $('mL1').value, $('mL2').value];
+  c.title = $('mTitle').value; c.angle = $('mAngle').value;
+  const btn = $('mList').querySelector(`[data-cid="${c.id}"]`); if (btn) btn.textContent = c.name;
+  fillSelects();
+  mMsg(saveLib() ? 'Salvo.' : 'Sem acesso ao localStorage: use Exportar JSON para guardar.');
+}
+function openMgr() { if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null; mList(); mForm(); mMsg(''); $('mgr').showModal(); }
+for (const k of ['mName', 'mL0', 'mL1', 'mL2', 'mTitle', 'mAngle']) $(k).addEventListener('input', mCommit);
+$('mgrBtn').addEventListener('click', openMgr);
+$('mClose').addEventListener('click', () => $('mgr').close());
+$('mAdd').addEventListener('click', () => {
+  const c = { id: uid(), name: 'Novo conceito', lines: ['','',''], title: '{modelo}: ', angle: '' };
+  lib.push(c); mSel = c.id; saveLib(); fillSelects(); mList(); mForm(); $('mName').focus(); $('mName').select(); mMsg('Conceito criado.');
+});
+$('mDel').addEventListener('click', () => {
+  const i = lib.findIndex(x => x.id === mSel); if (i < 0) return;
+  if (!confirm(`Apagar o conceito "${lib[i].name}"?`)) return;
+  lib.splice(i, 1); mSel = lib.length ? lib[Math.min(i, lib.length - 1)].id : null;
+  saveLib(); fillSelects(); mList(); mForm(); mMsg('Conceito apagado. As capas que o usavam mantêm o texto.');
+});
+$('mReset').addEventListener('click', () => {
+  if (!confirm('Restaurar os 12 conceitos padrão? Os seus conceitos serão apagados.')) return;
+  lib = clone(DEFAULT_LIB); mSel = lib[0].id; saveLib(); fillSelects(); mList(); mForm(); mMsg('Biblioteca padrão restaurada.');
+});
+$('mExp').addEventListener('click', () => {
+  download(new Blob([JSON.stringify({ tipo: 'dottwatch-capas-conceitos', versao: 1, conceitos: lib }, null, 2)], { type: 'application/json' }), 'conceitos_capas.json');
+  mMsg('Biblioteca exportada.');
+});
+$('mImp').addEventListener('click', () => $('mFile').click());
+$('mFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const items = cleanLib(Array.isArray(d) ? d : d && d.conceitos);
+    if (!items) throw new Error('formato');
+    let add = 0, upd = 0;
+    for (const it of items) { const i = lib.findIndex(x => x.id === it.id); if (i >= 0) { lib[i] = it; upd++; } else { lib.push(it); add++; } }
+    if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null;
+    saveLib(); fillSelects(); mList(); mForm(); mMsg(`Importado: ${add} novos, ${upd} atualizados.`);
+  } catch (err) { mMsg('Arquivo de conceitos inválido.'); }
+});
+
+build();
+(document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
+</script>
+</body>
+</html>

@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de capas · Dott Watch Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Fjalla+One&family=League+Gothic&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0f1512; --card:#18211c; --line:#26352d; --text:#e9efe9; --muted:#8fa196; --green:#4caf7d; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+h1 { font-size:20px; font-weight:600; margin-bottom:4px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+button, select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; }
+button:hover { border-color:var(--green); }
+button.pri { background:var(--green); color:#0b1a12; border-color:var(--green); font-weight:600; }
+button.danger:hover { border-color:#e5634d; color:#e5634d; }
+input[type=text] { background:#0f1512; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; font-size:13px; width:100%; }
+input[type=text]:focus { outline:none; border-color:var(--green); }
+
+.video { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:12px; align-items:end; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:6px; }
+.video label, .f { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.hint { color:var(--muted); font-size:12px; margin:6px 2px 16px; }
+.hint code { color:var(--green); }
+.tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.status { min-height:20px; font-size:12px; color:var(--green); margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
+.cover { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.cover h2 { font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cover h2 select { max-width:68%; }
+canvas.main { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; background:#161616; display:block; }
+.drop { border:1px dashed var(--line); border-radius:8px; padding:8px; margin:10px 0 6px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.row { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0; }
+.row input[type=range] { width:100%; }
+.txt { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:8px 0; }
+.f { margin:6px 0; }
+.pv { display:flex; gap:12px; align-items:flex-end; margin-top:10px; font-size:11px; color:var(--muted); }
+.pv canvas { border-radius:3px; display:block; }
+.size { font-size:11px; color:var(--muted); margin-top:6px; min-height:14px; }
+
+dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:0; width:min(900px,94vw); margin:auto; }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+.mhead { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+.mhead h2 { font-size:16px; }
+.mbody { display:grid; grid-template-columns:260px 1fr; min-height:380px; }
+.mlist { border-right:1px solid var(--line); max-height:60vh; overflow:auto; padding:8px; }
+.mlist button { display:block; width:100%; text-align:left; margin-bottom:4px; background:transparent; border-color:transparent; }
+.mlist button.on { background:#0f1512; border-color:var(--green); }
+.medit { padding:14px; display:flex; flex-direction:column; gap:6px; }
+.mfoot { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 16px; border-top:1px solid var(--line); }
+.mmsg { font-size:12px; color:var(--green); }
+canvas.main { outline:none; touch-action:none; }
+details.els { margin:10px 0 0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+details.els summary { cursor:pointer; font-size:12px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.pal { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); gap:6px; margin:10px 0 8px; }
+.pal button { padding:3px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); background:#0f1512; }
+.pal img { width:64px; height:44px; display:block; }
+.ll { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; font-size:12px; color:var(--muted); }
+.ll button { padding:4px 9px; font-size:12px; }
+.ll button.on { border-color:var(--green); color:var(--green); }
+.lact { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+.lact button { padding:4px 9px; font-size:12px; }
+.lprops.off { opacity:.4; pointer-events:none; }
+.sw { display:flex; gap:6px; align-items:center; margin:4px 0 6px; }
+.sw button { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid var(--line); }
+.sw input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; border-radius:6px; }
+.row.chk { grid-template-columns:110px 1fr; }
+.help { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5; }
+[hidden] { display:none !important; }
+.stkbar { margin:4px 0 6px; }
+.stkbar button { font-size:12px; padding:4px 9px; }
+.stk { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+.stk .it { position:relative; }
+.stk .it .add { padding:3px; background:#0f1512; }
+.stk img { width:64px; height:44px; object-fit:contain; display:block; }
+.stk .x { position:absolute; top:-7px; right:-7px; width:18px; height:18px; padding:0; border-radius:50%; font-size:11px; line-height:1; }
+.ll button.warn { border-color:#ff8a65; color:#ff8a65; }
+.lw { color:#ff8a65; margin:2px 0 6px; }
+#grid .tl { display:flex; flex-direction:column; gap:4px; }
+.lc { display:flex; gap:4px; align-items:center; }
+.lc button { width:16px; height:16px; padding:0; border-radius:50%; border:1px solid var(--line); }
+.lc input[type=color] { width:24px; height:20px; padding:0; border:1px solid var(--line); background:none; border-radius:5px; margin-left:auto; }
+@media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<h1>Gerador de capas · Dott Watch Lab</h1>
+<p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto), texto grande com a barra verde e, se precisar, setas, linhas, lupa e adesivos. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
+
+<div class="video">
+  <label>Marca e modelo<input type="text" id="vModelo" placeholder="ex.: Seiko SSB481"></label>
+  <label>Preço no Brasil (R$)<input type="text" id="vBr" placeholder="ex.: 2.499"></label>
+  <label>Preço fora (US$)<input type="text" id="vUs" placeholder="ex.: 299"></label>
+  <button id="newBtn">Novo vídeo</button>
+</div>
+<p class="hint">Use <code>{modelo}</code>, <code>{preco_br}</code> e <code>{preco_us}</code> dentro dos textos da capa. Variável sem valor continua aparecendo entre chaves, para você notar que falta preencher.</p>
+
+<div class="tools">
+  <label><input type="checkbox" id="guides" checked> mostrar zonas proibidas (duração e capítulos)</label>
+  <button id="sameBtn">Usar a foto da capa A nas 3</button>
+  <button id="mgrBtn">Gerenciar conceitos</button>
+  <button id="saveBtn">Salvar projeto (JSON)</button>
+  <button id="openBtn">Abrir projeto (JSON)</button>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+  <button class="pri" id="allBtn">Baixar as 3 capas</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<div class="grid" id="grid"></div>
+
+<dialog id="mgr">
+  <div class="mhead"><h2>Gerenciar conceitos</h2><button id="mClose">Fechar</button></div>
+  <div class="mbody">
+    <div class="mlist" id="mList"></div>
+    <div class="medit" id="mEdit">
+      <label class="f">Nome interno<input type="text" id="mName"></label>
+      <label class="f">Texto da capa, linha 1<input type="text" id="mL0"></label>
+      <label class="f">Linha 2<input type="text" id="mL1"></label>
+      <label class="f">Linha 3<input type="text" id="mL2"></label>
+      <div><button class="danger" id="mDel">Apagar este conceito</button></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button id="mAdd">Novo conceito</button>
+    <button id="mExp">Exportar JSON</button>
+    <button id="mImp">Importar JSON</button>
+    <button id="mReset">Restaurar padrão</button>
+    <input type="file" id="mFile" accept=".json,application/json" hidden>
+    <span class="mmsg" id="mMsg"></span>
+  </div>
+</dialog>
+
+<script>
+const W = 1920, H = 1080;
+const FONT = '"Anton","Impact","Arial Black",sans-serif';
+const GREEN = '#3daa78';
+const FONTS = [
+  { id:'anton', name:'Anton', fam:'"Anton"', w:400 },
+  { id:'bebas', name:'Bebas Neue', fam:'"Bebas Neue"', w:400 },
+  { id:'oswald', name:'Oswald Bold', fam:'"Oswald"', w:700 },
+  { id:'archivo', name:'Archivo Black', fam:'"Archivo Black"', w:400 },
+  { id:'league', name:'League Gothic', fam:'"League Gothic"', w:400 },
+  { id:'barlow', name:'Barlow Condensed', fam:'"Barlow Condensed"', w:800 },
+  { id:'fjalla', name:'Fjalla One', fam:'"Fjalla One"', w:400 },
+  { id:'impact', name:'Impact (do sistema)', fam:'Impact', w:400 }
+];
+const FONT_FALLBACK = ', Impact, "Arial Black", sans-serif';
+const fontSpec = id => FONTS.find(f => f.id === id) || FONTS[0];
+const fontStr = (id, px) => { const f = fontSpec(id); return `${f.w} ${px}px ${f.fam}${FONT_FALLBACK}`; };
+function ensureFont(id) { const f = fontSpec(id); return document.fonts && document.fonts.load ? document.fonts.load(`${f.w} 100px ${f.fam}`).catch(() => {}) : Promise.resolve(); }
+const TXT_SW = [['#ffffff', 'Branco'], ['#3daa78', 'Verde'], ['#ffd400', 'Amarelo'], ['#ff3b30', 'Vermelho'], ['#111111', 'Preto']];
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const SLOTS = ['A','B','C'];
+const NUM_KEYS = ['z','ox','oy','dim','ts'];
+const CUSTOM = '__custom';
+const LS_KEY = 'dottwatch.capas.biblioteca.v1';
+const $ = id => document.getElementById(id);
+
+/* ---------- biblioteca de conceitos ---------- */
+const DEFAULT_LIB = [
+  { id:'injusticiado', name:'Injustiçado', lines:['INJUSTIÇADO','',''] },
+  { id:'podia', name:'Podia ser melhor', lines:['PODIA','SER','MELHOR'] },
+  { id:'preco_br', name:'Preço no Brasil', lines:['{preco_br}','',''] },
+  { id:'preco_us', name:'Preço lá fora', lines:['{preco_us}','LÁ FORA',''] },
+  { id:'vale', name:'Vale a pena?', lines:['VALE A','PENA?',''] },
+  { id:'errei', name:'Errei?', lines:['ERREI?','',''] },
+  { id:'incomoda', name:'O que me incomoda', lines:['O QUE ME','INCOMODA',''] },
+  { id:'custo', name:'Melhor custo-benefício', lines:['MELHOR','CUSTO','BENEFÍCIO'] },
+  { id:'arrependi', name:'Comprei e me arrependi?', lines:['COMPREI E','ME ARREPENDI?',''] },
+  { id:'ninguem', name:'Ninguém lembra', lines:['O RELÓGIO','QUE NINGUÉM','LEMBRA'] },
+  { id:'honesto', name:'Sem filtro', lines:['SEM','FILTRO',''] },
+  { id:'superestimado', name:'Superestimado?', lines:['SUPER','ESTIMADO?',''] }
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function cleanLib(a) {
+  if (!Array.isArray(a)) return null;
+  return a.filter(o => o && typeof o === 'object').map(o => ({
+    id: String(o.id || uid()),
+    name: String(o.name || 'Sem nome').slice(0, 60),
+    lines: [0,1,2].map(i => String((Array.isArray(o.lines) && o.lines[i]) || ''))
+  }));
+}
+function loadLib() {
+  const raw = lsGet(LS_KEY);
+  if (raw) { try { const c = cleanLib(JSON.parse(raw)); if (c) return c; } catch (e) {} }
+  return clone(DEFAULT_LIB);
+}
+let lib = loadLib();
+function saveLib() { return lsSet(LS_KEY, JSON.stringify(lib)); }
+
+/* ---------- variáveis ---------- */
+function vars() {
+  const money = (v, p) => { v = v.trim().replace(/^(R\$|US\$|\$)\s*/i, ''); return v ? p + ' ' + v : ''; };
+  return { modelo: $('vModelo').value.trim(), preco_br: money($('vBr').value, 'R$'), preco_us: money($('vUs').value, 'US$') };
+}
+function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|preco_br|preco_us)\}/g, (m, k) => v[k] || m); }
+
+/* ---------- estado ---------- */
+const state = {};
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], font:'anton', layers:[], sel:-1 });
+for (const id of SLOTS) state[id] = blankCard();
+const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
+let showGuides = true;
+let statusTimer = null;
+function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function slug(t, fallback) {
+  const s = String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9$-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return s || fallback;
+}
+
+/* ---------- UI dos cartões ---------- */
+function fillSelects() {
+  for (const id of SLOTS) {
+    const sel = $('sel' + id); sel.innerHTML = '';
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add(CUSTOM, 'Personalizado (em branco)');
+    for (const c of lib) add(c.id, c.name);
+    sel.value = lib.some(c => c.id === state[id].cid) ? state[id].cid : CUSTOM;
+  }
+}
+function syncUI(id) {
+  const s = state[id];
+  $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
+  $('side' + id).value = s.side; $('font' + id).value = s.font;
+  for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
+  for (let i = 0; i < 3; i++) { $('l' + i + id).value = s.lines[i]; $('lcc' + i + id).value = s.colors[i]; }
+  syncLayerUI(id);
+}
+function applyConcept(id, cid) {
+  const s = state[id], c = lib.find(x => x.id === cid);
+  s.cid = c ? cid : CUSTOM;
+  s.lines = c ? c.lines.slice() : ['','',''];
+  syncUI(id); render(id);
+}
+function textItems(s) { return s.lines.map((t, i) => ({ t: fill(t).trim(), c: s.colors[i] || '#ffffff' })).filter(o => o.t); }
+const refresh = id => render(id);
+const refreshAll = () => renderAll();
+
+function build() {
+  const grid = $('grid');
+  const fontOpts = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  for (const id of SLOTS) {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    const lineCells = [0, 1, 2].map(i => `
+        <div class="tl"><input type="text" id="l${i}${id}" data-id="${id}" data-line="${i}" placeholder="Linha ${i + 1}">
+          <div class="lc">${TXT_SW.map(([c, n]) => `<button data-act="lcsw" data-id="${id}" data-line="${i}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
+            <input type="color" id="lcc${i}${id}" value="#ffffff" data-id="${id}" data-lcolor="${i}" title="Outra cor da linha ${i + 1}"></div></div>`).join('');
+    el.innerHTML = `
+      <h2><span>Capa ${id}</span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
+      <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
+      <div class="drop"><span>Foto do relógio (sem texto)</span><input type="file" accept="image/*" id="file${id}"></div>
+      <div class="row"><span>Zoom</span><input type="range" min="80" max="300" value="100" data-id="${id}" data-k="z"><b id="v${id}z">100</b></div>
+      <div class="row"><span>Foto X</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="ox"><b id="v${id}ox">0</b></div>
+      <div class="row"><span>Foto Y</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="oy"><b id="v${id}oy">0</b></div>
+      <div class="row"><span>Escurecer fundo</span><input type="range" min="0" max="60" value="0" data-id="${id}" data-k="dim"><b id="v${id}dim">0</b></div>
+      <div class="row"><span>Tamanho texto</span><input type="range" min="50" max="200" value="100" data-id="${id}" data-k="ts"><b id="v${id}ts">100</b></div>
+      <div class="row"><span>Fonte</span><select id="font${id}" data-id="${id}" data-k="font">${fontOpts}</select><span></span></div>
+      <div class="row"><span>Texto à</span>
+        <select id="side${id}" data-id="${id}" data-k="side"><option value="left">esquerda</option><option value="right">direita</option></select><span></span></div>
+      <div class="txt">${lineCells}
+      </div>
+      <div class="help lw" id="tw${id}"></div>
+      <details class="els" open>
+        <summary>Elementos (setas, linhas, círculos)</summary>
+        <div class="pal" id="pal${id}"></div>
+        <div class="stkbar"><button data-act="stimp" data-id="${id}">Importar adesivo (SVG ou PNG)</button><input type="file" id="stf${id}" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple hidden></div>
+        <div class="stk" id="stk${id}"></div>
+        <div class="ll" id="ll${id}"></div>
+        <div class="help lw" id="lw${id}"></div>
+        <div class="lact">
+          <button data-act="lup" data-id="${id}">Subir</button>
+          <button data-act="ldn" data-id="${id}">Descer</button>
+          <button data-act="lflh" data-id="${id}" title="Espelha na horizontal (inverte esquerda e direita)">Espelhar ↔</button>
+          <button data-act="lflv" data-id="${id}" title="Espelha na vertical (inverte cima e baixo)">Espelhar ↕</button>
+          <button data-act="ldup" data-id="${id}">Duplicar</button>
+          <button data-act="ldel" data-id="${id}" class="danger">Apagar</button>
+          <button data-act="lcopy" data-id="${id}">Copiar para as outras capas</button>
+        </div>
+        <div class="lprops" id="lp${id}">
+          <div class="sw" id="sw${id}" data-r="color">
+            <button data-act="sw" data-id="${id}" data-color="#3daa78" style="background:#3daa78" title="Verde da marca"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffffff" style="background:#ffffff" title="Branco"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffd400" style="background:#ffd400" title="Amarelo"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ff3b30" style="background:#ff3b30" title="Vermelho"></button>
+            <button data-act="sw" data-id="${id}" data-color="#111111" style="background:#111111" title="Preto"></button>
+            <input type="color" value="#3daa78" data-id="${id}" data-lp="color" title="Outra cor">
+          </div>
+          <div class="row" data-r="th"><span>Espessura</span><input type="range" min="4" max="80" value="26" data-id="${id}" data-lp="th"><b id="lpv${id}th">26</b></div>
+          <div class="row" data-r="ow"><span>Contorno preto</span><input type="range" min="0" max="24" value="8" data-id="${id}" data-lp="ow"><b id="lpv${id}ow">8</b></div>
+          <div class="row" data-r="op"><span>Opacidade</span><input type="range" min="20" max="100" value="100" data-id="${id}" data-lp="op"><b id="lpv${id}op">100</b></div>
+          <div class="row" data-r="rot"><span>Rotação</span><input type="range" min="-180" max="180" value="0" data-id="${id}" data-lp="rot"><b id="lpv${id}rot">0</b></div>
+          <div class="row" data-r="zoom"><span>Ampliação</span><input type="range" min="120" max="600" step="10" value="250" data-id="${id}" data-lp="zoom"><b id="lpv${id}zoom">2.5x</b></div>
+          <div class="row chk" data-r="org"><span>Mostrar origem</span><input type="checkbox" checked data-id="${id}" data-lp="org"></div>
+          <div class="row chk" data-r="shadow"><span>Sombra</span><input type="checkbox" checked data-id="${id}" data-lp="shadow"></div>
+        </div>
+        <p class="help">Clique no elemento para selecionar e arraste para mover. Os cantos redimensionam (Shift mantém a proporção) e a bolinha acima gira (Shift trava em 15 graus). Espelhar inverte o desenho, útil para setas que precisam apontar para o outro lado. Na lupa, arraste o losango azul para escolher o trecho da foto que será ampliado. Delete apaga e as setas do teclado movem, com o canvas selecionado.</p>
+      </details>
+      <div class="pv">
+        <div><canvas id="p120${id}" width="120" height="68"></canvas>120 px (celular)</div>
+        <div><canvas id="p240${id}" width="240" height="135"></canvas>240 px (lateral)</div>
+        <button data-dl="${id}">Baixar JPG</button>
+      </div>
+      <div class="size" id="size${id}"></div>`;
+    grid.appendChild(el);
+  }
+  fillSelects();
+  grid.addEventListener('input', e => {
+    const t = e.target, id = t.dataset.id; if (!id) return;
+    if (t.dataset.k === 'concept') { applyConcept(id, t.value); return; }
+    if (t.dataset.lp) { setLayerProp(id, t); return; }
+    const s = state[id];
+    if (t.dataset.lcolor !== undefined) { s.colors[+t.dataset.lcolor] = t.value; render(id); return; }
+    if (t.dataset.k) {
+      const k = t.dataset.k;
+      s[k] = (k === 'side' || k === 'font') ? t.value : +t.value;
+      const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
+      if (k === 'font') ensureFont(s.font).then(() => render(id));
+    }
+    if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
+    render(id);
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dl) exportOne(b.dataset.dl);
+    if (b.dataset.act) layerAction(b);
+  });
+  for (const id of SLOTS) {
+    buildPalette(id); setupCanvasEdit(id);
+    $('stf' + id).addEventListener('change', e => { importStickers([...e.target.files]); e.target.value = ''; });
+    $('file' + id).addEventListener('change', e => loadFile(id, e.target.files[0]));
+    const cv = $('cv' + id);
+    cv.addEventListener('dragover', e => e.preventDefault());
+    cv.addEventListener('drop', e => { e.preventDefault(); loadFile(id, e.dataTransfer.files[0]); });
+  }
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', renderAll);
+  $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
+  $('sameBtn').addEventListener('click', () => {
+    if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
+    for (const id of ['B', 'C']) state[id].img = state.A.img;
+    renderAll();
+  });
+  $('allBtn').addEventListener('click', async () => {
+    for (const id of SLOTS) { await exportOne(id); await new Promise(r => setTimeout(r, 400)); }
+  });
+  $('newBtn').addEventListener('click', newVideo);
+  $('saveBtn').addEventListener('click', saveProject);
+  $('openBtn').addEventListener('click', () => $('openFile').click());
+  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
+  for (const id of SLOTS) applyConcept(id, DEFAULT_PICK[id]);
+}
+
+function loadFile(id, f) {
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => { state[id].img = img; render(id); };
+  img.onerror = () => setStatus('Não consegui abrir essa imagem.');
+  img.src = URL.createObjectURL(f);
+}
+
+/* ---------- desenho ---------- */
+function drawPhoto(x, s) {
+  x.fillStyle = '#161616'; x.fillRect(0, 0, W, H);
+  if (s.img) {
+    const sc = Math.max(W / s.img.width, H / s.img.height) * s.z / 100;
+    const w = s.img.width * sc, h = s.img.height * sc;
+    let dx = (W - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
+    if (w >= W) dx = Math.min(0, Math.max(W - w, dx));
+    if (h >= H) dy = Math.min(0, Math.max(H - h, dy));
+    x.drawImage(s.img, dx, dy, w, h);
+  } else {
+    x.save(); x.fillStyle = '#26352d'; x.font = `60px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('SOLTE A FOTO DO RELÓGIO AQUI', W / 2, H / 2); x.restore();
+  }
+  if (s.dim > 0) { x.fillStyle = `rgba(0,0,0,${s.dim / 100})`; x.fillRect(0, 0, W, H); }
+}
+
+const lumOf = c => { const n = parseInt(c.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
+function drawText(x, s) {
+  const items = textItems(s).map(o => ({ t: o.t.toLocaleUpperCase('pt-BR'), c: o.c }));
+  if (!items.length) return { over: false };
+  const n = items.length;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';   // o aviso 'solte a foto' deixa a base em 'middle'; medir assim encolheria a altura das letras
+  // limite padrao: o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
+  const maxW = n === 1 ? W * 0.53 : W * 0.44;
+  x.font = fontStr(s.font, 100);
+  const capR = x.measureText('H').actualBoundingBoxAscent / 100;
+  const extra = capR * 0.16 + capR * 0.2 + 0.11;
+  const widths = items.map(o => x.measureText(o.t).width / 100), wmax = Math.max(...widths);
+  // 100% = maior tamanho que cabe no limite padrao; acima de 100% o texto pode passar do limite
+  let fsAuto = 330;
+  for (const w of widths) if (w > 0) fsAuto = Math.min(fsAuto, maxW / (w + extra));
+  let fs = fsAuto * s.ts / 100;
+  fs = Math.min(fs, (H * 0.92) / (capR * (n + 0.26 * (n - 1))));   // nunca maior que a altura da capa
+  fs = Math.min(fs, (W - 200) / (wmax + extra));                    // nem maior que a largura entre as margens
+  const over = fs * (wmax + extra) > maxW + 1;
+  x.font = fontStr(s.font, fs);
+  const cap = x.measureText('H').actualBoundingBoxAscent;
+  const gap = cap * 0.26;  // respiro maior que o contorno (11% da fonte) para as linhas nao se cobrirem
+  const total = n * cap + (n - 1) * gap;
+  const top = H * 0.5 - total / 2;
+  const lineW = Math.max(...items.map(o => x.measureText(o.t).width));
+  const barW = cap * 0.16, pad = cap * 0.2;
+  const blockW = barW + pad + lineW + fs * 0.055;
+  const bx = s.side === 'left' ? 100 : W - 100 - blockW;
+  x.fillStyle = GREEN; x.fillRect(bx, top, barW, total);
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
+  const tx = bx + barW + pad;
+  // primeiro todos os contornos (com sombra), depois todos os preenchimentos
+  items.forEach((o, i) => {
+    x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
+    x.strokeStyle = lumOf(o.c) < 0.3 ? '#fff' : '#000'; x.lineWidth = fs * 0.11;
+    x.strokeText(o.t, tx, top + cap + i * (cap + gap));
+  });
+  x.shadowColor = 'transparent';
+  items.forEach((o, i) => { x.fillStyle = o.c; x.fillText(o.t, tx, top + cap + i * (cap + gap)); });
+  return { over };
+}
+
+function drawGuides(x) {
+  x.save();
+  x.fillStyle = 'rgba(255,60,60,0.28)'; x.strokeStyle = 'rgba(255,60,60,0.9)'; x.lineWidth = 3;
+  x.fillRect(W - 300, H - 110, 300, 110); x.strokeRect(W - 300, H - 110, 300, 110);
+  x.fillRect(0, H - 60, 360, 60); x.strokeRect(0, H - 60, 360, 60);
+  x.restore();
+}
+
+function render(id, ui = true) {
+  const s = state[id];
+  const cv = $('cv' + id), x = cv.getContext('2d');
+  x.save();
+  x.clearRect(0, 0, W, H);
+  drawPhoto(x, s);
+  const info = drawText(x, s);
+  $('tw' + id).textContent = info.over ? 'Texto acima do limite de largura (53% ou 44% da tela): pode invadir o relógio.' : '';
+  for (const L of s.layers) drawLayer(x, L, s);
+  x.restore();
+  $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
+  $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
+  if (ui && showGuides) drawGuides(x);
+  if (ui && s.layers[s.sel]) drawSelection(x, s.layers[s.sel]);
+}
+function renderAll() { for (const id of SLOTS) render(id); }
+
+/* ---------- elementos: formas vetoriais ---------- */
+const GREEN_DEF = '#3daa78', HS = 28, ROT_D = 70;
+function starPath(w, h, points, inner) {
+  const p = new Path2D(), n = points * 2;
+  for (let i = 0; i < n; i++) {
+    const r = i % 2 ? inner : 1, a = -Math.PI / 2 + i * Math.PI / points;
+    const x = Math.cos(a) * r * w / 2, y = Math.sin(a) * r * h / 2;
+    i ? p.lineTo(x, y) : p.moveTo(x, y);
+  }
+  p.closePath(); return p;
+}
+function headAt(p, bx, by, dx, dy, len, hw) {
+  p.moveTo(bx - dy * hw, by + dx * hw); p.lineTo(bx + dx * len, by + dy * len); p.lineTo(bx + dy * hw, by - dx * hw); p.closePath();
+}
+function lineP(pts) { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); return p; }
+function arrowPoly(w, h, both) {
+  const a = -w / 2, b = w / 2, sh = h * 0.34, hl = Math.min(h, w * 0.45), p = new Path2D();
+  if (both) {
+    p.moveTo(a, 0); p.lineTo(a + hl, -h / 2); p.lineTo(a + hl, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2);
+    p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a + hl, sh / 2); p.lineTo(a + hl, h / 2);
+  } else {
+    p.moveTo(a, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2); p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a, sh / 2);
+  }
+  p.closePath(); return { fill: p };
+}
+const SHAPES = {
+  seta: { name: 'Seta', w: 420, h: 150, make: (w, h) => arrowPoly(w, h, false) },
+  setaDupla: { name: 'Seta dupla', w: 460, h: 150, make: (w, h) => arrowPoly(w, h, true) },
+  setaCurva: { name: 'Seta curva', w: 380, h: 260, th: 26, make(w, h, th) {
+    const hl = Math.max(th * 2.2, Math.min(w, h) * 0.28), hw = hl * 0.7;
+    const S = { x: -w / 2 + th / 2, y: h / 2 - th / 2 }, C = { x: -w / 2 + th / 2, y: -h / 2 + hw }, E = { x: w / 2 - hl, y: -h / 2 + hw };
+    let dx = E.x - C.x, dy = E.y - C.y; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    const line = new Path2D(); line.moveTo(S.x, S.y); line.quadraticCurveTo(C.x, C.y, E.x, E.y);
+    const fill = new Path2D(); headAt(fill, E.x, E.y, dx, dy, hl, hw);
+    return { line, fill };
+  } },
+  linha: { name: 'Linha', w: 520, h: 60, th: 26, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]) }) },
+  tracejada: { name: 'Tracejada', w: 520, h: 60, th: 24, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]), dash: [th * 0.9, th * 1.9] }) },
+  circulo: { name: 'Círculo', w: 220, h: 220, make(w, h) { const p = new Path2D(); p.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2); return { fill: p }; } },
+  anel: { name: 'Anel', w: 300, h: 300, th: 24, make(w, h, th) { const p = new Path2D(); p.ellipse(0, 0, Math.max(1, w / 2 - th / 2), Math.max(1, h / 2 - th / 2), 0, 0, Math.PI * 2); return { line: p }; } },
+  maoLivre: { name: 'À mão', w: 340, h: 260, th: 22, make(w, h, th) {
+    const rx = Math.max(1, w / 2 - th / 2) * 0.96, ry = Math.max(1, h / 2 - th / 2) * 0.96, pts = [], N = 90;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = -Math.PI * 0.55 + t * Math.PI * 2.14, k = 1 + 0.05 * Math.sin(a * 2 + 0.6) - 0.07 * t;
+      pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
+    }
+    return { line: lineP(pts) };
+  } },
+  retangulo: { name: 'Retângulo', w: 380, h: 240, th: 22, make(w, h, th) { const p = new Path2D(); p.rect(-w / 2 + th / 2, -h / 2 + th / 2, Math.max(1, w - th), Math.max(1, h - th)); return { line: p }; } },
+  sublinhado: { name: 'Sublinhado', w: 480, h: 70, th: 20, make(w, h, th) {
+    const p = new Path2D(); p.moveTo(-w / 2 + th / 2, h * 0.25); p.quadraticCurveTo(0, -h * 0.45, w / 2 - th / 2, -h * 0.05); return { line: p };
+  } },
+  colchete: { name: 'Colchete', w: 110, h: 320, th: 22, make: (w, h, th) => ({ line: lineP([[w / 2 - th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, h / 2 - th / 2], [w / 2 - th / 2, h / 2 - th / 2]]) }) },
+  x: { name: 'X', w: 220, h: 220, th: 30, make(w, h, th) {
+    const p = new Path2D(), a = -w / 2 + th / 2, b = w / 2 - th / 2, c = -h / 2 + th / 2, d = h / 2 - th / 2;
+    p.moveTo(a, c); p.lineTo(b, d); p.moveTo(b, c); p.lineTo(a, d); return { line: p };
+  } },
+  visto: { name: 'Visto', w: 240, h: 200, th: 34, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, h * 0.05], [-w * 0.12, h / 2 - th / 2], [w / 2 - th / 2, -h / 2 + th / 2]]) }) },
+  exclamacao: { name: 'Exclamação', w: 130, h: 300, make(w, h) {
+    const p = new Path2D(), bw = w * 0.4, r = w * 0.22, top = -h / 2, bot = h * 0.16;
+    p.moveTo(-bw / 2, top + bw / 2); p.arc(0, top + bw / 2, bw / 2, Math.PI, 0); p.lineTo(bw * 0.3, bot); p.lineTo(-bw * 0.3, bot); p.closePath();
+    p.moveTo(r, h / 2 - r); p.arc(0, h / 2 - r, r, 0, Math.PI * 2);
+    return { fill: p };
+  } },
+  estrela: { name: 'Estrela', w: 260, h: 250, make: (w, h) => ({ fill: starPath(w, h, 5, 0.42) }) },
+  explosao: { name: 'Explosão', w: 360, h: 300, make: (w, h) => ({ fill: starPath(w, h, 14, 0.74) }) }
+};
+const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H;
+const sctx = scratch.getContext('2d');
+const hctx = document.createElement('canvas').getContext('2d');
+const zcan = document.createElement('canvas'); zcan.width = W; zcan.height = H;
+const zctx = zcan.getContext('2d', { willReadFrequently: true });
+const ZONES = [[W - 300, H - 110, 300, 110, 'duração do vídeo'], [0, H - 60, 360, 60, 'capítulos']];
+
+SHAPES.lupa = { name: 'Lupa', w: 420, h: 420, th: 22, make(w, h, th) {
+  const ring = new Path2D(); ring.ellipse(0, 0, Math.max(1, w / 2 - th / 2), Math.max(1, h / 2 - th / 2), 0, 0, Math.PI * 2);
+  const hit = new Path2D(); hit.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+  return { line: ring, hit };
+} };
+SHAPES.adesivo = { name: 'Adesivo', w: 360, h: 360, hidden: true, make(w, h) { const hit = new Path2D(); hit.rect(-w / 2, -h / 2, w, h); return { hit }; } };
+
+const imgCache = new Map();
+function stickerImg(src) {
+  let im = imgCache.get(src);
+  if (!im) { im = new Image(); im.onload = () => renderAll(); im.src = src; imgCache.set(src, im); }
+  return im;
+}
+function paintSticker(x, L) {
+  const im = stickerImg(L.src); if (!im.complete || !im.naturalWidth) return;
+  x.save(); x.translate(L.x, L.y); x.rotate(L.rot * Math.PI / 180); x.scale(L.flipH ? -1 : 1, L.flipV ? -1 : 1);
+  if (L.shadow) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; }
+  x.drawImage(im, -L.w / 2, -L.h / 2, L.w, L.h); x.restore();
+}
+function paintLens(x, L, g, s) {
+  if (s && L.org) {
+    const r = Math.max(12, Math.min(L.w, L.h) / 2 / L.zoom), t = Math.max(5, L.th * 0.4);
+    const p = new Path2D(); p.ellipse(L.sx, L.sy, r, r, 0, 0, Math.PI * 2);
+    x.save();
+    if (L.ow > 0) { x.strokeStyle = '#000'; x.lineWidth = t + 2 * Math.min(L.ow, 6); x.stroke(p); }
+    x.strokeStyle = L.color; x.lineWidth = t; x.stroke(p); x.restore();
+  }
+  x.save(); x.translate(L.x, L.y);
+  if (L.shadow) { x.save(); x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; x.fillStyle = '#000'; x.fill(g.hit); x.restore(); }
+  x.clip(g.hit);
+  if (s) { x.scale(L.zoom, L.zoom); x.translate(-L.sx, -L.sy); drawPhoto(x, s); }
+  else { x.fillStyle = '#4b5d52'; x.fillRect(-L.w, -L.h, L.w * 2, L.h * 2); }
+  x.restore();
+}
+function paintLayer(x, L, s) {
+  const def = SHAPES[L.shape]; if (!def) return;
+  if (L.shape === 'adesivo') return paintSticker(x, L);
+  const g = def.make(L.w, L.h, L.th);
+  if (L.shape === 'lupa') paintLens(x, L, g, s);
+  x.save(); x.translate(L.x, L.y); x.rotate((L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180);
+  if (L.shape !== 'lupa') x.scale(L.flipH ? -1 : 1, L.flipV ? -1 : 1);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  const shOn = () => { if (L.shadow && L.shape !== 'lupa') { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const shOff = () => { x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; };
+  if (L.ow > 0) {
+    shOn(); x.strokeStyle = '#000';
+    if (g.line) { x.lineWidth = L.th + 2 * L.ow; x.setLineDash(g.dash || []); x.stroke(g.line); }
+    if (g.fill) { x.lineWidth = 2 * L.ow; x.setLineDash([]); x.stroke(g.fill); }
+    shOff();
+  } else shOn();
+  x.fillStyle = L.color; x.strokeStyle = L.color;
+  if (g.fill) x.fill(g.fill);
+  if (g.line) { x.lineWidth = L.th; x.setLineDash(g.dash || []); x.stroke(g.line); }
+  x.restore();
+}
+function drawLayer(x, L, s) {
+  if (L.op >= 100) { paintLayer(x, L, s); return; }
+  sctx.clearRect(0, 0, W, H); paintLayer(sctx, L, s);
+  x.save(); x.globalAlpha = L.op / 100; x.drawImage(scratch, 0, 0); x.restore();
+}
+function drawSelection(x, L) {
+  x.save(); x.translate(L.x, L.y); x.rotate((L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]); x.strokeRect(-L.w / 2, -L.h / 2, L.w, L.h); x.setLineDash([]);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    x.fillStyle = '#fff'; x.fillRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS); x.strokeRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS);
+  }
+  if (L.shape !== 'lupa') {
+    x.beginPath(); x.moveTo(0, -L.h / 2); x.lineTo(0, -L.h / 2 - ROT_D); x.stroke();
+    x.beginPath(); x.arc(0, -L.h / 2 - ROT_D, HS * 0.6, 0, Math.PI * 2); x.fillStyle = '#00e5ff'; x.fill();
+  }
+  x.restore();
+  if (L.shape === 'lupa') {
+    const r = Math.max(12, Math.min(L.w, L.h) / 2 / L.zoom);
+    x.save(); x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([10, 8]);
+    x.beginPath(); x.arc(L.sx, L.sy, r, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(L.x, L.y); x.lineTo(L.sx, L.sy); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#00e5ff'; x.beginPath(); x.moveTo(L.sx, L.sy - 16); x.lineTo(L.sx + 16, L.sy); x.lineTo(L.sx, L.sy + 16); x.lineTo(L.sx - 16, L.sy); x.closePath(); x.fill();
+    x.restore();
+  }
+}
+function shapeThumb(key) {
+  const def = SHAPES[key], c = document.createElement('canvas'); c.width = 64; c.height = 44;
+  const f = Math.min(52 / def.w, 34 / def.h);
+  paintLayer(c.getContext('2d'), { shape: key, x: 32, y: 22, w: def.w * f, h: def.h * f, rot: 0, color: '#ffffff', th: (def.th || 26) * f, ow: 1.5, op: 100, shadow: false, sx: 0, sy: 0, zoom: 2.5, org: false });
+  return c.toDataURL();
+}
+let thumbs = null;
+function buildPalette(id) {
+  if (!thumbs) { thumbs = {}; for (const k in SHAPES) if (!SHAPES[k].hidden) thumbs[k] = shapeThumb(k); }
+  const box = $('pal' + id); box.innerHTML = '';
+  for (const k in SHAPES) {
+    if (SHAPES[k].hidden) continue;
+    const b = document.createElement('button'); b.dataset.act = 'add'; b.dataset.id = id; b.dataset.shape = k; b.title = 'Adicionar ' + SHAPES[k].name;
+    const im = document.createElement('img'); im.src = thumbs[k]; im.alt = SHAPES[k].name;
+    const sp = document.createElement('span'); sp.textContent = SHAPES[k].name;
+    b.append(im, sp); box.appendChild(b);
+  }
+}
+
+/* ---------- adesivos (SVG e imagens importadas) ---------- */
+const ST_KEY = 'dottwatch.capas.adesivos.v1';
+const DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+function loadStickers() {
+  const raw = lsGet(ST_KEY); if (!raw) return [];
+  try { const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(o => o && typeof o.data === 'string' && DATA_RE.test(o.data) && o.data.length < 3e6).map(o => ({ id: String(o.id || uid()), name: String(o.name || 'Adesivo').slice(0, 30), data: o.data })) : []; }
+  catch (e) { return []; }
+}
+let stickers = loadStickers();
+function saveStickers() { return lsSet(ST_KEY, JSON.stringify(stickers)); }
+function rebuildStickers() {
+  for (const id of SLOTS) {
+    const box = $('stk' + id); box.innerHTML = '';
+    if (!stickers.length) { box.textContent = 'Nenhum adesivo salvo. Importe um logo, uma seta sua ou qualquer SVG ou PNG.'; box.className = 'stk help'; continue; }
+    box.className = 'stk';
+    for (const st of stickers) {
+      const it = document.createElement('div'); it.className = 'it';
+      const add = document.createElement('button'); add.className = 'add'; add.dataset.act = 'stadd'; add.dataset.id = id; add.dataset.sid = st.id; add.title = 'Adicionar ' + st.name;
+      const im = document.createElement('img'); im.src = st.data; im.alt = st.name; add.appendChild(im);
+      const x = document.createElement('button'); x.className = 'x danger'; x.dataset.act = 'stdel'; x.dataset.id = id; x.dataset.sid = st.id; x.title = 'Apagar adesivo'; x.textContent = 'x';
+      it.append(add, x); box.appendChild(it);
+    }
+  }
+}
+function toStickerData(f) {
+  return new Promise((res, rej) => {
+    const isSvg = /\.svg$/i.test(f.name) || f.type === 'image/svg+xml';
+    const url = URL.createObjectURL(isSvg ? new Blob([f], { type: 'image/svg+xml' }) : f);
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const nw = im.naturalWidth || 512, nh = im.naturalHeight || 512;
+        let max = 1024;
+        for (;;) {
+          const sc = Math.min(1, max / Math.max(nw, nh));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * sc)); c.height = Math.max(1, Math.round(nh * sc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const d = c.toDataURL('image/png');
+          if (d.length < 900000 || max <= 128) { URL.revokeObjectURL(url); res(d); return; }
+          max = Math.round(max * 0.75);
+        }
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => rej(new Error('imagem'));
+    im.src = url;
+  });
+}
+async function importStickers(files) {
+  let n = 0;
+  for (const f of files) {
+    if (f.size > 8 * 1024 * 1024) { setStatus(`${f.name}: arquivo grande demais (máximo 8 MB).`); continue; }
+    try { stickers.push({ id: uid(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Adesivo', data: await toStickerData(f) }); n++; }
+    catch (e) { setStatus(`Não consegui importar ${f.name}.`); }
+  }
+  if (!n) return;
+  const saved = saveStickers(); rebuildStickers();
+  setStatus(saved ? `${n} adesivo(s) importado(s) e salvos neste navegador.` : 'Adesivo importado, mas o navegador não tem espaço para lembrar dele. Use-o agora e salve o projeto.');
+}
+function addSticker(id, st) {
+  const im = stickerImg(st.data);
+  const go = () => {
+    const s = state[id]; if (s.layers.length >= 60) { setStatus('Limite de 60 elementos por capa.'); return; }
+    const w = 360, h = Math.max(20, Math.min(900, w * (im.naturalHeight / im.naturalWidth)));
+    s.layers.push({ shape: 'adesivo', src: st.data, x: s.side === 'left' ? W * 0.72 : W * 0.28, y: H * 0.5, w, h, rot: 0, color: GREEN_DEF, th: 26, ow: 0, op: 100, shadow: true, sx: W / 2, sy: H / 2, zoom: 2.5, org: true, flipH: false, flipV: false });
+    s.sel = s.layers.length - 1; syncLayerUI(id); render(id);
+  };
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+}
+
+/* ---------- camadas ---------- */
+const numIn = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
+function sanitizeLayer(o) {
+  if (!o || !SHAPES[o.shape]) return null;
+  const def = SHAPES[o.shape];
+  const L = {
+    shape: o.shape, x: numIn(o.x, -200, W + 200, W / 2), y: numIn(o.y, -200, H + 200, H / 2),
+    w: numIn(o.w, 20, 4000, def.w), h: numIn(o.h, 20, 4000, def.h), rot: numIn(o.rot, -180, 180, 0),
+    color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : GREEN_DEF, th: numIn(o.th, 4, 80, def.th || 26),
+    ow: numIn(o.ow, 0, 24, 8), op: numIn(o.op, 20, 100, 100), shadow: o.shadow !== false, flipH: o.flipH === true, flipV: o.flipV === true,
+    sx: numIn(o.sx, -200, W + 200, W / 2), sy: numIn(o.sy, -200, H + 200, H / 2), zoom: numIn(o.zoom, 1.2, 6, 2.5), org: o.org !== false
+  };
+  if (o.shape === 'lupa') { L.rot = 0; L.h = L.w; }
+  if (o.shape === 'adesivo') {
+    if (typeof o.src !== 'string' || o.src.length > 3e6 || !DATA_RE.test(o.src)) return null;
+    L.src = o.src;
+  }
+  return L;
+}
+function addLayer(id, key) {
+  const s = state[id], def = SHAPES[key];
+  if (s.layers.length >= 60) { setStatus('Limite de 60 elementos por capa.'); return; }
+  const n = s.layers.length % 5, bx = (s.side === 'left' ? W * 0.72 : W * 0.28) + n * 36, by = H * 0.5 + n * 36;
+  const L = { shape: key, x: bx, y: by, w: def.w, h: def.h, rot: 0, color: GREEN_DEF, th: def.th || 26, ow: 8, op: 100, shadow: true, sx: bx, sy: by, zoom: 2.5, org: true, flipH: s.side === 'right' && (key === 'seta' || key === 'setaCurva'), flipV: false };
+  if (key === 'lupa') { L.y = H * 0.3; L.sy = H * 0.58; }
+  s.layers.push(L);
+  s.sel = s.layers.length - 1; syncLayerUI(id); render(id);
+}
+function zoneHits(s, L) {
+  zctx.clearRect(0, 0, W, H); paintLayer(zctx, { ...L, shadow: false }, s);
+  const out = [];
+  for (const [zx, zy, zw, zh, name] of ZONES) {
+    const d = zctx.getImageData(zx, zy, zw, zh).data;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 20) { out.push(name); break; }
+  }
+  return out;
+}
+function layerWarnings(id) {
+  const s = state[id], out = [];
+  s.layers.forEach((L, i) => { const z = zoneHits(s, L); if (z.length) out.push({ i, z }); });
+  return out;
+}
+const ROW_RULES = { adesivo: ['op', 'rot', 'shadow'], lupa: ['color', 'th', 'ow', 'op', 'shadow', 'zoom', 'org'], def: ['color', 'th', 'ow', 'op', 'rot', 'shadow'] };
+function syncLayerUI(id) {
+  const s = state[id], box = $('ll' + id); if (!box) return;
+  const warns = layerWarnings(id), wm = new Map(warns.map(w => [w.i, w.z]));
+  box.innerHTML = '';
+  if (!s.layers.length) box.textContent = 'Nenhum elemento nesta capa.';
+  s.layers.forEach((L, i) => {
+    const b = document.createElement('button'); b.dataset.act = 'lsel'; b.dataset.id = id; b.dataset.i = i;
+    b.textContent = `${i + 1}. ${SHAPES[L.shape].name}`; b.className = (i === s.sel ? 'on ' : '') + (wm.has(i) ? 'warn' : '');
+    box.appendChild(b);
+  });
+  $('lw' + id).textContent = warns.map(w => `Atenção: o elemento ${w.i + 1} toca a zona proibida (${w.z.join(' e ')}).`).join(' ');
+  const L = s.layers[s.sel], rules = ROW_RULES[L ? (ROW_RULES[L.shape] ? L.shape : 'def') : 'def'];
+  $('lp' + id).classList.toggle('off', !L);
+  for (const row of document.querySelectorAll(`#lp${id} [data-r]`)) row.hidden = !rules.includes(row.dataset.r);
+  for (const el of document.querySelectorAll(`[data-id="${id}"][data-lp]`)) {
+    const k = el.dataset.lp; el.disabled = !L; if (!L) continue;
+    if (k === 'shadow' || k === 'org') el.checked = L[k]; else if (k === 'zoom') el.value = Math.round(L.zoom * 100); else el.value = L[k];
+    const lab = $('lpv' + id + k); if (lab) lab.textContent = k === 'zoom' ? L.zoom.toFixed(1) + 'x' : L[k];
+  }
+}
+function setLayerProp(id, t) {
+  const s = state[id], L = s.layers[s.sel]; if (!L) return;
+  const k = t.dataset.lp;
+  if (k === 'shadow' || k === 'org') L[k] = t.checked;
+  else if (k === 'color') L.color = t.value;
+  else if (k === 'zoom') L.zoom = +t.value / 100;
+  else L[k] = +t.value;
+  const lab = $('lpv' + id + k); if (lab) lab.textContent = k === 'zoom' ? L.zoom.toFixed(1) + 'x' : L[k];
+  render(id);
+}
+function layerAction(b) {
+  const id = b.dataset.id, s = state[id], a = b.dataset.act, i = s.sel;
+  if (a === 'lcsw') { const li = +b.dataset.line; s.colors[li] = b.dataset.color; $('lcc' + li + id).value = b.dataset.color; return render(id); }
+  if (a === 'stimp') return $('stf' + id).click();
+  if (a === 'stadd') { const st = stickers.find(q => q.id === b.dataset.sid); if (st) addSticker(id, st); return; }
+  if (a === 'stdel') {
+    const st = stickers.find(q => q.id === b.dataset.sid); if (!st || !confirm(`Apagar o adesivo "${st.name}" da biblioteca? Capas que já o usam não mudam.`)) return;
+    stickers = stickers.filter(q => q.id !== st.id); saveStickers(); rebuildStickers(); return;
+  }
+  if (a === 'add') return addLayer(id, b.dataset.shape);
+  if (a === 'lsel') { s.sel = +b.dataset.i; syncLayerUI(id); return render(id); }
+  if (a === 'sw') { const L = s.layers[i]; if (!L) return; L.color = b.dataset.color; document.querySelector(`[data-id="${id}"][data-lp="color"]`).value = L.color; return render(id); }
+  if (a === 'lcopy') {
+    if (!s.layers.length) { setStatus('Esta capa não tem elementos para copiar.'); return; }
+    const others = SLOTS.filter(o => o !== id);
+    if (others.some(o => state[o].layers.length) && !confirm('As outras capas já têm elementos. Substituir pelos desta?')) return;
+    for (const o of others) { state[o].layers = clone(s.layers); state[o].sel = -1; syncLayerUI(o); render(o); }
+    setStatus(`Elementos da capa ${id} copiados para ${others.join(' e ')}.`); return;
+  }
+  const L = s.layers[i]; if (!L) { setStatus('Selecione um elemento primeiro.'); return; }
+  if (a === 'lflh' || a === 'lflv') {
+    if (L.shape === 'lupa') { setStatus('A lupa é circular e não precisa ser espelhada.'); return; }
+    if (a === 'lflh') L.flipH = !L.flipH; else L.flipV = !L.flipV;
+  }
+  if (a === 'ldel') { s.layers.splice(i, 1); s.sel = -1; }
+  if (a === 'ldup') { s.layers.push({ ...L, x: L.x + 40, y: L.y + 40 }); s.sel = s.layers.length - 1; }
+  if (a === 'lup' && i < s.layers.length - 1) { [s.layers[i], s.layers[i + 1]] = [s.layers[i + 1], s.layers[i]]; s.sel = i + 1; }
+  if (a === 'ldn' && i > 0) { [s.layers[i], s.layers[i - 1]] = [s.layers[i - 1], s.layers[i]]; s.sel = i - 1; }
+  syncLayerUI(id); render(id);
+}
+
+function toCanvas(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, k: W / r.width }; }
+function toLocal(L, p) { const a = -(L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180, dx = p.x - L.x, dy = p.y - L.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
+function hitLayer(L, p) {
+  const g = SHAPES[L.shape].make(L.w, L.h, L.th), lp = toLocal(L, p);
+  if (L.shape !== 'lupa') { if (L.flipH) lp.x = -lp.x; if (L.flipV) lp.y = -lp.y; }
+  hctx.setLineDash([]); hctx.lineCap = 'round'; hctx.lineJoin = 'round';   // mesmas pontas do desenho
+  if (g.hit && hctx.isPointInPath(g.hit, lp.x, lp.y)) return true;
+  if (g.line) { hctx.lineWidth = L.th + 2 * L.ow + 14; if (hctx.isPointInStroke(g.line, lp.x, lp.y)) return true; }
+  if (g.fill) { hctx.lineWidth = 2 * L.ow + 14; if (hctx.isPointInPath(g.fill, lp.x, lp.y) || hctx.isPointInStroke(g.fill, lp.x, lp.y)) return true; }
+  return false;
+}
+function handleAt(L, p) {
+  const lp = toLocal(L, p), tol = 20 * p.k;
+  if (L.shape !== 'lupa' && Math.hypot(lp.x, lp.y + L.h / 2 + ROT_D) < tol * 1.2) return 'rot';
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(lp.x - sx * L.w / 2, lp.y - sy * L.h / 2) < tol) return 'scale';
+  if (L.shape === 'lupa' && Math.hypot(p.x - L.sx, p.y - L.sy) < tol * 1.3 && !hitLayer(L, p)) return 'src';
+  return null;
+}
+function setupCanvasEdit(id) {
+  const cv = $('cv' + id); cv.tabIndex = 0;
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    const s = state[id], p = toCanvas(cv, e); cv.focus({ preventScroll: true });
+    const L = s.layers[s.sel];
+    const h = L && handleAt(L, p);
+    if (h) { drag = { mode: h, w0: L.w, h0: L.h }; cv.setPointerCapture(e.pointerId); return; }
+    for (let i = s.layers.length - 1; i >= 0; i--) {
+      if (hitLayer(s.layers[i], p)) {
+        s.sel = i; syncLayerUI(id); render(id);
+        drag = { mode: 'move', ox: p.x - s.layers[i].x, oy: p.y - s.layers[i].y }; cv.setPointerCapture(e.pointerId); return;
+      }
+    }
+    if (s.sel !== -1) { s.sel = -1; syncLayerUI(id); render(id); }
+  });
+  cv.addEventListener('pointermove', e => {
+    const s = state[id], p = toCanvas(cv, e), L = s.layers[s.sel];
+    if (!drag) {
+      const h = L && handleAt(L, p);
+      cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : h === 'src' ? 'crosshair' : s.layers.some(l => hitLayer(l, p)) ? 'move' : 'default';
+      return;
+    }
+    if (!L) return;
+    if (drag.mode === 'move') { L.x = Math.min(W, Math.max(0, p.x - drag.ox)); L.y = Math.min(H, Math.max(0, p.y - drag.oy)); }
+    if (drag.mode === 'src') { L.sx = Math.min(W, Math.max(0, p.x)); L.sy = Math.min(H, Math.max(0, p.y)); }
+    if (drag.mode === 'rot') {
+      let a = Math.atan2(p.x - L.x, -(p.y - L.y)) * 180 / Math.PI;
+      if (e.shiftKey) a = Math.round(a / 15) * 15;
+      L.rot = Math.round(Math.max(-180, Math.min(180, a)));
+    }
+    if (drag.mode === 'scale') {
+      const lp = toLocal(L, p);
+      let nw = Math.max(20, 2 * Math.abs(lp.x)), nh = Math.max(20, 2 * Math.abs(lp.y));
+      if (L.shape === 'lupa') nh = nw;
+      else if (e.shiftKey || L.shape === 'adesivo') { const k = Math.max(nw / drag.w0, nh / drag.h0); nw = drag.w0 * k; nh = drag.h0 * k; }
+      L.w = Math.min(4000, nw); L.h = Math.min(4000, nh);
+    }
+    syncLayerUI(id); render(id);
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('keydown', e => {
+    const s = state[id], L = s.layers[s.sel]; if (!L) return;
+    const st = e.shiftKey ? 20 : 4;
+    if (e.key === 'Delete' || e.key === 'Backspace') { s.layers.splice(s.sel, 1); s.sel = -1; }
+    else if (e.key === 'Escape') s.sel = -1;
+    else if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st;
+    else if (e.key === 'ArrowUp') L.y -= st; else if (e.key === 'ArrowDown') L.y += st;
+    else return;
+    e.preventDefault(); syncLayerUI(id); render(id);
+  });
+}
+
+/* ---------- exportação ---------- */
+function blobOf(id) {
+  return new Promise(res => {
+    const c = $('cv' + id);
+    render(id, false);
+    let q = 0.92;
+    const tryQ = () => c.toBlob(b => {
+      if (b.size > 1.95 * 1024 * 1024 && q > 0.5) { q -= 0.08; tryQ(); }
+      else { render(id); res({ b, q }); }
+    }, 'image/jpeg', q);
+    tryQ();
+  });
+}
+async function exportOne(id) {
+  await Promise.all(state[id].layers.filter(l => l.shape === 'adesivo').map(l => { const im = stickerImg(l.src); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
+  const wn = layerWarnings(id);
+  await ensureFont(state[id].font);
+  const { b, q } = await blobOf(id);
+  $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}`;
+  const txt = textItems(state[id]).map(o => o.t).join(' ');
+  download(b, `capa_${id}_${slug(txt, 'sem-texto')}.jpg`);
+  if (wn.length) setStatus(`Capa ${id}: ${wn.length} elemento(s) tocam a zona proibida (duração ou capítulos). O arquivo foi exportado mesmo assim.`);
+}
+
+/* ---------- projeto ---------- */
+function saveProject() {
+  const data = {
+    tipo: 'dottwatch-capas-projeto', versao: 1,
+    video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value },
+    capas: {}
+  };
+  for (const id of SLOTS) {
+    const s = state[id];
+    data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, z: s.z, ox: s.ox, oy: s.oy, dim: s.dim, ts: s.ts, elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
+  }
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `projeto_${slug($('vModelo').value, 'capas')}.json`);
+  setStatus('Projeto salvo. A foto não entra no arquivo, suba de novo ao retomar.');
+}
+async function openProject(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.tipo !== 'dottwatch-capas-projeto' || !d.capas) throw new Error('formato');
+    const v = d.video || {};
+    $('vModelo').value = String(v.modelo || ''); $('vBr').value = String(v.preco_br || ''); $('vUs').value = String(v.preco_us || '');
+    for (const id of SLOTS) {
+      const c = d.capas[id]; if (!c) continue;
+      const s = state[id];
+      s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
+      s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
+      s.colors = [0,1,2].map(i => HEX_RE.test(String((c.cores || [])[i])) ? c.cores[i] : '#ffffff');
+      s.font = FONTS.some(f => f.id === c.fonte) ? c.fonte : 'anton';
+      s.side = c.side === 'right' ? 'right' : 'left';
+      for (const k of NUM_KEYS) {
+        const sl = document.querySelector(`[data-id="${id}"][data-k="${k}"]`);
+        const n = Number(c[k]);
+        s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
+      }
+      s.layers = (Array.isArray(c.elementos) ? c.elementos : []).map(sanitizeLayer).filter(Boolean).slice(0, 60); s.sel = -1;
+      syncUI(id);
+    }
+    renderAll();
+    for (const f of new Set(SLOTS.map(i => state[i].font))) ensureFont(f).then(renderAll);
+    setStatus('Projeto aberto. Suba as fotos de novo.');
+  } catch (e) { setStatus('Arquivo de projeto inválido.'); }
+}
+function newVideo() {
+  if (!confirm('Limpar dados do vídeo, fotos e elementos? A biblioteca de conceitos continua.')) return;
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).value = '';
+  for (const id of SLOTS) {
+    const s = state[id];
+    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0; s.layers = []; s.sel = -1;
+    $('file' + id).value = ''; $('size' + id).textContent = '';
+    syncUI(id);
+  }
+  renderAll();
+  setStatus('Novo vídeo. Textos, cores e fontes mantidos; fotos, ajustes da foto e elementos zerados.');
+}
+
+/* ---------- gerenciar conceitos ---------- */
+let mSel = null;
+function mMsg(t) { $('mMsg').textContent = t; }
+function mList() {
+  const box = $('mList'); box.innerHTML = '';
+  for (const c of lib) {
+    const b = document.createElement('button');
+    b.textContent = c.name; b.dataset.cid = c.id; b.className = c.id === mSel ? 'on' : '';
+    b.addEventListener('click', () => { mSel = c.id; mList(); mForm(); });
+    box.appendChild(b);
+  }
+}
+function mForm() {
+  const c = lib.find(x => x.id === mSel), off = !c;
+  for (const k of ['mName', 'mL0', 'mL1', 'mL2']) { $(k).disabled = off; }
+  $('mDel').disabled = off;
+  $('mName').value = c ? c.name : ''; $('mL0').value = c ? c.lines[0] : ''; $('mL1').value = c ? c.lines[1] : ''; $('mL2').value = c ? c.lines[2] : '';
+}
+function mCommit() {
+  const c = lib.find(x => x.id === mSel); if (!c) return;
+  c.name = $('mName').value || 'Sem nome';
+  c.lines = [$('mL0').value, $('mL1').value, $('mL2').value];
+  const btn = $('mList').querySelector(`[data-cid="${c.id}"]`); if (btn) btn.textContent = c.name;
+  fillSelects();
+  mMsg(saveLib() ? 'Salvo.' : 'Sem acesso ao localStorage: use Exportar JSON para guardar.');
+}
+function openMgr() { if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null; mList(); mForm(); mMsg(''); $('mgr').showModal(); }
+for (const k of ['mName', 'mL0', 'mL1', 'mL2']) $(k).addEventListener('input', mCommit);
+$('mgrBtn').addEventListener('click', openMgr);
+$('mClose').addEventListener('click', () => $('mgr').close());
+$('mAdd').addEventListener('click', () => {
+  const c = { id: uid(), name: 'Novo conceito', lines: ['','',''] };
+  lib.push(c); mSel = c.id; saveLib(); fillSelects(); mList(); mForm(); $('mName').focus(); $('mName').select(); mMsg('Conceito criado.');
+});
+$('mDel').addEventListener('click', () => {
+  const i = lib.findIndex(x => x.id === mSel); if (i < 0) return;
+  if (!confirm(`Apagar o conceito "${lib[i].name}"?`)) return;
+  lib.splice(i, 1); mSel = lib.length ? lib[Math.min(i, lib.length - 1)].id : null;
+  saveLib(); fillSelects(); mList(); mForm(); mMsg('Conceito apagado. As capas que o usavam mantêm o texto.');
+});
+$('mReset').addEventListener('click', () => {
+  if (!confirm('Restaurar os 12 conceitos padrão? Os seus conceitos serão apagados.')) return;
+  lib = clone(DEFAULT_LIB); mSel = lib[0].id; saveLib(); fillSelects(); mList(); mForm(); mMsg('Biblioteca padrão restaurada.');
+});
+$('mExp').addEventListener('click', () => {
+  download(new Blob([JSON.stringify({ tipo: 'dottwatch-capas-conceitos', versao: 1, conceitos: lib }, null, 2)], { type: 'application/json' }), 'conceitos_capas.json');
+  mMsg('Biblioteca exportada.');
+});
+$('mImp').addEventListener('click', () => $('mFile').click());
+$('mFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const items = cleanLib(Array.isArray(d) ? d : d && d.conceitos);
+    if (!items) throw new Error('formato');
+    let add = 0, upd = 0;
+    for (const it of items) { const i = lib.findIndex(x => x.id === it.id); if (i >= 0) { lib[i] = it; upd++; } else { lib.push(it); add++; } }
+    if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null;
+    saveLib(); fillSelects(); mList(); mForm(); mMsg(`Importado: ${add} novos, ${upd} atualizados.`);
+  } catch (err) { mMsg('Arquivo de conceitos inválido.'); }
+});
+
+build();
+rebuildStickers();
+refreshAll();
+(document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
+</script>
+</body>
+</html>

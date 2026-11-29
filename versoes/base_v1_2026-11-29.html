@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de capas · Dott Watch Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0f1512; --card:#18211c; --line:#26352d; --text:#e9efe9; --muted:#8fa196; --green:#4caf7d; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+h1 { font-size:20px; font-weight:600; margin-bottom:4px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+button, select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; }
+button:hover { border-color:var(--green); }
+button.pri { background:var(--green); color:#0b1a12; border-color:var(--green); font-weight:600; }
+button.danger:hover { border-color:#e5634d; color:#e5634d; }
+input[type=text] { background:#0f1512; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; font-size:13px; width:100%; }
+input[type=text]:focus { outline:none; border-color:var(--green); }
+
+.video { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:12px; align-items:end; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:6px; }
+.video label, .f { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.hint { color:var(--muted); font-size:12px; margin:6px 2px 16px; }
+.hint code { color:var(--green); }
+.match { width:100%; border-collapse:collapse; margin-bottom:18px; font-size:13px; }
+.match th, .match td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+.match th { color:var(--green); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+.tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.status { min-height:20px; font-size:12px; color:var(--green); margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
+.cover { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.cover h2 { font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cover h2 select { max-width:68%; }
+canvas.main { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; background:#161616; display:block; }
+.drop { border:1px dashed var(--line); border-radius:8px; padding:8px; margin:10px 0 6px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.row { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0; }
+.row input[type=range] { width:100%; }
+.txt { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:8px 0; }
+.f { margin:6px 0; }
+.pv { display:flex; gap:12px; align-items:flex-end; margin-top:10px; font-size:11px; color:var(--muted); }
+.pv canvas { border-radius:3px; display:block; }
+.ttl { margin-top:10px; padding:8px 10px; background:#0f1512; border-radius:8px; font-size:13px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
+.size { font-size:11px; color:var(--muted); margin-top:6px; min-height:14px; }
+
+dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:0; width:min(900px,94vw); margin:auto; }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+.mhead { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+.mhead h2 { font-size:16px; }
+.mbody { display:grid; grid-template-columns:260px 1fr; min-height:380px; }
+.mlist { border-right:1px solid var(--line); max-height:60vh; overflow:auto; padding:8px; }
+.mlist button { display:block; width:100%; text-align:left; margin-bottom:4px; background:transparent; border-color:transparent; }
+.mlist button.on { background:#0f1512; border-color:var(--green); }
+.medit { padding:14px; display:flex; flex-direction:column; gap:6px; }
+.mfoot { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 16px; border-top:1px solid var(--line); }
+.mmsg { font-size:12px; color:var(--green); }
+@media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<h1>Gerador de capas · Dott Watch Lab</h1>
+<p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto) mais título grande com a barra verde. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
+
+<div class="video">
+  <label>Marca e modelo<input type="text" id="vModelo" placeholder="ex.: Seiko SSB481"></label>
+  <label>Preço no Brasil (R$)<input type="text" id="vBr" placeholder="ex.: 2.499"></label>
+  <label>Preço fora (US$)<input type="text" id="vUs" placeholder="ex.: 299"></label>
+  <button id="newBtn">Novo vídeo</button>
+</div>
+<p class="hint">Use <code>{modelo}</code>, <code>{preco_br}</code> e <code>{preco_us}</code> dentro dos textos e títulos. Variável sem valor continua aparecendo entre chaves, para você notar que falta preencher.</p>
+
+<table class="match" id="match"></table>
+
+<div class="tools">
+  <label><input type="checkbox" id="guides" checked> mostrar zonas proibidas (duração e capítulos)</label>
+  <button id="sameBtn">Usar a foto da capa A nas 3</button>
+  <button id="mgrBtn">Gerenciar conceitos</button>
+  <button id="saveBtn">Salvar projeto (JSON)</button>
+  <button id="openBtn">Abrir projeto (JSON)</button>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+  <button class="pri" id="allBtn">Baixar as 3 capas</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+
+<div class="grid" id="grid"></div>
+
+<dialog id="mgr">
+  <div class="mhead"><h2>Gerenciar conceitos</h2><button id="mClose">Fechar</button></div>
+  <div class="mbody">
+    <div class="mlist" id="mList"></div>
+    <div class="medit" id="mEdit">
+      <label class="f">Nome interno<input type="text" id="mName"></label>
+      <label class="f">Texto da capa, linha 1<input type="text" id="mL0"></label>
+      <label class="f">Linha 2<input type="text" id="mL1"></label>
+      <label class="f">Linha 3<input type="text" id="mL2"></label>
+      <label class="f">Título do vídeo<input type="text" id="mTitle"></label>
+      <label class="f">Ângulo testado<input type="text" id="mAngle"></label>
+      <div><button class="danger" id="mDel">Apagar este conceito</button></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button id="mAdd">Novo conceito</button>
+    <button id="mExp">Exportar JSON</button>
+    <button id="mImp">Importar JSON</button>
+    <button id="mReset">Restaurar padrão</button>
+    <input type="file" id="mFile" accept=".json,application/json" hidden>
+    <span class="mmsg" id="mMsg"></span>
+  </div>
+</dialog>
+
+<script>
+const W = 1920, H = 1080;
+const FONT = '"Anton","Impact","Arial Black",sans-serif';
+const GREEN = '#3daa78';
+const SLOTS = ['A','B','C'];
+const NUM_KEYS = ['z','ox','oy','dim','ts'];
+const CUSTOM = '__custom';
+const LS_KEY = 'dottwatch.capas.biblioteca.v1';
+const $ = id => document.getElementById(id);
+
+/* ---------- biblioteca de conceitos ---------- */
+const DEFAULT_LIB = [
+  { id:'injusticiado', name:'Injustiçado', lines:['INJUSTIÇADO','',''], title:'{modelo}: o injustiçado, review completo', angle:'Opinião contra o consenso' },
+  { id:'podia', name:'Podia ser melhor', lines:['PODIA','SER','MELHOR'], title:'{modelo}: o que ele acerta e o que podia ser melhor', angle:'Contras honestos' },
+  { id:'preco_br', name:'Preço no Brasil', lines:['{preco_br}','',''], title:'Esse relógio custa {preco_br} no Brasil. Será que vale?', angle:'Preço no Brasil' },
+  { id:'preco_us', name:'Preço lá fora', lines:['{preco_us}','LÁ FORA',''], title:'{modelo}: {preco_us} lá fora e {preco_br} aqui. Vale a diferença?', angle:'Diferença de preço entre Brasil e exterior' },
+  { id:'vale', name:'Vale a pena?', lines:['VALE A','PENA?',''], title:'{modelo} vale a pena? Review completo', angle:'Pergunta direta' },
+  { id:'errei', name:'Errei?', lines:['ERREI?','',''], title:'Achei que o {modelo} seria uma decepção. Será que errei?', angle:'Reviravolta pessoal' },
+  { id:'incomoda', name:'O que me incomoda', lines:['O QUE ME','INCOMODA',''], title:'{modelo}: o que me incomoda nele', angle:'Contras primeiro' },
+  { id:'custo', name:'Melhor custo-benefício', lines:['MELHOR','CUSTO','BENEFÍCIO'], title:'{modelo}: o melhor custo-benefício da faixa?', angle:'Valor pelo dinheiro' },
+  { id:'arrependi', name:'Comprei e me arrependi?', lines:['COMPREI E','ME ARREPENDI?',''], title:'Comprei o {modelo} e me arrependi?', angle:'Confissão de compra' },
+  { id:'ninguem', name:'Ninguém lembra', lines:['O RELÓGIO','QUE NINGUÉM','LEMBRA'], title:'{modelo}: o relógio que ninguém lembra', angle:'Curiosidade sobre o esquecido' },
+  { id:'honesto', name:'Sem filtro', lines:['SEM','FILTRO',''], title:'{modelo}: review honesto, sem filtro', angle:'Autoridade e honestidade' },
+  { id:'superestimado', name:'Superestimado?', lines:['SUPER','ESTIMADO?',''], title:'{modelo} é superestimado? Minha opinião sincera', angle:'Opinião contra o hype' }
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function cleanLib(a) {
+  if (!Array.isArray(a)) return null;
+  return a.filter(o => o && typeof o === 'object').map(o => ({
+    id: String(o.id || uid()),
+    name: String(o.name || 'Sem nome').slice(0, 60),
+    lines: [0,1,2].map(i => String((Array.isArray(o.lines) && o.lines[i]) || '')),
+    title: String(o.title || ''),
+    angle: String(o.angle || '')
+  }));
+}
+function loadLib() {
+  const raw = lsGet(LS_KEY);
+  if (raw) { try { const c = cleanLib(JSON.parse(raw)); if (c) return c; } catch (e) {} }
+  return clone(DEFAULT_LIB);
+}
+let lib = loadLib();
+function saveLib() { return lsSet(LS_KEY, JSON.stringify(lib)); }
+
+/* ---------- variáveis ---------- */
+function vars() {
+  const money = (v, p) => { v = v.trim().replace(/^(R\$|US\$|\$)\s*/i, ''); return v ? p + ' ' + v : ''; };
+  return { modelo: $('vModelo').value.trim(), preco_br: money($('vBr').value, 'R$'), preco_us: money($('vUs').value, 'US$') };
+}
+function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|preco_br|preco_us)\}/g, (m, k) => v[k] || m); }
+
+/* ---------- estado ---------- */
+const state = {};
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], title:'', angle:'' });
+for (const id of SLOTS) state[id] = blankCard();
+const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
+let showGuides = true;
+let statusTimer = null;
+function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function slug(t, fallback) {
+  const s = String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9$-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return s || fallback;
+}
+
+/* ---------- UI dos cartões ---------- */
+function fillSelects() {
+  for (const id of SLOTS) {
+    const sel = $('sel' + id); sel.innerHTML = '';
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add(CUSTOM, 'Personalizado (em branco)');
+    for (const c of lib) add(c.id, c.name);
+    sel.value = lib.some(c => c.id === state[id].cid) ? state[id].cid : CUSTOM;
+  }
+}
+function syncUI(id) {
+  const s = state[id];
+  $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
+  $('side' + id).value = s.side;
+  for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
+  for (let i = 0; i < 3; i++) $('l' + i + id).value = s.lines[i];
+  $('t' + id).value = s.title; $('a' + id).value = s.angle;
+}
+function applyConcept(id, cid) {
+  const s = state[id], c = lib.find(x => x.id === cid);
+  s.cid = c ? cid : CUSTOM;
+  s.lines = c ? c.lines.slice() : ['','',''];
+  s.title = c ? c.title : ''; s.angle = c ? c.angle : '';
+  syncUI(id); refresh(id);
+}
+function resolvedLines(s) { return s.lines.map(fill).filter(t => t.trim()); }
+
+function renderMatch() {
+  const t = $('match'); t.innerHTML = '';
+  const tr = document.createElement('tr');
+  for (const h of ['Par', 'Texto da capa', 'Título', 'Ângulo testado']) { const th = document.createElement('th'); th.textContent = h; tr.appendChild(th); }
+  t.appendChild(tr);
+  for (const id of SLOTS) {
+    const s = state[id], r = document.createElement('tr');
+    for (const v of [id, resolvedLines(s).join(' '), fill(s.title), fill(s.angle)]) { const td = document.createElement('td'); td.textContent = v; r.appendChild(td); }
+    t.appendChild(r);
+  }
+}
+function refresh(id) {
+  $('ttl' + id).textContent = fill(state[id].title);
+  renderMatch(); render(id);
+}
+function refreshAll() { for (const id of SLOTS) $('ttl' + id).textContent = fill(state[id].title); renderMatch(); renderAll(); }
+
+function build() {
+  const grid = $('grid');
+  for (const id of SLOTS) {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    el.innerHTML = `
+      <h2><span>Capa ${id}</span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
+      <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
+      <div class="drop"><span>Foto do relógio (sem texto)</span><input type="file" accept="image/*" id="file${id}"></div>
+      <div class="row"><span>Zoom</span><input type="range" min="80" max="300" value="100" data-id="${id}" data-k="z"><b id="v${id}z">100</b></div>
+      <div class="row"><span>Foto X</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="ox"><b id="v${id}ox">0</b></div>
+      <div class="row"><span>Foto Y</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="oy"><b id="v${id}oy">0</b></div>
+      <div class="row"><span>Escurecer fundo</span><input type="range" min="0" max="60" value="0" data-id="${id}" data-k="dim"><b id="v${id}dim">0</b></div>
+      <div class="row"><span>Tamanho texto</span><input type="range" min="50" max="130" value="100" data-id="${id}" data-k="ts"><b id="v${id}ts">100</b></div>
+      <div class="row"><span>Texto à</span>
+        <select id="side${id}" data-id="${id}" data-k="side"><option value="left">esquerda</option><option value="right">direita</option></select><span></span></div>
+      <div class="txt">
+        <input type="text" id="l0${id}" data-id="${id}" data-line="0" placeholder="Linha 1">
+        <input type="text" id="l1${id}" data-id="${id}" data-line="1" placeholder="Linha 2">
+        <input type="text" id="l2${id}" data-id="${id}" data-line="2" placeholder="Linha 3">
+      </div>
+      <label class="f">Título do vídeo<input type="text" id="t${id}" data-id="${id}" data-f="title"></label>
+      <label class="f">Ângulo testado<input type="text" id="a${id}" data-id="${id}" data-f="angle"></label>
+      <div class="pv">
+        <div><canvas id="p120${id}" width="120" height="68"></canvas>120 px (celular)</div>
+        <div><canvas id="p240${id}" width="240" height="135"></canvas>240 px (lateral)</div>
+        <button data-dl="${id}">Baixar JPG</button>
+      </div>
+      <div class="size" id="size${id}"></div>
+      <div class="ttl"><span id="ttl${id}"></span><button data-copy="${id}">Copiar título</button></div>`;
+    grid.appendChild(el);
+  }
+  fillSelects();
+  grid.addEventListener('input', e => {
+    const t = e.target, id = t.dataset.id; if (!id) return;
+    if (t.dataset.k === 'concept') { applyConcept(id, t.value); return; }
+    const s = state[id];
+    if (t.dataset.k) {
+      const k = t.dataset.k;
+      s[k] = (k === 'side') ? t.value : +t.value;
+      const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
+    }
+    if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
+    if (t.dataset.f) s[t.dataset.f] = t.value;
+    refresh(id);
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dl) exportOne(b.dataset.dl);
+    if (b.dataset.copy) copyTitle(b);
+  });
+  for (const id of SLOTS) {
+    $('file' + id).addEventListener('change', e => loadFile(id, e.target.files[0]));
+    const cv = $('cv' + id);
+    cv.addEventListener('dragover', e => e.preventDefault());
+    cv.addEventListener('drop', e => { e.preventDefault(); loadFile(id, e.dataTransfer.files[0]); });
+  }
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', refreshAll);
+  $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
+  $('sameBtn').addEventListener('click', () => {
+    if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
+    for (const id of ['B', 'C']) state[id].img = state.A.img;
+    renderAll();
+  });
+  $('allBtn').addEventListener('click', async () => {
+    for (const id of SLOTS) { await exportOne(id); await new Promise(r => setTimeout(r, 400)); }
+  });
+  $('newBtn').addEventListener('click', newVideo);
+  $('saveBtn').addEventListener('click', saveProject);
+  $('openBtn').addEventListener('click', () => $('openFile').click());
+  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
+  for (const id of SLOTS) applyConcept(id, DEFAULT_PICK[id]);
+}
+
+async function copyTitle(b) {
+  const txt = fill(state[b.dataset.copy].title);
+  try { await navigator.clipboard.writeText(txt); }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); } catch (__) {} ta.remove();
+  }
+  const old = b.textContent; b.textContent = 'Copiado'; setTimeout(() => b.textContent = old, 1200);
+}
+
+function loadFile(id, f) {
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => { state[id].img = img; render(id); };
+  img.onerror = () => setStatus('Não consegui abrir essa imagem.');
+  img.src = URL.createObjectURL(f);
+}
+
+/* ---------- desenho ---------- */
+function drawPhoto(x, s) {
+  x.fillStyle = '#161616'; x.fillRect(0, 0, W, H);
+  if (s.img) {
+    const sc = Math.max(W / s.img.width, H / s.img.height) * s.z / 100;
+    const w = s.img.width * sc, h = s.img.height * sc;
+    let dx = (W - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
+    if (w >= W) dx = Math.min(0, Math.max(W - w, dx));
+    if (h >= H) dy = Math.min(0, Math.max(H - h, dy));
+    x.drawImage(s.img, dx, dy, w, h);
+  } else {
+    x.fillStyle = '#26352d'; x.font = `60px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('SOLTE A FOTO DO RELÓGIO AQUI', W / 2, H / 2); x.textAlign = 'left';
+  }
+  if (s.dim > 0) { x.fillStyle = `rgba(0,0,0,${s.dim / 100})`; x.fillRect(0, 0, W, H); }
+}
+
+function drawText(x, s) {
+  const lines = resolvedLines(s).map(t => t.toLocaleUpperCase('pt-BR'));
+  if (!lines.length) return;
+  // o limite vale para o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
+  const maxW = lines.length === 1 ? W * 0.53 : W * 0.44;
+  x.font = `100px ${FONT}`;
+  const capR = x.measureText('H').actualBoundingBoxAscent / 100;
+  const extra = capR * 0.16 + capR * 0.2 + 0.11;
+  let fs = 330 * s.ts / 100;
+  for (const t of lines) { const w = x.measureText(t).width / 100; if (w > 0) fs = Math.min(fs, maxW / (w + extra)); }
+  x.font = `${fs}px ${FONT}`;
+  const cap = x.measureText('H').actualBoundingBoxAscent;
+  const gap = cap * 0.26;  // respiro maior que o contorno (11% da fonte) para linhas nao se cobrirem
+  const total = lines.length * cap + (lines.length - 1) * gap;
+  const top = H * 0.5 - total / 2;
+  const lineW = Math.max(...lines.map(t => x.measureText(t).width));
+  const barW = cap * 0.16, pad = cap * 0.2;
+  const blockW = barW + pad + lineW + fs * 0.055;
+  const bx = s.side === 'left' ? 100 : W - 100 - blockW;
+  x.fillStyle = GREEN; x.fillRect(bx, top, barW, total);
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
+  const tx = bx + barW + pad;
+  x.font = `${fs}px ${FONT}`;
+  // primeiro todos os contornos (com sombra), depois todos os preenchimentos
+  lines.forEach((t, i) => {
+    const by = top + cap + i * (cap + gap);
+    x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
+    x.strokeStyle = '#000'; x.lineWidth = fs * 0.11;
+    x.strokeText(t, tx, by);
+  });
+  x.shadowColor = 'transparent';
+  x.fillStyle = '#fff';
+  lines.forEach((t, i) => x.fillText(t, tx, top + cap + i * (cap + gap)));
+}
+
+function drawGuides(x) {
+  x.save();
+  x.fillStyle = 'rgba(255,60,60,0.28)'; x.strokeStyle = 'rgba(255,60,60,0.9)'; x.lineWidth = 3;
+  x.fillRect(W - 300, H - 110, 300, 110); x.strokeRect(W - 300, H - 110, 300, 110);
+  x.fillRect(0, H - 60, 360, 60); x.strokeRect(0, H - 60, 360, 60);
+  x.restore();
+}
+
+function render(id, guides = showGuides) {
+  const s = state[id];
+  const cv = $('cv' + id), x = cv.getContext('2d');
+  x.save();
+  x.clearRect(0, 0, W, H);
+  drawPhoto(x, s);
+  drawText(x, s);
+  x.restore();
+  $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
+  $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
+  if (guides) drawGuides(x);
+}
+function renderAll() { for (const id of SLOTS) render(id); }
+
+/* ---------- exportação ---------- */
+function blobOf(id) {
+  return new Promise(res => {
+    const c = $('cv' + id);
+    render(id, false);
+    let q = 0.92;
+    const tryQ = () => c.toBlob(b => {
+      if (b.size > 1.95 * 1024 * 1024 && q > 0.5) { q -= 0.08; tryQ(); }
+      else { render(id, showGuides); res({ b, q }); }
+    }, 'image/jpeg', q);
+    tryQ();
+  });
+}
+async function exportOne(id) {
+  const { b, q } = await blobOf(id);
+  $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}`;
+  const txt = resolvedLines(state[id]).join(' ');
+  download(b, `capa_${id}_${slug(txt, 'sem-texto')}.jpg`);
+}
+
+/* ---------- projeto ---------- */
+function saveProject() {
+  const data = {
+    tipo: 'dottwatch-capas-projeto', versao: 1,
+    video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value },
+    capas: {}
+  };
+  for (const id of SLOTS) {
+    const s = state[id];
+    data.capas[id] = { cid: s.cid, lines: s.lines.slice(), title: s.title, angle: s.angle, side: s.side, z: s.z, ox: s.ox, oy: s.oy, dim: s.dim, ts: s.ts };
+  }
+  download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `projeto_${slug($('vModelo').value, 'capas')}.json`);
+  setStatus('Projeto salvo. A foto não entra no arquivo, suba de novo ao retomar.');
+}
+async function openProject(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.tipo !== 'dottwatch-capas-projeto' || !d.capas) throw new Error('formato');
+    const v = d.video || {};
+    $('vModelo').value = String(v.modelo || ''); $('vBr').value = String(v.preco_br || ''); $('vUs').value = String(v.preco_us || '');
+    for (const id of SLOTS) {
+      const c = d.capas[id]; if (!c) continue;
+      const s = state[id];
+      s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
+      s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
+      s.title = String(c.title || ''); s.angle = String(c.angle || '');
+      s.side = c.side === 'right' ? 'right' : 'left';
+      for (const k of NUM_KEYS) {
+        const sl = document.querySelector(`[data-id="${id}"][data-k="${k}"]`);
+        const n = Number(c[k]);
+        s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
+      }
+      syncUI(id);
+    }
+    refreshAll();
+    setStatus('Projeto aberto. Suba as fotos de novo.');
+  } catch (e) { setStatus('Arquivo de projeto inválido.'); }
+}
+function newVideo() {
+  if (!confirm('Limpar dados do vídeo e as fotos? A biblioteca de conceitos continua.')) return;
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).value = '';
+  for (const id of SLOTS) {
+    const s = state[id];
+    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0;
+    $('file' + id).value = ''; $('size' + id).textContent = '';
+    syncUI(id);
+  }
+  refreshAll();
+  setStatus('Novo vídeo. Textos dos conceitos mantidos, fotos e ajustes da foto zerados.');
+}
+
+/* ---------- gerenciar conceitos ---------- */
+let mSel = null;
+function mMsg(t) { $('mMsg').textContent = t; }
+function mList() {
+  const box = $('mList'); box.innerHTML = '';
+  for (const c of lib) {
+    const b = document.createElement('button');
+    b.textContent = c.name; b.dataset.cid = c.id; b.className = c.id === mSel ? 'on' : '';
+    b.addEventListener('click', () => { mSel = c.id; mList(); mForm(); });
+    box.appendChild(b);
+  }
+}
+function mForm() {
+  const c = lib.find(x => x.id === mSel), off = !c;
+  for (const k of ['mName', 'mL0', 'mL1', 'mL2', 'mTitle', 'mAngle']) { $(k).disabled = off; }
+  $('mDel').disabled = off;
+  $('mName').value = c ? c.name : ''; $('mL0').value = c ? c.lines[0] : ''; $('mL1').value = c ? c.lines[1] : ''; $('mL2').value = c ? c.lines[2] : '';
+  $('mTitle').value = c ? c.title : ''; $('mAngle').value = c ? c.angle : '';
+}
+function mCommit() {
+  const c = lib.find(x => x.id === mSel); if (!c) return;
+  c.name = $('mName').value || 'Sem nome';
+  c.lines = [$('mL0').value, $('mL1').value, $('mL2').value];
+  c.title = $('mTitle').value; c.angle = $('mAngle').value;
+  const btn = $('mList').querySelector(`[data-cid="${c.id}"]`); if (btn) btn.textContent = c.name;
+  fillSelects();
+  mMsg(saveLib() ? 'Salvo.' : 'Sem acesso ao localStorage: use Exportar JSON para guardar.');
+}
+function openMgr() { if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null; mList(); mForm(); mMsg(''); $('mgr').showModal(); }
+for (const k of ['mName', 'mL0', 'mL1', 'mL2', 'mTitle', 'mAngle']) $(k).addEventListener('input', mCommit);
+$('mgrBtn').addEventListener('click', openMgr);
+$('mClose').addEventListener('click', () => $('mgr').close());
+$('mAdd').addEventListener('click', () => {
+  const c = { id: uid(), name: 'Novo conceito', lines: ['','',''], title: '{modelo}: ', angle: '' };
+  lib.push(c); mSel = c.id; saveLib(); fillSelects(); mList(); mForm(); $('mName').focus(); $('mName').select(); mMsg('Conceito criado.');
+});
+$('mDel').addEventListener('click', () => {
+  const i = lib.findIndex(x => x.id === mSel); if (i < 0) return;
+  if (!confirm(`Apagar o conceito "${lib[i].name}"?`)) return;
+  lib.splice(i, 1); mSel = lib.length ? lib[Math.min(i, lib.length - 1)].id : null;
+  saveLib(); fillSelects(); mList(); mForm(); mMsg('Conceito apagado. As capas que o usavam mantêm o texto.');
+});
+$('mReset').addEventListener('click', () => {
+  if (!confirm('Restaurar os 12 conceitos padrão? Os seus conceitos serão apagados.')) return;
+  lib = clone(DEFAULT_LIB); mSel = lib[0].id; saveLib(); fillSelects(); mList(); mForm(); mMsg('Biblioteca padrão restaurada.');
+});
+$('mExp').addEventListener('click', () => {
+  download(new Blob([JSON.stringify({ tipo: 'dottwatch-capas-conceitos', versao: 1, conceitos: lib }, null, 2)], { type: 'application/json' }), 'conceitos_capas.json');
+  mMsg('Biblioteca exportada.');
+});
+$('mImp').addEventListener('click', () => $('mFile').click());
+$('mFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const items = cleanLib(Array.isArray(d) ? d : d && d.conceitos);
+    if (!items) throw new Error('formato');
+    let add = 0, upd = 0;
+    for (const it of items) { const i = lib.findIndex(x => x.id === it.id); if (i >= 0) { lib[i] = it; upd++; } else { lib.push(it); add++; } }
+    if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null;
+    saveLib(); fillSelects(); mList(); mForm(); mMsg(`Importado: ${add} novos, ${upd} atualizados.`);
+  } catch (err) { mMsg('Arquivo de conceitos inválido.'); }
+});
+
+build();
+(document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
+</script>
+</body>
+</html>
