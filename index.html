@@ -27,7 +27,12 @@ input[type=text]:focus { outline:none; border-color:var(--green); }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
 .cover { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
 .cover h2 { font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
-.cover h2 select { max-width:68%; }
+.cover h2 select { max-width:44%; }
+.hbtns { display:flex; gap:6px; }
+.hbtns button { padding:3px 8px; font-size:12px; }
+button:disabled { opacity:.4; cursor:default; border-color:var(--line); }
+.chkcell { display:flex; gap:8px; align-items:center; }
+.chkcell input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; border-radius:6px; }
 canvas.main { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; background:#161616; display:block; }
 .drop { border:1px dashed var(--line); border-radius:8px; padding:8px; margin:10px 0 6px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .row { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0; }
@@ -97,6 +102,7 @@ details.els summary { cursor:pointer; font-size:12px; color:var(--green); text-t
 
 <div class="tools">
   <label><input type="checkbox" id="guides" checked> mostrar zonas proibidas (duração e capítulos)</label>
+  <label><input type="checkbox" id="thirds"> mostrar grade de terços</label>
   <button id="sameBtn">Usar a foto da capa A nas 3</button>
   <button id="mgrBtn">Gerenciar conceitos</button>
   <button id="saveBtn">Salvar projeto (JSON)</button>
@@ -151,7 +157,8 @@ function ensureFont(id) { const f = fontSpec(id); return document.fonts && docum
 const TXT_SW = [['#ffffff', 'Branco'], ['#3daa78', 'Verde'], ['#ffd400', 'Amarelo'], ['#ff3b30', 'Vermelho'], ['#111111', 'Preto']];
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 const SLOTS = ['A','B','C'];
-const NUM_KEYS = ['z','ox','oy','dim','ts'];
+const NUM_KEYS = ['z','ox','oy','dim','ts','tx','ty','tilt','lg','to'];
+const ALIGNS = ['left', 'center', 'right'];
 const CUSTOM = '__custom';
 const LS_KEY = 'dottwatch.capas.biblioteca.v1';
 const $ = id => document.getElementById(id);
@@ -200,10 +207,10 @@ function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|p
 
 /* ---------- estado ---------- */
 const state = {};
-const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], font:'anton', layers:[], sel:-1 });
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null });
 for (const id of SLOTS) state[id] = blankCard();
 const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
-let showGuides = true;
+let showGuides = true, showThirds = false, lastCard = 'A';
 let statusTimer = null;
 function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
 
@@ -231,10 +238,15 @@ function fillSelects() {
 function syncUI(id) {
   const s = state[id];
   $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
-  $('side' + id).value = s.side; $('font' + id).value = s.font;
+  $('side' + id).value = s.side; $('font' + id).value = s.font; $('align' + id).value = s.align;
+  $('bar' + id).checked = s.bar; $('barc' + id).value = s.barc;
   for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
   for (let i = 0; i < 3; i++) { $('l' + i + id).value = s.lines[i]; $('lcc' + i + id).value = s.colors[i]; }
   syncLayerUI(id);
+}
+function syncTextSliders(id) {
+  const s = state[id];
+  for (const k of ['tx', 'ty']) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
 }
 function applyConcept(id, cid) {
   const s = state[id], c = lib.find(x => x.id === cid);
@@ -257,7 +269,7 @@ function build() {
           <div class="lc">${TXT_SW.map(([c, n]) => `<button data-act="lcsw" data-id="${id}" data-line="${i}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
             <input type="color" id="lcc${i}${id}" value="#ffffff" data-id="${id}" data-lcolor="${i}" title="Outra cor da linha ${i + 1}"></div></div>`).join('');
     el.innerHTML = `
-      <h2><span>Capa ${id}</span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
+      <h2><span>Capa ${id}</span><span class="hbtns"><button id="un${id}" data-act="undo" data-id="${id}" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button><button id="re${id}" data-act="redo" data-id="${id}" title="Refazer (Ctrl+Y)" disabled>Refazer</button></span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
       <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
       <div class="drop"><span>Foto do relógio (sem texto)</span><input type="file" accept="image/*" id="file${id}"></div>
       <div class="row"><span>Zoom</span><input type="range" min="80" max="300" value="100" data-id="${id}" data-k="z"><b id="v${id}z">100</b></div>
@@ -271,6 +283,23 @@ function build() {
       <div class="txt">${lineCells}
       </div>
       <div class="help lw" id="tw${id}"></div>
+      <details class="els" open>
+        <summary>Posição e estilo do texto</summary>
+        <div class="row"><span>Texto X</span><input type="range" min="-960" max="960" value="0" data-id="${id}" data-k="tx"><b id="v${id}tx">0</b></div>
+        <div class="row"><span>Texto Y</span><input type="range" min="-540" max="540" value="0" data-id="${id}" data-k="ty"><b id="v${id}ty">0</b></div>
+        <div class="lact">
+          <button data-act="tc_h" data-id="${id}">Centralizar na horizontal</button>
+          <button data-act="tc_v" data-id="${id}">Centralizar na vertical</button>
+          <button data-act="tc_r" data-id="${id}">Resetar posição</button>
+        </div>
+        <div class="row"><span>Alinhar linhas</span><select id="align${id}" data-id="${id}" data-k="align"><option value="left">à esquerda</option><option value="center">ao centro</option><option value="right">à direita</option></select><span></span></div>
+        <div class="row"><span>Inclinação</span><input type="range" min="-15" max="15" value="0" data-id="${id}" data-k="tilt"><b id="v${id}tilt">0</b></div>
+        <div class="row"><span>Entrelinhas</span><input type="range" min="10" max="60" value="26" data-id="${id}" data-k="lg"><b id="v${id}lg">26</b></div>
+        <div class="row"><span>Contorno</span><input type="range" min="0" max="20" value="11" data-id="${id}" data-k="to"><b id="v${id}to">11</b></div>
+        <div class="row chk"><span>Barra lateral</span><span class="chkcell"><input type="checkbox" id="bar${id}" checked data-id="${id}" data-k="bar"><input type="color" id="barc${id}" value="#3daa78" data-id="${id}" data-k="barc" title="Cor da barra"></span></div>
+        <div class="lact"><button data-act="tcopy" data-id="${id}">Copiar posição e estilo para as outras capas</button></div>
+        <p class="help">Arraste o texto direto no canvas. Ele encaixa no centro e nas margens, e Alt desliga esse ímã. Com o texto selecionado, as setas do teclado movem 4 px (20 com Shift). Ctrl+Z desfaz e Ctrl+Y refaz.</p>
+      </details>
       <details class="els" open>
         <summary>Elementos (setas, linhas, círculos)</summary>
         <div class="pal" id="pal${id}"></div>
@@ -323,9 +352,10 @@ function build() {
     if (t.dataset.lcolor !== undefined) { s.colors[+t.dataset.lcolor] = t.value; render(id); return; }
     if (t.dataset.k) {
       const k = t.dataset.k;
-      s[k] = (k === 'side' || k === 'font') ? t.value : +t.value;
+      s[k] = t.type === 'checkbox' ? t.checked : (k === 'side' || k === 'font' || k === 'align' || k === 'barc') ? t.value : +t.value;
       const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
       if (k === 'font') ensureFont(s.font).then(() => render(id));
+      if (k === 'side') { s.tx = 0; syncTextSliders(id); }
     }
     if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
     render(id);
@@ -345,6 +375,7 @@ function build() {
   }
   for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', renderAll);
   $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
+  $('thirds').addEventListener('change', e => { showThirds = e.target.checked; renderAll(); });
   $('sameBtn').addEventListener('click', () => {
     if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
     for (const id of ['B', 'C']) state[id].img = state.A.img;
@@ -386,45 +417,77 @@ function drawPhoto(x, s) {
 }
 
 const lumOf = c => { const n = parseInt(c.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
-function drawText(x, s) {
+const clampN = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+function drawText(x, s, opt = {}) {
   const items = textItems(s).map(o => ({ t: o.t.toLocaleUpperCase('pt-BR'), c: o.c }));
-  if (!items.length) return { over: false };
-  const n = items.length;
+  if (!items.length) return { over: false, box: null, base: null };
+  const n = items.length, shadowOn = opt.shadow !== false, bar = s.bar !== false, to = s.to / 100, gk = s.lg / 100;
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';   // o aviso 'solte a foto' deixa a base em 'middle'; medir assim encolheria a altura das letras
   // limite padrao: o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
   const maxW = n === 1 ? W * 0.53 : W * 0.44;
   x.font = fontStr(s.font, 100);
   const capR = x.measureText('H').actualBoundingBoxAscent / 100;
-  const extra = capR * 0.16 + capR * 0.2 + 0.11;
+  const extra = (bar ? capR * 0.36 : 0) + to;
   const widths = items.map(o => x.measureText(o.t).width / 100), wmax = Math.max(...widths);
   // 100% = maior tamanho que cabe no limite padrao; acima de 100% o texto pode passar do limite
   let fsAuto = 330;
   for (const w of widths) if (w > 0) fsAuto = Math.min(fsAuto, maxW / (w + extra));
   let fs = fsAuto * s.ts / 100;
-  fs = Math.min(fs, (H * 0.92) / (capR * (n + 0.26 * (n - 1))));   // nunca maior que a altura da capa
-  fs = Math.min(fs, (W - 200) / (wmax + extra));                    // nem maior que a largura entre as margens
+  fs = Math.min(fs, (H * 0.92) / (capR * (n + gk * (n - 1))));   // nunca maior que a altura da capa
+  fs = Math.min(fs, (W - 200) / (wmax + extra));                  // nem maior que a largura entre as margens
   const over = fs * (wmax + extra) > maxW + 1;
   x.font = fontStr(s.font, fs);
   const cap = x.measureText('H').actualBoundingBoxAscent;
-  const gap = cap * 0.26;  // respiro maior que o contorno (11% da fonte) para as linhas nao se cobrirem
+  const gap = cap * gk;
   const total = n * cap + (n - 1) * gap;
-  const top = H * 0.5 - total / 2;
   const lineW = Math.max(...items.map(o => x.measureText(o.t).width));
-  const barW = cap * 0.16, pad = cap * 0.2;
-  const blockW = barW + pad + lineW + fs * 0.055;
-  const bx = s.side === 'left' ? 100 : W - 100 - blockW;
-  x.fillStyle = GREEN; x.fillRect(bx, top, barW, total);
-  x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
-  const tx = bx + barW + pad;
+  const barW = bar ? cap * 0.16 : 0, pad = bar ? cap * 0.2 : 0, sh = fs * to / 2;
+  const blockW = barW + pad + lineW + sh;
+  // posicao padrao (lado + centro vertical) mais o deslocamento livre tx, ty; o bloco nunca sai da capa
+  const base = { x: s.side === 'left' ? 100 : W - 100 - blockW, y: H / 2 - total / 2 };
+  const bx = clampN(base.x + s.tx, 0, W - blockW), top = clampN(base.y + s.ty, sh, H - total - sh);
+  const cx = bx + blockW / 2, cy = top + total / 2;
+  x.save();
+  if (s.tilt) { x.translate(cx, cy); x.rotate(s.tilt * Math.PI / 180); x.translate(-cx, -cy); }
+  const barRight = s.align === 'right', tx0 = barRight ? bx + sh : bx + barW + pad;
+  if (bar) { x.fillStyle = s.barc; x.fillRect(barRight ? bx + sh + lineW + pad : bx, top, barW, total); }
+  x.lineJoin = 'round';
+  const lx = o => s.align === 'center' ? tx0 + (lineW - x.measureText(o.t).width) / 2 : s.align === 'right' ? tx0 + lineW - x.measureText(o.t).width : tx0;
+  const sh_on = () => { if (shadowOn) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
   // primeiro todos os contornos (com sombra), depois todos os preenchimentos
-  items.forEach((o, i) => {
-    x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8;
-    x.strokeStyle = lumOf(o.c) < 0.3 ? '#fff' : '#000'; x.lineWidth = fs * 0.11;
-    x.strokeText(o.t, tx, top + cap + i * (cap + gap));
-  });
-  x.shadowColor = 'transparent';
-  items.forEach((o, i) => { x.fillStyle = o.c; x.fillText(o.t, tx, top + cap + i * (cap + gap)); });
-  return { over };
+  if (to > 0) {
+    items.forEach((o, i) => {
+      sh_on(); x.strokeStyle = lumOf(o.c) < 0.3 ? '#fff' : '#000'; x.lineWidth = fs * to;
+      x.strokeText(o.t, lx(o), top + cap + i * (cap + gap));
+    });
+    x.shadowColor = 'transparent';
+  } else sh_on();
+  items.forEach((o, i) => { x.fillStyle = o.c; x.fillText(o.t, lx(o), top + cap + i * (cap + gap)); });
+  x.restore();
+  return { over, box: { x: bx, y: top, w: blockW, h: total, cx, cy, tilt: s.tilt }, base };
+}
+function hitText(s, p) {
+  const b = s.info && s.info.box; if (!b) return false;
+  const a = -b.tilt * Math.PI / 180, dx = p.x - b.cx, dy = p.y - b.cy;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+  return Math.abs(lx) <= b.w / 2 + 16 && Math.abs(ly) <= b.h / 2 + 16;
+}
+function drawTextSel(x, b) {
+  x.save(); x.translate(b.cx, b.cy); x.rotate(b.tilt * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]); x.strokeRect(-b.w / 2 - 14, -b.h / 2 - 14, b.w + 28, b.h + 28);
+  x.restore();
+}
+function drawSnap(x, sn) {
+  x.save(); x.strokeStyle = '#00e5ff'; x.lineWidth = 3; x.setLineDash([16, 10]);
+  for (const v of sn.vx) { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, H); x.stroke(); }
+  for (const h of sn.hy) { x.beginPath(); x.moveTo(0, h); x.lineTo(W, h); x.stroke(); }
+  x.restore();
+}
+function drawThirds(x) {
+  x.save(); x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2; x.setLineDash([10, 8]);
+  for (const f of [1 / 3, 2 / 3]) { x.beginPath(); x.moveTo(W * f, 0); x.lineTo(W * f, H); x.stroke(); x.beginPath(); x.moveTo(0, H * f); x.lineTo(W, H * f); x.stroke(); }
+  x.setLineDash([]); x.beginPath(); x.moveTo(W / 2 - 24, H / 2); x.lineTo(W / 2 + 24, H / 2); x.moveTo(W / 2, H / 2 - 24); x.lineTo(W / 2, H / 2 + 24); x.stroke();
+  x.restore();
 }
 
 function drawGuides(x) {
@@ -441,13 +504,19 @@ function render(id, ui = true) {
   x.save();
   x.clearRect(0, 0, W, H);
   drawPhoto(x, s);
-  const info = drawText(x, s);
-  $('tw' + id).textContent = info.over ? 'Texto acima do limite de largura (53% ou 44% da tela): pode invadir o relógio.' : '';
+  const info = drawText(x, s); s.info = info;
   for (const L of s.layers) drawLayer(x, L, s);
   x.restore();
   $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
   $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
+  const msgs = [];
+  if (info.over) msgs.push('Texto acima do limite de largura (53% ou 44% da tela): pode invadir o relógio.');
+  const zt = textZoneHits(s); if (zt.length) msgs.push(`Atenção: o texto toca a zona proibida (${zt.join(' e ')}).`);
+  $('tw' + id).textContent = msgs.join(' ');
+  if (ui && showThirds) drawThirds(x);
   if (ui && showGuides) drawGuides(x);
+  if (ui && s.textSel && info.box) drawTextSel(x, info.box);
+  if (ui && s.snap) drawSnap(x, s.snap);
   if (ui && s.layers[s.sel]) drawSelection(x, s.layers[s.sel]);
 }
 function renderAll() { for (const id of SLOTS) render(id); }
@@ -720,7 +789,7 @@ function addLayer(id, key) {
   const L = { shape: key, x: bx, y: by, w: def.w, h: def.h, rot: 0, color: GREEN_DEF, th: def.th || 26, ow: 8, op: 100, shadow: true, sx: bx, sy: by, zoom: 2.5, org: true, flipH: s.side === 'right' && (key === 'seta' || key === 'setaCurva'), flipV: false };
   if (key === 'lupa') { L.y = H * 0.3; L.sy = H * 0.58; }
   s.layers.push(L);
-  s.sel = s.layers.length - 1; syncLayerUI(id); render(id);
+  s.sel = s.layers.length - 1; s.textSel = false; syncLayerUI(id); render(id);
 }
 function zoneHits(s, L) {
   zctx.clearRect(0, 0, W, H); paintLayer(zctx, { ...L, shadow: false }, s);
@@ -769,6 +838,16 @@ function setLayerProp(id, t) {
 }
 function layerAction(b) {
   const id = b.dataset.id, s = state[id], a = b.dataset.act, i = s.sel;
+  if (a === 'undo') return undo(id);
+  if (a === 'redo') return redo(id);
+  if (a === 'tc_h') { const bb = s.info && s.info.box; if (!bb) return; s.tx = Math.round(clampN((W - bb.w) / 2 - s.info.base.x, -960, 960)); syncTextSliders(id); return render(id); }
+  if (a === 'tc_v') { s.ty = 0; syncTextSliders(id); return render(id); }
+  if (a === 'tc_r') { s.tx = 0; s.ty = 0; syncTextSliders(id); return render(id); }
+  if (a === 'tcopy') {
+    const keys = ['ts', 'font', 'side', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc'];
+    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); syncUI(o); render(o); }
+    setStatus(`Posição e estilo do texto da capa ${id} copiados para as outras.`); return;
+  }
   if (a === 'lcsw') { const li = +b.dataset.line; s.colors[li] = b.dataset.color; $('lcc' + li + id).value = b.dataset.color; return render(id); }
   if (a === 'stimp') return $('stf' + id).click();
   if (a === 'stadd') { const st = stickers.find(q => q.id === b.dataset.sid); if (st) addSticker(id, st); return; }
@@ -777,7 +856,7 @@ function layerAction(b) {
     stickers = stickers.filter(q => q.id !== st.id); saveStickers(); rebuildStickers(); return;
   }
   if (a === 'add') return addLayer(id, b.dataset.shape);
-  if (a === 'lsel') { s.sel = +b.dataset.i; syncLayerUI(id); return render(id); }
+  if (a === 'lsel') { s.sel = +b.dataset.i; s.textSel = false; syncLayerUI(id); return render(id); }
   if (a === 'sw') { const L = s.layers[i]; if (!L) return; L.color = b.dataset.color; document.querySelector(`[data-id="${id}"][data-lp="color"]`).value = L.color; return render(id); }
   if (a === 'lcopy') {
     if (!s.layers.length) { setStatus('Esta capa não tem elementos para copiar.'); return; }
@@ -816,29 +895,67 @@ function handleAt(L, p) {
   if (L.shape === 'lupa' && Math.hypot(p.x - L.sx, p.y - L.sy) < tol * 1.3 && !hitLayer(L, p)) return 'src';
   return null;
 }
+function zoneNames(ctx) {
+  const out = [];
+  for (const [zx, zy, zw, zh, name] of ZONES) {
+    const d = ctx.getImageData(zx, zy, zw, zh).data;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 20) { out.push(name); break; }
+  }
+  return out;
+}
+function textZoneHits(s) {
+  const b = s.info && s.info.box; if (!b) return [];
+  const r = Math.hypot(b.w, b.h) / 2 + 30;
+  if (!ZONES.some(([zx, zy, zw, zh]) => Math.abs(b.cx - (zx + zw / 2)) < r + zw / 2 && Math.abs(b.cy - (zy + zh / 2)) < r + zh / 2)) return [];
+  zctx.clearRect(0, 0, W, H); drawText(zctx, s, { shadow: false });
+  return zoneNames(zctx);
+}
+function snapBlock(nx, ny, w, h, k, off) {
+  const out = { x: nx, y: ny, vx: [], hy: [] };
+  if (off) return out;
+  const T = 9 * k;
+  const xs = [[nx + w / 2, W / 2, W / 2 - w / 2, W / 2], [nx, 100, 100, 100], [nx + w, W - 100, W - 100 - w, W - 100]];
+  let best = T; for (const [cur, tgt, pos, line] of xs) { const d = Math.abs(cur - tgt); if (d < best) { best = d; out.x = pos; out.vx = [line]; } }
+  const ys = [[ny + h / 2, H / 2, H / 2 - h / 2, H / 2], [ny, 60, 60, 60], [ny + h, H - 60, H - 60 - h, H - 60]];
+  best = T; for (const [cur, tgt, pos, line] of ys) { const d = Math.abs(cur - tgt); if (d < best) { best = d; out.y = pos; out.hy = [line]; } }
+  return out;
+}
 function setupCanvasEdit(id) {
   const cv = $('cv' + id); cv.tabIndex = 0;
   let drag = null;
   cv.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
+    lastCard = id;
     const s = state[id], p = toCanvas(cv, e); cv.focus({ preventScroll: true });
     const L = s.layers[s.sel];
     const h = L && handleAt(L, p);
     if (h) { drag = { mode: h, w0: L.w, h0: L.h }; cv.setPointerCapture(e.pointerId); return; }
     for (let i = s.layers.length - 1; i >= 0; i--) {
       if (hitLayer(s.layers[i], p)) {
-        s.sel = i; syncLayerUI(id); render(id);
+        s.sel = i; s.textSel = false; syncLayerUI(id); render(id);
         drag = { mode: 'move', ox: p.x - s.layers[i].x, oy: p.y - s.layers[i].y }; cv.setPointerCapture(e.pointerId); return;
       }
     }
-    if (s.sel !== -1) { s.sel = -1; syncLayerUI(id); render(id); }
+    if (hitText(s, p)) {
+      s.sel = -1; s.textSel = true; syncLayerUI(id);
+      const b = s.info.box; drag = { mode: 'text', p0: p, bx: b.x, by: b.y, w: b.w, h: b.h, base: s.info.base };
+      cv.setPointerCapture(e.pointerId); render(id); return;
+    }
+    if (s.sel !== -1 || s.textSel) { s.sel = -1; s.textSel = false; syncLayerUI(id); render(id); }
   });
   cv.addEventListener('pointermove', e => {
     const s = state[id], p = toCanvas(cv, e), L = s.layers[s.sel];
     if (!drag) {
       const h = L && handleAt(L, p);
-      cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : h === 'src' ? 'crosshair' : s.layers.some(l => hitLayer(l, p)) ? 'move' : 'default';
+      cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : h === 'src' ? 'crosshair' : (s.layers.some(l => hitLayer(l, p)) || hitText(s, p)) ? 'move' : 'default';
       return;
+    }
+    if (drag.mode === 'text') {
+      let nx = clampN(drag.bx + (p.x - drag.p0.x), 0, W - drag.w), ny = clampN(drag.by + (p.y - drag.p0.y), 0, H - drag.h);
+      const sn = snapBlock(nx, ny, drag.w, drag.h, p.k, e.altKey);
+      s.snap = (sn.vx.length || sn.hy.length) ? { vx: sn.vx, hy: sn.hy } : null;
+      s.tx = Math.round(clampN(sn.x, 0, W - drag.w) - drag.base.x); s.ty = Math.round(clampN(sn.y, 0, H - drag.h) - drag.base.y);
+      syncTextSliders(id); render(id); return;
     }
     if (!L) return;
     if (drag.mode === 'move') { L.x = Math.min(W, Math.max(0, p.x - drag.ox)); L.y = Math.min(H, Math.max(0, p.y - drag.oy)); }
@@ -857,11 +974,20 @@ function setupCanvasEdit(id) {
     }
     syncLayerUI(id); render(id);
   });
-  const end = () => { drag = null; };
+  const end = () => { drag = null; const s = state[id]; if (s.snap) { s.snap = null; render(id); } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   cv.addEventListener('keydown', e => {
-    const s = state[id], L = s.layers[s.sel]; if (!L) return;
+    const s = state[id], L = s.layers[s.sel];
     const st = e.shiftKey ? 20 : 4;
+    if (!L) {
+      if (!s.textSel) return;
+      if (e.key === 'Escape') s.textSel = false;
+      else if (e.key === 'ArrowLeft') s.tx -= st; else if (e.key === 'ArrowRight') s.tx += st;
+      else if (e.key === 'ArrowUp') s.ty -= st; else if (e.key === 'ArrowDown') s.ty += st;
+      else return;
+      s.tx = clampN(s.tx, -960, 960); s.ty = clampN(s.ty, -540, 540);
+      e.preventDefault(); syncTextSliders(id); render(id); return;
+    }
     if (e.key === 'Delete' || e.key === 'Backspace') { s.layers.splice(s.sel, 1); s.sel = -1; }
     else if (e.key === 'Escape') s.sel = -1;
     else if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st;
@@ -870,6 +996,52 @@ function setupCanvasEdit(id) {
     e.preventDefault(); syncLayerUI(id); render(id);
   });
 }
+
+/* ---------- desfazer e refazer (por capa) ---------- */
+const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc'];
+const srcTab = [];
+const srcKey = src => { let i = srcTab.indexOf(src); if (i < 0) { srcTab.push(src); i = srcTab.length - 1; } return i; };
+const hist = {};
+for (const id of SLOTS) hist[id] = { cur: '', undo: [], redo: [] };
+function snapOf(id) {
+  const s = state[id], o = {};
+  for (const k of SNAP_KEYS) o[k] = s[k];
+  o.layers = s.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcKey(l.src) } : l);
+  return JSON.stringify(o);
+}
+function histButtons(id) { const h = hist[id]; $('un' + id).disabled = !h.undo.length; $('re' + id).disabled = !h.redo.length; }
+function resetHistory(id) { const h = hist[id]; h.cur = snapOf(id); h.undo = []; h.redo = []; histButtons(id); }
+function checkpoint(id) {
+  const h = hist[id], sn = snapOf(id);
+  if (sn === h.cur) return;
+  h.undo.push(h.cur); if (h.undo.length > 60) h.undo.shift();
+  h.redo = []; h.cur = sn; histButtons(id);
+}
+function restoreSnap(id, str) {
+  const s = state[id], o = JSON.parse(str);
+  for (const k of SNAP_KEYS) s[k] = o[k];
+  s.layers = o.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcTab[l.src] } : l);
+  s.sel = -1; s.textSel = false; s.snap = null;
+  syncUI(id); render(id);
+  hist[id].cur = snapOf(id);
+}
+function undo(id) { const h = hist[id]; if (!h.undo.length) return; h.redo.push(h.cur); restoreSnap(id, h.undo.pop()); histButtons(id); }
+function redo(id) { const h = hist[id]; if (!h.redo.length) return; h.undo.push(h.cur); restoreSnap(id, h.redo.pop()); histButtons(id); }
+const checkAll = () => setTimeout(() => SLOTS.forEach(checkpoint), 0);
+document.addEventListener('pointerup', checkAll);
+document.addEventListener('change', checkAll);
+document.addEventListener('click', checkAll);
+document.addEventListener('keyup', e => { if (e.target && e.target.tagName === 'CANVAS') checkAll(); });
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) return;
+  const card = t && t.closest && t.closest('.cover'), cvEl = card && card.querySelector('canvas.main');
+  const id = cvEl ? cvEl.id.slice(2) : lastCard;
+  e.preventDefault();
+  if (k === 'y' || e.shiftKey) redo(id); else undo(id);
+});
 
 /* ---------- exportação ---------- */
 function blobOf(id) {
@@ -886,13 +1058,16 @@ function blobOf(id) {
 }
 async function exportOne(id) {
   await Promise.all(state[id].layers.filter(l => l.shape === 'adesivo').map(l => { const im = stickerImg(l.src); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
-  const wn = layerWarnings(id);
+  const wn = layerWarnings(id), wt = textZoneHits(state[id]);
   await ensureFont(state[id].font);
   const { b, q } = await blobOf(id);
   $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}`;
   const txt = textItems(state[id]).map(o => o.t).join(' ');
   download(b, `capa_${id}_${slug(txt, 'sem-texto')}.jpg`);
-  if (wn.length) setStatus(`Capa ${id}: ${wn.length} elemento(s) tocam a zona proibida (duração ou capítulos). O arquivo foi exportado mesmo assim.`);
+  if (wn.length || wt.length) {
+    const quem = [wt.length ? 'o texto' : '', wn.length ? `${wn.length} elemento(s)` : ''].filter(Boolean).join(' e ');
+    setStatus(`Capa ${id}: ${quem} ${wt.length && !wn.length ? 'toca' : 'tocam'} a zona proibida (duração ou capítulos). O arquivo foi exportado mesmo assim.`);
+  }
 }
 
 /* ---------- projeto ---------- */
@@ -904,7 +1079,7 @@ function saveProject() {
   };
   for (const id of SLOTS) {
     const s = state[id];
-    data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, z: s.z, ox: s.ox, oy: s.oy, dim: s.dim, ts: s.ts, elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
+    data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, z: s.z, ox: s.ox, oy: s.oy, dim: s.dim, ts: s.ts, tx: s.tx, ty: s.ty, tilt: s.tilt, lg: s.lg, to: s.to, elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
   }
   download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), `projeto_${slug($('vModelo').value, 'capas')}.json`);
   setStatus('Projeto salvo. A foto não entra no arquivo, suba de novo ao retomar.');
@@ -923,6 +1098,7 @@ async function openProject(file) {
       s.colors = [0,1,2].map(i => HEX_RE.test(String((c.cores || [])[i])) ? c.cores[i] : '#ffffff');
       s.font = FONTS.some(f => f.id === c.fonte) ? c.fonte : 'anton';
       s.side = c.side === 'right' ? 'right' : 'left';
+      s.align = ALIGNS.includes(c.alinhar) ? c.alinhar : 'left'; s.bar = c.barra !== false; s.barc = HEX_RE.test(String(c.corBarra)) ? c.corBarra : '#3daa78'; s.textSel = false;
       for (const k of NUM_KEYS) {
         const sl = document.querySelector(`[data-id="${id}"][data-k="${k}"]`);
         const n = Number(c[k]);
@@ -931,7 +1107,7 @@ async function openProject(file) {
       s.layers = (Array.isArray(c.elementos) ? c.elementos : []).map(sanitizeLayer).filter(Boolean).slice(0, 60); s.sel = -1;
       syncUI(id);
     }
-    renderAll();
+    renderAll(); SLOTS.forEach(resetHistory);
     for (const f of new Set(SLOTS.map(i => state[i].font))) ensureFont(f).then(renderAll);
     setStatus('Projeto aberto. Suba as fotos de novo.');
   } catch (e) { setStatus('Arquivo de projeto inválido.'); }
@@ -941,12 +1117,12 @@ function newVideo() {
   for (const k of ['vModelo', 'vBr', 'vUs']) $(k).value = '';
   for (const id of SLOTS) {
     const s = state[id];
-    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0; s.layers = []; s.sel = -1;
+    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0; s.tx = 0; s.ty = 0; s.layers = []; s.sel = -1; s.textSel = false;
     $('file' + id).value = ''; $('size' + id).textContent = '';
     syncUI(id);
   }
-  renderAll();
-  setStatus('Novo vídeo. Textos, cores e fontes mantidos; fotos, ajustes da foto e elementos zerados.');
+  renderAll(); SLOTS.forEach(resetHistory);
+  setStatus('Novo vídeo. Textos, cores e fontes mantidos; fotos, ajustes da foto, posição do texto e elementos zerados.');
 }
 
 /* ---------- gerenciar conceitos ---------- */
@@ -1014,6 +1190,7 @@ $('mFile').addEventListener('change', async e => {
 build();
 rebuildStickers();
 refreshAll();
+SLOTS.forEach(resetHistory);
 (document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
 </script>
 </body>
