@@ -103,6 +103,7 @@ body.nobody { overflow:hidden; }
 .cmpbtns { display:flex; gap:8px; }
 .lt { display:flex; gap:3px; margin-top:3px; flex-wrap:wrap; }
 .lt button { padding:0 6px; font-size:12px; min-width:22px; height:22px; line-height:20px; }
+.lc button.on { border-color:var(--green); box-shadow:0 0 0 2px var(--green); }
 .lt button.on { background:var(--green); color:#0b1a12; border-color:var(--green); }
 .lt button b, .lt button i, .lt button u, .lt button s { pointer-events:none; }
 @media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
@@ -188,10 +189,9 @@ const SLOTS = ['A','B','C'];
 const ADJ_KEYS = ['aEx', 'aCo', 'aHi', 'aSh', 'aTe', 'aSa'];
 const FOC_NUM = ['frot', 'fsoft', 'fdim', 'fblur'];
 const FOC_GEO = ['fx', 'fy', 'fw', 'fh'];   // em pixels da FOTO (nao da tela): a area focal acompanha zoom e deslocamento
-const NUM_KEYS = ['z','ox','oy','dim','ts','tx','ty','tilt','lg','to', ...ADJ_KEYS, ...FOC_NUM, 'gInt', 'gExt'];
+const NUM_KEYS = ['z','ox','oy','dim','ts','tx','ty','tilt','lg','to', ...ADJ_KEYS, ...FOC_NUM];
 const numOr = (v, d) => { if (v === null || v === undefined || v === '' || typeof v === 'boolean') return d; const n = Number(v); return Number.isFinite(n) ? n : d; };   // 0 e um valor valido (nao usar ||)
-const GDIRS = ['none', 'left', 'right', 'top', 'bottom'];
-const PHOTO_FX_DEFAULT = { aEx: 0, aCo: 0, aHi: 0, aSh: 0, aTe: 0, aSa: 0, fOn: false, fKeep: false, fx: 1380, fy: 540, fw: 760, fh: 600, frot: 0, fsoft: 50, fdim: 40, fblur: 0, gDir: 'none', gInt: 60, gExt: 50 };
+const PHOTO_FX_DEFAULT = { aEx: 0, aCo: 0, aHi: 0, aSh: 0, aTe: 0, aSa: 0, fOn: false, fKeep: false, fx: 1380, fy: 540, fw: 760, fh: 600, frot: 0, fsoft: 50, fdim: 40, fblur: 0 };
 const ALIGNS = ['left', 'center', 'right'];
 const CUSTOM = '__custom';
 const LS_KEY = 'dottwatch.capas.biblioteca.v1';
@@ -241,13 +241,13 @@ function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|p
 
 /* ---------- estado ---------- */
 const state = {};
-const defFmt = () => ({ b: false, i: false, u: false, k: false, caps: true, font: '', sc: 100, tr: 0, hl: '', oc: '', on: true, al: '' });   // formatacao de uma linha
+const defFmt = () => ({ b: false, i: false, u: false, k: false, caps: true, font: '', sc: 100, tr: 0, hl: '', oc: '', on: true, al: '', kc: '', kt: 100 });   // formatacao de uma linha (kc/kt: cor e espessura do risco e do sublinhado)
 const FMT0 = defFmt();
 const FMT_BTNS = [['b', '<b>B</b>', 'Negrito'], ['i', '<i>I</i>', 'Itálico'], ['u', '<u>U</u>', 'Sublinhado'], ['k', '<s>S</s>', 'Tachado'], ['caps', 'Aa', 'Maiúsculas (desligue para manter o texto como digitado)']];
 function sanitizeFmt(o) {
   if (!o || typeof o !== 'object') return defFmt();
   return { b: o.b === true, i: o.i === true, u: o.u === true, k: o.k === true, caps: o.caps !== false, font: FONTS.some(f => f.id === o.font) ? o.font : '',
-    sc: Math.min(200, Math.max(40, numOr(o.sc, 100))), tr: Math.min(40, Math.max(-10, numOr(o.tr, 0))), hl: HEX_RE.test(String(o.hl)) ? o.hl : '', oc: HEX_RE.test(String(o.oc)) ? o.oc : '', on: o.on !== false, al: ALIGNS.includes(o.al) ? o.al : '' };
+    sc: Math.min(200, Math.max(40, numOr(o.sc, 100))), tr: Math.min(40, Math.max(-10, numOr(o.tr, 0))), hl: HEX_RE.test(String(o.hl)) ? o.hl : '', oc: HEX_RE.test(String(o.oc)) ? o.oc : '', on: o.on !== false, al: ALIGNS.includes(o.al) ? o.al : '', kc: HEX_RE.test(String(o.kc)) ? o.kc : '', kt: Math.min(300, Math.max(40, numOr(o.kt, 100))) };
 }
 const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
 for (const id of SLOTS) state[id] = blankCard();
@@ -282,7 +282,7 @@ function syncUI(id) {
   $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
   $('side' + id).value = s.side; $('font' + id).value = s.font; $('align' + id).value = s.align;
   $('bar' + id).checked = s.bar; $('barc' + id).value = s.barc;
-  $('fOn' + id).checked = s.fOn; $('fKeep' + id).checked = s.fKeep; $('fMask' + id).checked = s.fMaskShow; $('gDir' + id).value = s.gDir;
+  $('fOn' + id).checked = s.fOn; $('fKeep' + id).checked = s.fKeep; $('fMask' + id).checked = s.fMaskShow;
   $('fedit' + id).textContent = s.fEdit ? 'Concluir edição' : (s.fOn ? 'Editar área' : 'Definir ponto focal');
   for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
   for (let i = 0; i < 3; i++) { $('l' + i + id).value = s.lines[i]; $('lcc' + i + id).value = s.colors[i]; }
@@ -300,14 +300,16 @@ function syncFmt(id) {   // botoes B I U S Aa de cada linha e o painel da linha 
   q('[data-fk="font"]').value = f.font;
   for (const k of ['sc', 'tr']) { q(`[data-fk="${k}"]`).value = f[k]; $('fv' + id + k).textContent = f[k]; }
   q('[data-fk="hlon"]').checked = !!f.hl; if (f.hl) q('[data-fk="hl"]').value = f.hl;
+  q('[data-fk="kc"]').value = f.kc || '#ff3b30'; q('[data-fk="kt"]').value = f.kt; $('fv' + id + 'kt').textContent = f.kt;
+  document.querySelectorAll(`[data-act="kcsw"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', b.dataset.color === f.kc));
   q('[data-fk="on"]').checked = f.on; q('[data-fk="oc"]').value = f.oc || '#000000'; q('[data-fk="al"]').value = f.al;
 }
 function setFmtProp(id, t) {
   const s = state[id], f = s.fmt[s.fmtLine], k = t.dataset.fk;
   if (k === 'hlon') f.hl = t.checked ? document.querySelector(`[data-id="${id}"][data-fk="hl"]`).value : '';
-  else if (k === 'hl' || k === 'oc' || k === 'font' || k === 'al') f[k] = t.value;
+  else if (k === 'hl' || k === 'oc' || k === 'font' || k === 'al' || k === 'kc') f[k] = t.value;
   else if (k === 'on') f.on = t.checked;
-  else if (k === 'sc' || k === 'tr') f[k] = +t.value;
+  else if (k === 'sc' || k === 'tr' || k === 'kt') f[k] = +t.value;
   if (k === 'font') ensureFont(f.font || s.font).then(() => render(id));
   syncFmt(id); render(id);
 }
@@ -363,7 +365,7 @@ function build() {
           <button data-act="frst" data-id="${id}">Resetar área</button>
         </div>
         <div class="row chk"><span>Ativar efeitos</span><input type="checkbox" id="fOn${id}" data-id="${id}" data-k="fOn"></div>
-        <div class="row chk"><span title="O degradê e o escurecimento geral não escurecem a área focal">Proteger área</span><input type="checkbox" id="fKeep${id}" data-id="${id}" data-k="fKeep"></div>
+        <div class="row chk"><span title="O escurecimento geral (Escurecer fundo) não escurece a área focal">Proteger área</span><input type="checkbox" id="fKeep${id}" data-id="${id}" data-k="fKeep"></div>
         <div class="row chk"><span>Ver máscara</span><input type="checkbox" id="fMask${id}" data-id="${id}" data-k="fMaskShow"></div>
         <div class="row"><span>Largura</span><input type="range" min="80" max="1800" value="760" data-id="${id}" data-k="fw"><b id="v${id}fw">760</b></div>
         <div class="row"><span>Altura</span><input type="range" min="80" max="1400" value="600" data-id="${id}" data-k="fh"><b id="v${id}fh">600</b></div>
@@ -371,13 +373,7 @@ function build() {
         <div class="row"><span>Suavidade</span><input type="range" min="0" max="100" value="50" data-id="${id}" data-k="fsoft"><b id="v${id}fsoft">50</b></div>
         <div class="row"><span>Escurecer fora</span><input type="range" min="0" max="80" value="40" data-id="${id}" data-k="fdim"><b id="v${id}fdim">40</b></div>
         <div class="row"><span>Desfocar fora</span><input type="range" min="0" max="40" value="0" data-id="${id}" data-k="fblur"><b id="v${id}fblur">0</b></div>
-        <p class="help">A área fica presa à foto: acompanha o zoom e o deslocamento. "Proteger área" faz o degradê e o escurecimento geral também pouparem a área focal. Clique em "Definir ponto focal" e depois clique no relógio na imagem. Arraste dentro da oval para mover, nas bolinhas laterais para mudar largura e altura, e na bolinha de cima para girar (Shift trava em 15 graus). O texto, as setas e os adesivos não são afetados.</p>
-      </details>
-      <details class="els">
-        <summary>Degradê atrás do texto</summary>
-        <div class="row"><span>Direção</span><select id="gDir${id}" data-id="${id}" data-k="gDir"><option value="none">nenhum</option><option value="left">da esquerda</option><option value="right">da direita</option><option value="top">de cima</option><option value="bottom">de baixo</option></select><span></span></div>
-        <div class="row"><span>Intensidade</span><input type="range" min="0" max="100" value="60" data-id="${id}" data-k="gInt"><b id="v${id}gInt">60</b></div>
-        <div class="row"><span>Extensão</span><input type="range" min="10" max="100" value="50" data-id="${id}" data-k="gExt"><b id="v${id}gExt">50</b></div>
+        <p class="help">A área fica presa à foto: acompanha o zoom e o deslocamento. "Proteger área" faz o "Escurecer fundo" (escurecimento geral) também poupar a área focal. Clique em "Definir ponto focal" e depois clique no relógio na imagem. Arraste dentro da oval para mover, nas bolinhas laterais para mudar largura e altura, e na bolinha de cima para girar (Shift trava em 15 graus). O texto, as setas e os adesivos não são afetados.</p>
       </details>
       <div class="row"><span>Tamanho texto</span><input type="range" min="50" max="200" value="100" data-id="${id}" data-k="ts"><b id="v${id}ts">100</b></div>
       <div class="row"><span>Fonte</span><select id="font${id}" data-id="${id}" data-k="font">${fontOpts}</select><span></span></div>
@@ -395,6 +391,11 @@ function build() {
         <div class="row chk"><span>Marca-texto</span><span class="chkcell"><input type="checkbox" data-id="${id}" data-fk="hlon"><input type="color" value="#ffd400" data-id="${id}" data-fk="hl" title="Cor do marca-texto"></span></div>
         <div class="row chk"><span>Contorno</span><span class="chkcell"><input type="checkbox" checked data-id="${id}" data-fk="on"><input type="color" value="#000000" data-id="${id}" data-fk="oc" title="Cor do contorno desta linha"><button data-act="fmtoc0" data-id="${id}" title="Volta a cor automática (preto, ou branco se o texto for escuro)">Auto</button></span></div>
         <div class="row"><span>Alinhar</span><select data-id="${id}" data-fk="al"><option value="">igual ao bloco</option><option value="left">à esquerda</option><option value="center">ao centro</option><option value="right">à direita</option></select><span></span></div>
+        <div class="row chk"><span title="Vale para o tachado e para o sublinhado">Cor do risco</span><span class="chkcell lc">
+          <button data-act="kcsw" data-id="${id}" data-color="" title="Igual à cor do texto" style="font-size:10px;line-height:14px;color:var(--muted)">=</button>
+          ${[['#000000', 'Preto'], ['#ff0000', 'Vermelho'], ['#ffffff', 'Branco'], ['#ffd400', 'Amarelo'], ['#3daa78', 'Verde']].map(([c, n]) => `<button data-act="kcsw" data-id="${id}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
+          <input type="color" value="#ff3b30" data-id="${id}" data-fk="kc" title="Outra cor do risco"></span></div>
+        <div class="row"><span title="Vale para o tachado e para o sublinhado">Espessura do risco</span><input type="range" min="40" max="300" value="100" data-id="${id}" data-fk="kt"><b id="fv${id}kt">100</b></div>
         <div class="lact"><button data-act="fmtall" data-id="${id}">Aplicar a todas as linhas</button><button data-act="fmtclr" data-id="${id}">Limpar esta linha</button></div>
       </details>
       <details class="els" open>
@@ -469,7 +470,7 @@ function build() {
     if (t.dataset.k === 'fw' || t.dataset.k === 'fh') { s[t.dataset.k] = +t.value / photoMap(s).sc; $('v' + id + t.dataset.k).textContent = t.value; render(id); return; }
     if (t.dataset.k) {
       const k = t.dataset.k;
-      s[k] = t.type === 'checkbox' ? t.checked : (k === 'side' || k === 'font' || k === 'align' || k === 'barc' || k === 'gDir') ? t.value : +t.value;
+      s[k] = t.type === 'checkbox' ? t.checked : (k === 'side' || k === 'font' || k === 'align' || k === 'barc') ? t.value : +t.value;
       const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
       if (k === 'font') ensureFont(s.font).then(() => render(id));
       if (k === 'side') { s.tx = 0; syncTextSliders(id); }
@@ -523,7 +524,7 @@ function loadFile(id, f) {
 }
 
 /* ---------- desenho ---------- */
-/* ---------- fundo: foto, ajustes, ponto focal, desfoque e degradê ---------- */
+/* ---------- fundo: foto, ajustes, ponto focal e desfoque ---------- */
 let imgCounter = 0; const imgReg = new Map();
 function registerImg(img) { img._id = ++imgCounter; imgReg.set(img._id, img); return img; }
 function mkCanvas(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; c._x = c.getContext('2d', { willReadFrequently: true }); return c; }
@@ -604,18 +605,11 @@ function blurredCopy(src, px) {
   }
   return blurCv;
 }
-function drawGradient(x, s) {
-  const a = s.gInt / 100, len = (s.gDir === 'left' || s.gDir === 'right' ? W : H) * s.gExt / 100;
-  const g = s.gDir === 'left' ? x.createLinearGradient(0, 0, len, 0) : s.gDir === 'right' ? x.createLinearGradient(W, 0, W - len, 0)
-    : s.gDir === 'top' ? x.createLinearGradient(0, 0, 0, len) : x.createLinearGradient(0, H, 0, H - len);
-  for (let i = 0; i <= 8; i++) { const t = i / 8; g.addColorStop(t, `rgba(0,0,0,${a * (1 - smooth(t))})`); }
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-}
-// etapa 2: base + (desfoque e escurecimento fora da area focal) + escurecimento geral + degrade (estes dois podem poupar a area focal)
+// etapa 2: base + (desfoque e escurecimento fora da area focal) + escurecimento geral (que pode poupar a area focal)
 function getBg(s) {
   const base = getBase(s), eff = !!(s.img && s.fOn && (s.fdim > 0 || s.fblur > 0)), keep = !!(s.img && s.fOn && s.fKeep);
   const f = focusC(s), fk = [f.x, f.y, f.w, f.h, s.frot, s.fsoft].join(',');
-  const k = [s._baseKey, (eff || keep) ? fk : 0, eff ? s.fdim + ',' + s.fblur : 0, keep ? 1 : 0, s.dim, s.gDir, s.gInt, s.gExt].join('|');
+  const k = [s._baseKey, (eff || keep) ? fk : 0, eff ? s.fdim + ',' + s.fblur : 0, keep ? 1 : 0, s.dim].join('|');
   if (s._bg && s._bgKey === k) return s._bg;
   const c = s._bg || (s._bg = mkCanvas()), x = c._x;
   x.globalAlpha = 1; x.clearRect(0, 0, W, H);
@@ -634,11 +628,9 @@ function getBg(s) {
       x.globalAlpha = s.fdim / 100; x.drawImage(tmpA, 0, 0); x.globalAlpha = 1;
     }
   } else x.drawImage(base, 0, 0);
-  const grad = s.gDir !== 'none' && s.gInt > 0;
-  if (s.dim > 0 || grad) {   // escurecimento geral e degrade numa camada so; se "Proteger area", a area focal e apagada dela
+  if (s.dim > 0) {   // escurecimento geral; se "Proteger area", a area focal e apagada dessa camada
     const o = tmpC._x; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H);
-    if (s.dim > 0) { o.fillStyle = `rgba(0,0,0,${s.dim / 100})`; o.fillRect(0, 0, W, H); }
-    if (grad) drawGradient(o, s);
+    o.fillStyle = `rgba(0,0,0,${s.dim / 100})`; o.fillRect(0, 0, W, H);
     if (keep) { o.globalCompositeOperation = 'destination-out'; o.drawImage(getMask(s), 0, 0); o.globalCompositeOperation = 'source-over'; }
     x.drawImage(tmpC, 0, 0);
   }
@@ -740,7 +732,7 @@ function drawText(x, s, opt = {}) {
     x.font = fontStr(o.f.font || s.font, o.fsL); paintLine(x, o.t, 0, 0, o.trPx, stroke); x.restore();
   };
   const deco = o => {   // sublinhado e tachado
-    const th = Math.max(2, o.fsL * 0.06), r = [];
+    const th = Math.max(2, o.fsL * 0.06 * o.f.kt / 100), r = [];
     if (o.f.u) r.push([o.tx, o.base + o.fsL * 0.07, o.tw, th]);
     if (o.f.k) r.push([o.tx, o.base - o.cap * 0.5 - th / 2, o.tw, th]);
     return r;
@@ -760,7 +752,7 @@ function drawText(x, s, opt = {}) {
   for (const o of items) {
     if (!(o.f.on && to > 0)) shOn();   // linha sem contorno: a sombra vai no proprio preenchimento
     if (o.f.b) { x.strokeStyle = o.c; x.lineWidth = 0.05 * o.fsL; glyphs(o, true); }   // negrito sintetico: engrossa a letra com um traco da mesma cor
-    x.fillStyle = o.c; glyphs(o, false); for (const r of deco(o)) x.fillRect(...r);
+    x.fillStyle = o.c; glyphs(o, false); x.fillStyle = o.f.kc || o.c; for (const r of deco(o)) x.fillRect(...r);
     shOff();
   }
   x.restore();
@@ -1168,6 +1160,7 @@ function layerAction(b) {
   }
   if (a === 'fmt') { const f = s.fmt[+b.dataset.line]; f[b.dataset.fk] = !f[b.dataset.fk]; s.fmtLine = +b.dataset.line; syncFmt(id); return render(id); }
   if (a === 'ftab') { s.fmtLine = +b.dataset.line; syncFmt(id); return; }
+  if (a === 'kcsw') { s.fmt[s.fmtLine].kc = b.dataset.color; syncFmt(id); return render(id); }
   if (a === 'fmtoc0') { s.fmt[s.fmtLine].oc = ''; syncFmt(id); return render(id); }
   if (a === 'fmtall') { const src = s.fmt[s.fmtLine]; s.fmt = s.fmt.map(() => ({ ...src })); syncFmt(id); return render(id); }
   if (a === 'fmtclr') { s.fmt[s.fmtLine] = defFmt(); syncFmt(id); return render(id); }
@@ -1367,7 +1360,7 @@ function setupCanvasEdit(id) {
 }
 
 /* ---------- desfazer e refazer (por capa) ---------- */
-const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'gInt', 'gExt', 'fOn', 'fKeep', 'gDir'];
+const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'fOn', 'fKeep'];
 const srcTab = [];
 const srcKey = src => { let i = srcTab.indexOf(src); if (i < 0) { srcTab.push(src); i = srcTab.length - 1; } return i; };
 const hist = {};
@@ -1475,7 +1468,7 @@ function projectData(list, idx) {
   const data = { tipo: 'dottwatch-capas-projeto', versao: 3, video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value }, imagens: list, capas: {} };
   for (const id of SLOTS) {
     const s = state[id];
-    const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, formato: s.fmt.map(f => ({ ...f })), fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, gDir: s.gDir, img: -1,
+    const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, formato: s.fmt.map(f => ({ ...f })), fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, img: -1,
       elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
     for (const k of NUM_KEYS) c[k] = s[k];
     if (s.img && idx.has(s.img)) c.img = idx.get(s.img);
@@ -1515,7 +1508,6 @@ async function applyProject(d) {
       s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
     }
     s.fOn = c.fOn === true; s.fKeep = c.fKeep === true; s.fEdit = false;
-    s.gDir = GDIRS.includes(c.gDir) ? c.gDir : 'none';
     s.img = Number.isInteger(c.img) && c.img >= 0 ? (imgs[c.img] || null) : null;
     {   // geometria da area focal (zero e um valor valido)
       const iw = s.img ? s.img.width : W, ih = s.img ? s.img.height : H, d0 = PHOTO_FX_DEFAULT;
