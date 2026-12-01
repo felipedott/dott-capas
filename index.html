@@ -101,6 +101,10 @@ body.nobody { overflow:hidden; }
 .cmpcol canvas { display:block; border-radius:6px; max-width:100%; }
 .cmpcol canvas.cbig { width:100%; height:auto; }
 .cmpbtns { display:flex; gap:8px; }
+.lt { display:flex; gap:3px; margin-top:3px; flex-wrap:wrap; }
+.lt button { padding:0 6px; font-size:12px; min-width:22px; height:22px; line-height:20px; }
+.lt button.on { background:var(--green); color:#0b1a12; border-color:var(--green); }
+.lt button b, .lt button i, .lt button u, .lt button s { pointer-events:none; }
 @media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -237,7 +241,15 @@ function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|p
 
 /* ---------- estado ---------- */
 const state = {};
-const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
+const defFmt = () => ({ b: false, i: false, u: false, k: false, caps: true, font: '', sc: 100, tr: 0, hl: '', oc: '', on: true, al: '' });   // formatacao de uma linha
+const FMT0 = defFmt();
+const FMT_BTNS = [['b', '<b>B</b>', 'Negrito'], ['i', '<i>I</i>', 'Itálico'], ['u', '<u>U</u>', 'Sublinhado'], ['k', '<s>S</s>', 'Tachado'], ['caps', 'Aa', 'Maiúsculas (desligue para manter o texto como digitado)']];
+function sanitizeFmt(o) {
+  if (!o || typeof o !== 'object') return defFmt();
+  return { b: o.b === true, i: o.i === true, u: o.u === true, k: o.k === true, caps: o.caps !== false, font: FONTS.some(f => f.id === o.font) ? o.font : '',
+    sc: Math.min(200, Math.max(40, numOr(o.sc, 100))), tr: Math.min(40, Math.max(-10, numOr(o.tr, 0))), hl: HEX_RE.test(String(o.hl)) ? o.hl : '', oc: HEX_RE.test(String(o.oc)) ? o.oc : '', on: o.on !== false, al: ALIGNS.includes(o.al) ? o.al : '' };
+}
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
 for (const id of SLOTS) state[id] = blankCard();
 const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
 let showGuides = true, showThirds = false, lastCard = 'A';
@@ -274,12 +286,30 @@ function syncUI(id) {
   $('fedit' + id).textContent = s.fEdit ? 'Concluir edição' : (s.fOn ? 'Editar área' : 'Definir ponto focal');
   for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
   for (let i = 0; i < 3; i++) { $('l' + i + id).value = s.lines[i]; $('lcc' + i + id).value = s.colors[i]; }
-  syncFocusSliders(id); syncLayerUI(id);
+  syncFocusSliders(id); syncFmt(id); syncLayerUI(id);
 }
 function syncFocusSliders(id) {
   const s = state[id], sc = photoMap(s).sc;
   const set = (k, v) => { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = v; $('v' + id + k).textContent = v; };
   set('fw', Math.round(s.fw * sc)); set('fh', Math.round(s.fh * sc)); set('frot', Math.round(s.frot));
+}
+function syncFmt(id) {   // botoes B I U S Aa de cada linha e o painel da linha ativa
+  const s = state[id], f = s.fmt[s.fmtLine], q = sel => document.querySelector(`[data-id="${id}"]${sel}`);
+  document.querySelectorAll(`[data-act="fmt"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', !!s.fmt[+b.dataset.line][b.dataset.fk]));
+  document.querySelectorAll(`[data-act="ftab"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', +b.dataset.line === s.fmtLine));
+  q('[data-fk="font"]').value = f.font;
+  for (const k of ['sc', 'tr']) { q(`[data-fk="${k}"]`).value = f[k]; $('fv' + id + k).textContent = f[k]; }
+  q('[data-fk="hlon"]').checked = !!f.hl; if (f.hl) q('[data-fk="hl"]').value = f.hl;
+  q('[data-fk="on"]').checked = f.on; q('[data-fk="oc"]').value = f.oc || '#000000'; q('[data-fk="al"]').value = f.al;
+}
+function setFmtProp(id, t) {
+  const s = state[id], f = s.fmt[s.fmtLine], k = t.dataset.fk;
+  if (k === 'hlon') f.hl = t.checked ? document.querySelector(`[data-id="${id}"][data-fk="hl"]`).value : '';
+  else if (k === 'hl' || k === 'oc' || k === 'font' || k === 'al') f[k] = t.value;
+  else if (k === 'on') f.on = t.checked;
+  else if (k === 'sc' || k === 'tr') f[k] = +t.value;
+  if (k === 'font') ensureFont(f.font || s.font).then(() => render(id));
+  syncFmt(id); render(id);
 }
 function syncTextSliders(id) {
   const s = state[id];
@@ -291,7 +321,7 @@ function applyConcept(id, cid) {
   s.lines = c ? c.lines.slice() : ['','',''];
   syncUI(id); render(id);
 }
-function textItems(s) { return s.lines.map((t, i) => ({ t: fill(t).trim(), c: s.colors[i] || '#ffffff' })).filter(o => o.t); }
+function textItems(s) { return s.lines.map((t, i) => ({ t: fill(t).trim(), c: s.colors[i] || '#ffffff', i, f: (s.fmt && s.fmt[i]) || FMT0 })).filter(o => o.t); }
 const refresh = id => render(id);
 const refreshAll = () => renderAll();
 
@@ -304,7 +334,8 @@ function build() {
     const lineCells = [0, 1, 2].map(i => `
         <div class="tl"><input type="text" id="l${i}${id}" data-id="${id}" data-line="${i}" placeholder="Linha ${i + 1}">
           <div class="lc">${TXT_SW.map(([c, n]) => `<button data-act="lcsw" data-id="${id}" data-line="${i}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
-            <input type="color" id="lcc${i}${id}" value="#ffffff" data-id="${id}" data-lcolor="${i}" title="Outra cor da linha ${i + 1}"></div></div>`).join('');
+            <input type="color" id="lcc${i}${id}" value="#ffffff" data-id="${id}" data-lcolor="${i}" title="Outra cor da linha ${i + 1}"></div>
+          <div class="lt">${FMT_BTNS.map(([k, h, t]) => `<button data-act="fmt" data-id="${id}" data-line="${i}" data-fk="${k}" title="${t}">${h}</button>`).join('')}</div></div>`).join('');
     el.innerHTML = `
       <h2><span>Capa ${id}</span><span class="hbtns"><button id="un${id}" data-act="undo" data-id="${id}" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button><button id="re${id}" data-act="redo" data-id="${id}" title="Refazer (Ctrl+Y)" disabled>Refazer</button><button data-act="big" data-id="${id}" id="bg${id}" title="Abrir esta capa em tamanho grande">Ampliar</button></span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
       <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
@@ -355,6 +386,17 @@ function build() {
       <div class="txt">${lineCells}
       </div>
       <div class="help lw" id="tw${id}"></div>
+      <details class="els" open>
+        <summary>Formatação da linha (cada linha é independente)</summary>
+        <div class="lt tabs">${[0, 1, 2].map(i => `<button data-act="ftab" data-id="${id}" data-line="${i}">Linha ${i + 1}</button>`).join('')}</div>
+        <div class="row"><span>Fonte</span><select data-id="${id}" data-fk="font"><option value="">igual à capa</option>${fontOpts}</select><span></span></div>
+        <div class="row"><span>Tamanho %</span><input type="range" min="40" max="200" value="100" data-id="${id}" data-fk="sc"><b id="fv${id}sc">100</b></div>
+        <div class="row"><span>Espaçamento</span><input type="range" min="-10" max="40" value="0" data-id="${id}" data-fk="tr"><b id="fv${id}tr">0</b></div>
+        <div class="row chk"><span>Marca-texto</span><span class="chkcell"><input type="checkbox" data-id="${id}" data-fk="hlon"><input type="color" value="#ffd400" data-id="${id}" data-fk="hl" title="Cor do marca-texto"></span></div>
+        <div class="row chk"><span>Contorno</span><span class="chkcell"><input type="checkbox" checked data-id="${id}" data-fk="on"><input type="color" value="#000000" data-id="${id}" data-fk="oc" title="Cor do contorno desta linha"><button data-act="fmtoc0" data-id="${id}" title="Volta a cor automática (preto, ou branco se o texto for escuro)">Auto</button></span></div>
+        <div class="row"><span>Alinhar</span><select data-id="${id}" data-fk="al"><option value="">igual ao bloco</option><option value="left">à esquerda</option><option value="center">ao centro</option><option value="right">à direita</option></select><span></span></div>
+        <div class="lact"><button data-act="fmtall" data-id="${id}">Aplicar a todas as linhas</button><button data-act="fmtclr" data-id="${id}">Limpar esta linha</button></div>
+      </details>
       <details class="els" open>
         <summary>Posição e estilo do texto</summary>
         <div class="row"><span>Texto X</span><input type="range" min="-960" max="960" value="0" data-id="${id}" data-k="tx"><b id="v${id}tx">0</b></div>
@@ -421,6 +463,7 @@ function build() {
     const t = e.target, id = t.dataset.id; if (!id) return;
     if (t.dataset.k === 'concept') { applyConcept(id, t.value); return; }
     if (t.dataset.lp) { setLayerProp(id, t); return; }
+    if (t.dataset.fk) { setFmtProp(id, t); return; }
     const s = state[id];
     if (t.dataset.lcolor !== undefined) { s.colors[+t.dataset.lcolor] = t.value; render(id); return; }
     if (t.dataset.k === 'fw' || t.dataset.k === 'fh') { s[t.dataset.k] = +t.value / photoMap(s).sc; $('v' + id + t.dataset.k).textContent = t.value; render(id); return; }
@@ -434,6 +477,10 @@ function build() {
     }
     if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
     render(id);
+  });
+  grid.addEventListener('focusin', e => {   // o painel de formatacao segue a linha em que voce esta mexendo
+    const t = e.target, i = t.dataset && t.dataset.line;
+    if (i !== undefined && t.dataset.id) { state[t.dataset.id].fmtLine = +i; syncFmt(t.dataset.id); }
   });
   grid.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -625,55 +672,99 @@ function photoWarn(s) {
 
 const lumOf = c => { const n = parseInt(c.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
 const clampN = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+function measureLine(x, text, trPx) {   // largura da linha; com espacamento entre letras mede caractere a caractere
+  if (!trPx) return x.measureText(text).width;
+  let w = 0, n = 0; for (const ch of text) { w += x.measureText(ch).width; n++; }
+  return w + trPx * (n - 1);
+}
+function paintLine(x, text, px, py, trPx, stroke) {
+  if (!trPx) { if (stroke) x.strokeText(text, px, py); else x.fillText(text, px, py); return; }
+  let cx = px; for (const ch of text) { if (stroke) x.strokeText(ch, cx, py); else x.fillText(ch, cx, py); cx += x.measureText(ch).width + trPx; }
+}
+function roundRectPath(x, rx, ry, w, h, r) { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + w, ry, rx + w, ry + h, r); x.arcTo(rx + w, ry + h, rx, ry + h, r); x.arcTo(rx, ry + h, rx, ry, r); x.arcTo(rx, ry, rx + w, ry, r); x.closePath(); }
 function drawText(x, s, opt = {}) {
-  const items = textItems(s).map(o => ({ t: o.t.toLocaleUpperCase('pt-BR'), c: o.c }));
+  const items = textItems(s).map(o => ({ ...o, t: o.f.caps ? o.t.toLocaleUpperCase('pt-BR') : o.t }));
   if (!items.length) return { over: false, box: null, base: null };
   const n = items.length, shadowOn = opt.shadow !== false, bar = s.bar !== false, to = s.to / 100, gk = s.lg / 100;
   x.textBaseline = 'alphabetic'; x.textAlign = 'left';   // o aviso 'solte a foto' deixa a base em 'middle'; medir assim encolheria a altura das letras
   // limite padrao: o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
   const maxW = n === 1 ? W * 0.53 : W * 0.44;
   x.font = fontStr(s.font, 100);
-  const capR = x.measureText('H').actualBoundingBoxAscent / 100;
-  const extra = (bar ? capR * 0.36 : 0) + to;
-  const widths = items.map(o => x.measureText(o.t).width / 100), wmax = Math.max(...widths);
+  const capRc = x.measureText('H').actualBoundingBoxAscent / 100;
+  const extra = (bar ? capRc * 0.36 : 0) + to;
+  for (const o of items) {   // medidas por unidade de corpo (fs), considerando a formatacao propria de cada linha
+    const f = o.f; o.sc = f.sc / 100;
+    x.font = fontStr(f.font || s.font, 100);
+    o.capR = x.measureText('H').actualBoundingBoxAscent / 100;
+    o.wu = (measureLine(x, o.t, f.tr) / 100 + (f.i ? o.capR * 0.22 : 0) + (f.hl ? 0.24 : 0) + (f.b ? 0.05 : 0)) * o.sc;
+  }
+  const wuMax = Math.max(...items.map(o => o.wu));
   // 100% = maior tamanho que cabe no limite padrao; acima de 100% o texto pode passar do limite
   let fsAuto = 330;
-  for (const w of widths) if (w > 0) fsAuto = Math.min(fsAuto, maxW / (w + extra));
+  for (const o of items) if (o.wu > 0) fsAuto = Math.min(fsAuto, maxW / (o.wu + extra));
   let fs = fsAuto * s.ts / 100;
-  fs = Math.min(fs, (H * 0.92) / (capR * (n + gk * (n - 1))));   // nunca maior que a altura da capa
-  fs = Math.min(fs, (W - 200) / (wmax + extra));                  // nem maior que a largura entre as margens
-  const over = fs * (wmax + extra) > maxW + 1;
+  fs = Math.min(fs, (H * 0.92) / (items.reduce((a, o) => a + o.capR * o.sc, 0) + gk * capRc * (n - 1)));   // nunca maior que a altura da capa
+  fs = Math.min(fs, (W - 200) / (wuMax + extra));                                                        // nem maior que a largura entre as margens
+  const over = fs * (wuMax + extra) > maxW + 1;
   x.font = fontStr(s.font, fs);
-  const cap = x.measureText('H').actualBoundingBoxAscent;
-  const gap = cap * gk;
-  const total = n * cap + (n - 1) * gap;
-  const lineW = Math.max(...items.map(o => x.measureText(o.t).width));
-  const barW = bar ? cap * 0.16 : 0, pad = bar ? cap * 0.2 : 0, sh = fs * to / 2;
+  const capBase = x.measureText('H').actualBoundingBoxAscent, gap = capBase * gk;   // o respiro entre linhas usa a fonte e o tamanho da capa
+  for (const o of items) {
+    const f = o.f; o.fsL = fs * o.sc; x.font = fontStr(f.font || s.font, o.fsL);
+    o.cap = x.measureText('H').actualBoundingBoxAscent; o.trPx = f.tr / 100 * o.fsL;
+    o.tw = measureLine(x, o.t, o.trPx); o.padPx = f.hl ? 0.12 * o.fsL : 0;
+    o.full = o.tw + (f.i ? o.cap * 0.22 : 0) + o.padPx * 2 + (f.b ? 0.05 * o.fsL : 0);
+  }
+  const total = items.reduce((a, o) => a + o.cap, 0) + (n - 1) * gap;
+  const lineW = Math.max(...items.map(o => o.full));
+  const barW = bar ? capBase * 0.16 : 0, pad = bar ? capBase * 0.2 : 0, sh = fs * to / 2;
   const blockW = barW + pad + lineW + sh;
-  // posicao padrao (lado + centro vertical) mais o deslocamento livre tx, ty; o bloco nunca sai da capa
+  // posicao padrao (lado + centro vertical) mais o deslocamento livre tx, ty; o bloco girado nunca sai da capa
   const base = { x: s.side === 'left' ? 100 : W - 100 - blockW, y: H / 2 - total / 2 };
   const ang = s.tilt * Math.PI / 180, ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang));
   const hw = (blockW * ca + total * sa) / 2, hh = (blockW * sa + total * ca) / 2 + sh;   // meia-largura e meia-altura do bloco ja girado
   const cx = clampN(base.x + blockW / 2 + s.tx, hw, W - hw), cy = clampN(base.y + total / 2 + s.ty, hh, H - hh);
   const bx = cx - blockW / 2, top = cy - total / 2;
+  let yy = top; for (const o of items) { o.base = yy + o.cap; yy += o.cap + gap; }
+  const barRight = s.align === 'right', tx0 = barRight ? bx + sh : bx + barW + pad;
+  for (const o of items) {
+    const al = o.f.al || s.align;
+    o.x0 = al === 'center' ? tx0 + (lineW - o.full) / 2 : al === 'right' ? tx0 + lineW - o.full : tx0;
+    o.tx = o.x0 + o.padPx;
+  }
   x.save();
   if (s.tilt) { x.translate(cx, cy); x.rotate(s.tilt * Math.PI / 180); x.translate(-cx, -cy); }
-  const barRight = s.align === 'right', tx0 = barRight ? bx + sh : bx + barW + pad;
   if (bar) { x.fillStyle = s.barc; x.fillRect(barRight ? bx + sh + lineW + pad : bx, top, barW, total); }
   x.lineJoin = 'round';
-  const lx = o => s.align === 'center' ? tx0 + (lineW - x.measureText(o.t).width) / 2 : s.align === 'right' ? tx0 + lineW - x.measureText(o.t).width : tx0;
-  const sh_on = () => { if (shadowOn) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const glyphs = (o, stroke) => {   // italico sintetico por inclinacao (nao depende de a fonte ter versao italica)
+    x.save(); x.translate(o.tx, o.base); if (o.f.i) x.transform(1, 0, -0.22, 1, 0, 0);
+    x.font = fontStr(o.f.font || s.font, o.fsL); paintLine(x, o.t, 0, 0, o.trPx, stroke); x.restore();
+  };
+  const deco = o => {   // sublinhado e tachado
+    const th = Math.max(2, o.fsL * 0.06), r = [];
+    if (o.f.u) r.push([o.tx, o.base + o.fsL * 0.07, o.tw, th]);
+    if (o.f.k) r.push([o.tx, o.base - o.cap * 0.5 - th / 2, o.tw, th]);
+    return r;
+  };
+  const shOn = () => { if (shadowOn) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const shOff = () => { x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; };
+  for (const o of items) if (o.f.hl) {   // marca-texto atras de tudo
+    x.fillStyle = o.f.hl; roundRectPath(x, o.x0, o.base - o.cap * 1.1, o.full, o.cap * 1.2 + (o.f.caps ? 0 : o.cap * 0.18), o.fsL * 0.08); x.fill();
+  }
   // primeiro todos os contornos (com sombra), depois todos os preenchimentos
-  if (to > 0) {
-    items.forEach((o, i) => {
-      sh_on(); x.strokeStyle = lumOf(o.c) < 0.3 ? '#fff' : '#000'; x.lineWidth = fs * to;
-      x.strokeText(o.t, lx(o), top + cap + i * (cap + gap));
-    });
-    x.shadowColor = 'transparent';
-  } else sh_on();
-  items.forEach((o, i) => { x.fillStyle = o.c; x.fillText(o.t, lx(o), top + cap + i * (cap + gap)); });
+  for (const o of items) {
+    if (!o.f.on || to <= 0) continue;
+    shOn(); x.strokeStyle = o.f.oc || (lumOf(o.c) < 0.3 ? '#fff' : '#000'); x.lineWidth = o.fsL * to + (o.f.b ? 0.05 * o.fsL : 0);
+    glyphs(o, true); for (const r of deco(o)) x.strokeRect(...r);
+  }
+  shOff();
+  for (const o of items) {
+    if (!(o.f.on && to > 0)) shOn();   // linha sem contorno: a sombra vai no proprio preenchimento
+    if (o.f.b) { x.strokeStyle = o.c; x.lineWidth = 0.05 * o.fsL; glyphs(o, true); }   // negrito sintetico: engrossa a letra com um traco da mesma cor
+    x.fillStyle = o.c; glyphs(o, false); for (const r of deco(o)) x.fillRect(...r);
+    shOff();
+  }
   x.restore();
-  return { over, box: { x: bx, y: top, w: blockW, h: total, cx, cy, tilt: s.tilt, hw, hh }, base };
+  return { over, box: { x: bx, y: top, w: blockW, h: total, cx, cy, tilt: s.tilt, hw, hh }, base, lines: items.map(o => ({ i: o.i, t: o.t, font: o.f.font || s.font, fsL: o.fsL, cap: o.cap, base: o.base, tx: o.tx, tw: o.tw, full: o.full, x0: o.x0 })) };
 }
 function hitText(s, p) {
   const b = s.info && s.info.box; if (!b) return false;
@@ -1075,6 +1166,11 @@ function layerAction(b) {
     else { if (!s.fOn) { s.fOn = true; placeFocus(s, s.side === 'left' ? 1380 : 540, 540); } s.fEdit = true; s.sel = -1; s.textSel = false; }
     syncUI(id); syncLayerUI(id); return render(id);
   }
+  if (a === 'fmt') { const f = s.fmt[+b.dataset.line]; f[b.dataset.fk] = !f[b.dataset.fk]; s.fmtLine = +b.dataset.line; syncFmt(id); return render(id); }
+  if (a === 'ftab') { s.fmtLine = +b.dataset.line; syncFmt(id); return; }
+  if (a === 'fmtoc0') { s.fmt[s.fmtLine].oc = ''; syncFmt(id); return render(id); }
+  if (a === 'fmtall') { const src = s.fmt[s.fmtLine]; s.fmt = s.fmt.map(() => ({ ...src })); syncFmt(id); return render(id); }
+  if (a === 'fmtclr') { s.fmt[s.fmtLine] = defFmt(); syncFmt(id); return render(id); }
   if (a === 'undo') return undo(id);
   if (a === 'redo') return redo(id);
   if (a === 'tc_h') { const bb = s.info && s.info.box; if (!bb) return; s.tx = Math.round(clampN(W / 2 - (s.info.base.x + bb.w / 2), -960, 960)); syncTextSliders(id); return render(id); }
@@ -1082,7 +1178,7 @@ function layerAction(b) {
   if (a === 'tc_r') { s.tx = 0; s.ty = 0; syncTextSliders(id); return render(id); }
   if (a === 'tcopy') {
     const keys = ['ts', 'font', 'side', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc'];
-    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); syncUI(o); render(o); }
+    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); state[o].fmt = clone(s.fmt); syncUI(o); render(o); }
     setStatus(`Posição e estilo do texto da capa ${id} copiados para as outras.`); return;
   }
   if (a === 'lcsw') { const li = +b.dataset.line; s.colors[li] = b.dataset.color; $('lcc' + li + id).value = b.dataset.color; return render(id); }
@@ -1271,7 +1367,7 @@ function setupCanvasEdit(id) {
 }
 
 /* ---------- desfazer e refazer (por capa) ---------- */
-const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'gInt', 'gExt', 'fOn', 'fKeep', 'gDir'];
+const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'gInt', 'gExt', 'fOn', 'fKeep', 'gDir'];
 const srcTab = [];
 const srcKey = src => { let i = srcTab.indexOf(src); if (i < 0) { srcTab.push(src); i = srcTab.length - 1; } return i; };
 const hist = {};
@@ -1341,7 +1437,7 @@ async function exportOne(id) {
   else { const sc = photoRect(s).sc; if (sc > 1.5 && !confirm(`A foto da capa ${id} (${s.img.width}x${s.img.height}) vai ser ampliada ${sc.toFixed(1)}x e pode ficar borrada. Exportar mesmo assim?`)) return; }
   await Promise.all(s.layers.filter(l => l.shape === 'adesivo').map(l => { const im = stickerImg(l.src); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
   const wn = layerWarnings(id), wt = textZoneHits(s);
-  await ensureFont(s.font);
+  await Promise.all([...new Set([s.font, ...s.fmt.map(q => q.font).filter(Boolean)])].map(ensureFont));
   const { b, q, ok } = await blobOf(id);
   $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}${ok ? '' : ' · ACIMA DE 2 MB'}`;
   $('size' + id).style.color = ok ? '' : '#ff8a65';
@@ -1379,7 +1475,7 @@ function projectData(list, idx) {
   const data = { tipo: 'dottwatch-capas-projeto', versao: 3, video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value }, imagens: list, capas: {} };
   for (const id of SLOTS) {
     const s = state[id];
-    const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, gDir: s.gDir, img: -1,
+    const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, formato: s.fmt.map(f => ({ ...f })), fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, gDir: s.gDir, img: -1,
       elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
     for (const k of NUM_KEYS) c[k] = s[k];
     if (s.img && idx.has(s.img)) c.img = idx.get(s.img);
@@ -1409,6 +1505,7 @@ async function applyProject(d) {
     s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
     s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
     s.colors = [0,1,2].map(i => HEX_RE.test(String((c.cores || [])[i])) ? c.cores[i] : '#ffffff');
+    s.fmt = [0,1,2].map(i => sanitizeFmt(Array.isArray(c.formato) ? c.formato[i] : null)); s.fmtLine = 0;
     s.font = FONTS.some(f => f.id === c.fonte) ? c.fonte : 'anton';
     s.side = c.side === 'right' ? 'right' : 'left';
     s.align = ALIGNS.includes(c.alinhar) ? c.alinhar : 'left'; s.bar = c.barra !== false; s.barc = HEX_RE.test(String(c.corBarra)) ? c.corBarra : '#3daa78'; s.textSel = false;
@@ -1432,7 +1529,7 @@ async function applyProject(d) {
     syncUI(id);
   }
   renderAll(); SLOTS.forEach(resetHistory);
-  for (const f of new Set(SLOTS.map(i => state[i].font))) ensureFont(f).then(renderAll);
+  for (const f of new Set(SLOTS.flatMap(i => [state[i].font, ...state[i].fmt.map(q => q.font || state[i].font)]))) ensureFont(f).then(renderAll);
   return imgs.some(Boolean);
 }
 async function openProject(file) {
