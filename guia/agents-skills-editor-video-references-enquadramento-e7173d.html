@@ -1,0 +1,570 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enquadramento: pessoa, moldura, tela verde e planos · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><h1 id="enquadramento-pessoa-moldura-tela-verde-e-planos">Enquadramento: pessoa, moldura, tela verde e planos</h1>
+<p>Você decide, trecho por trecho, como a pessoa aparece e quanto espaço ela divide com o que está sendo explicado. O <code>build.py</code> do projeto-modelo faz a conta do enquadramento pelo rosto medido, anima a troca e põe a legenda e as peças fora do rosto. O vídeo continua sendo o <code>cut.mp4</code> do corte; a voz nunca para.</p>
+<h2 id="como-falar-com-a-pessoa">Como falar com a pessoa</h2>
+<ul>
+<li>Português simples, frases curtas. Nada de código, JSON ou caminho comprido na conversa.</li>
+<li>Conte o plano em palavras do dia a dia, com o tempo em 00:12: &quot;De 00:00 a 00:21 você em tela cheia. Em</li>
+</ul>
+<p>00:22 você vai para um quadrinho embaixo e a lista aparece em cima. Em 00:28 volta pra tela cheia.&quot;</p>
+<ul>
+<li>Autorização em camadas: se a pessoa já autorizou fazer tudo, conte e siga; se pediu para aprovar antes,</li>
+</ul>
+<p>espere. O teste de recorte é a exceção (seção &quot;Portão do recorte&quot;).</p>
+<ul>
+<li>Uma decisão por vez. Se ela disser &quot;decide você&quot;, decida e conte em uma linha.</li>
+</ul>
+<h2 id="antes-de-começar">Antes de começar</h2>
+<p>Precisa existir, na pasta <code>edit</code> do corte (<code>&lt;EDIT&gt;</code>): <code>cut.mp4</code> aprovado, <code>cut_timeline.json</code>, <code>transcripts/cut.json</code> (a transcrição do corte) e <code>face_layout.json</code>. Se faltar o <code>face_layout.json</code>:</p>
+<p><code>uv run --directory &quot;&lt;SKILL&gt;&quot; python helpers/face_layout.py --edit-dir &#x27;&lt;EDIT&gt;&#x27;</code></p>
+<p>(<code>&lt;SKILL&gt;</code> é a pasta desta skill.)</p>
+<p>O projeto HyperFrames é uma cópia da pasta <code>modelo-projeto</code> desta skill (<code>&lt;SKILL&gt;/modelo-projeto</code>), feita pelo próprio modelo, perto dos vídeos:</p>
+<p><code>python3 &#x27;&lt;SKILL&gt;/modelo-projeto/build.py&#x27; novo &#x27;&lt;VIDEOS&gt;/sala&#x27; --edit &#x27;&lt;EDIT&gt;&#x27;</code></p>
+<p>Ele anota no <code>projeto.json</code> a skill de onde o projeto veio (<code>&quot;skill&quot;</code>) e a pasta <code>edit</code>; as ferramentas do projeto (recorte da pessoa, mãos) usam essa skill, e não outra instalada no computador. Nunca edite o modelo original. O <code>LEIA.md</code> do modelo tem os campos.</p>
+<h2 id="primeiro-assista-o-trecho-tocando">Primeiro, assista o trecho tocando</h2>
+<p>Um quadro solto não diz se o enquadramento aguenta a fala inteira. Antes de decidir, toque o trecho e procure:</p>
+<ul>
+<li>o ponto em que a cabeça mais tomba ou mais se afasta do centro;</li>
+<li>o gesto mais largo (mão que sai para o lado, objeto levantado);</li>
+<li>as trocas de tomada (o rosto muda de lugar em cada uma).</li>
+</ul>
+<p>Depois marque as <strong>regiões obrigatórias</strong> de cada trecho: a cabeça inteira e o rosto, sempre; as mãos, o objeto mostrado ou a postura, quando carregam informação (&quot;olha esse pote&quot;, mão contando nos dedos, o celular virado para a câmera). Nenhum recorte, moldura ou peça pode cortar uma região obrigatória.</p>
+<p>O build ajuda a conferir: nos blocos com <code>&quot;acompanhar&quot;: true</code> ele avisa quando a cabeça sai do quadro; com o <code>assets/maos.json</code> (<code>ferramentas/rastrear_maos.py</code> do projeto) ele avisa, com o intervalo, quando uma mão que a gravação mostra sai do quadro da moldura ou da tela por 0,2 s ou mais. O aviso não sabe se a mão mostra algo: decida você (se mostra, aumente o quadro, diminua o zoom, use tela cheia ou <code>contida</code>).</p>
+<p>O meio do quadro não é, necessariamente, onde a pessoa está. Mire o rosto no centro da área disponível, sem perseguir cada micromovimento.</p>
+<h2 id="os-jeitos-de-mostrar-a-pessoa">Os jeitos de mostrar a pessoa</h2>
+<table><tbody>
+<tr><td>cena</td><td>o que aparece</td><td>quando usar</td></tr>
+<tr><td><code>tela_cheia</code></td><td>a pessoa ocupando a tela, zoom leve (1,08 a 1,12) com o rosto centralizado</td><td>gancho, opinião, história, desejo, chamada, demonstração feita com o corpo. O rosto vende.</td></tr>
+<tr><td><code>prova</code></td><td>a prova em tela cheia: a própria gravação da tela (sem zoom) ou um print/vídeo (<code>arquivo</code>, a partir do segundo <code>inicio</code>), com rótulo em cima e zoom que anda até o que importa</td><td>tela do app, iPad, painel, página, print. É a prova real.</td></tr>
+<tr><td><code>moldura</code></td><td>a pessoa num quadro arredondado embaixo e o papel quadriculado atrás (ou o próprio vídeo desfocado, <code>&quot;fundo&quot;: &quot;desfocado&quot;</code>); a animação ocupa o alto</td><td>explicação que divide a tela: lista, passos, causa e efeito, diagrama, celular com notificação</td></tr>
+<tr><td><code>tela_verde</code></td><td>a pessoa recortada num canto, com contorno branco, na frente de uma imagem ou vídeo (<code>fundo</code>)</td><td>comentário sobre algo que precisa ficar grande atrás dela: notícia, página, vídeo, produto</td></tr>
+<tr><td>planos (2,5D)</td><td>a pessoa recortada no meio, uma palavra em parte atrás do corpo, um objeto à frente</td><td>palavra forte, lançamento, autoridade, explicação curta. Só com o teste de recorte aprovado. Seção &quot;Composição em planos&quot;</td></tr>
+<tr><td><code>contida</code></td><td>a gravação inteira dentro da tela, com margem, sobre ela mesma desfocada (ou o papel, ou uma cor)</td><td>quando a região obrigatória não cabe no recorte (seção &quot;Quando não cabe&quot;), gravação em pé num 16:9, 4:5 ou 1:1</td></tr>
+<tr><td><code>comparar</code></td><td>dois arquivos (ou dois trechos) lado a lado ou alternando, na mesma escala e na mesma velocidade, com rótulos literais</td><td>antes e depois honesto, duas versões, duas soluções (seção &quot;Comparar&quot;)</td></tr>
+</tbody></table>
+<h2 id="regras-de-decisão">Regras de decisão</h2>
+<p>Tiradas das edições aprovadas. Siga na ordem.</p>
+<ol>
+<li><strong>Comece em tela cheia.</strong> Gancho e chamada ficam em tela cheia. O rosto prende e convence. Todo efeito</li>
+</ol>
+<p>começa e termina com a gravação cheia na tela.</p>
+<ol>
+<li><strong>Prova real em tela cheia, com rótulo em cima.</strong> Se a gravação mostra a tela do app ou o iPad, esse</li>
+</ol>
+<p>trecho é <code>prova</code> sem zoom: a prova aparece inteira. Print ou vídeo de tela da pessoa entra como <code>prova</code> com <code>arquivo</code>. O rótulo diz o que é (&quot;Tela do app&quot;, &quot;Pedido real&quot;), curto. Painel pequeno e ilegível não prova nada: se a prova não se lê no celular, ela precisa de mais área.</p>
+<ol>
+<li><strong>Moldura só quando a câmera volta pro rosto.</strong> Moldura em cima da prova esconde a prova. Ela entra quando</li>
+</ol>
+<p>a pessoa volta a falar para a câmera e a explicação precisa de espaço.</p>
+<ol>
+<li><strong>Quando encolher as duas coisas deixa tudo ilegível, a demonstração fica com a tela toda</strong> e a voz conduz.</li>
+</ol>
+<p>A pessoa volta depois.</p>
+<ol>
+<li><strong>A moldura entra e sai no corte.</strong> O <code>build.py</code> encosta a borda do bloco no corte mais perto (até 0,35 s) e</li>
+</ol>
+<p>avisa. A troca no corte some no salto da imagem. Se não tem corte perto, a saída volta animando em 0,55 s.</p>
+<ol>
+<li><strong>Moldura de 4 a 12 s.</strong> Mais que isso cansa. Nada de moldura decorativa o vídeo inteiro, nem pessoa pequena</li>
+</ol>
+<p>num canto por padrão. Divida com um trecho de tela cheia no meio.</p>
+<ol>
+<li><strong>Na moldura a legenda sai.</strong> Quem explica ali é a animação. A legenda volta quando volta a tela cheia.</li>
+</ol>
+<p>(Dá para ligar com <code>&quot;legenda&quot;: {&quot;na_moldura&quot;: true}</code>, mas só faça se a pessoa pedir.)</p>
+<ol>
+<li><strong>Tudo que está na moldura sai antes dela acabar.</strong> O <code>build.py</code> corta a saída das peças 0,1 s antes do fim</li>
+</ol>
+<p>do bloco e avisa.</p>
+<ol>
+<li><strong>Depois de cada inserção, volte à câmera com continuidade.</strong> Mesmo lado, mesmo tamanho de rosto de antes.</li>
+<li><strong>Tela verde é para o assunto ficar grande.</strong> Pessoa comentando uma notícia, uma página, um vídeo de outra</li>
+</ol>
+<p>pessoa, um produto. Se a gravação já mostra a tela, não precisa. É uma coisa ou outra no mesmo trecho: nunca moldura e tela verde juntas.</p>
+<ol>
+<li><strong>Dado privado não aparece.</strong> Nome e telefone de cliente, e-mail, senha, chave, número de pedido de outra</li>
+</ol>
+<p>pessoa, conversa, nome de projeto na barra lateral: vai com <code>borrar</code>, com o tempo de cada caixa. O borrão é queimado no arquivo (seção &quot;Borrão&quot;), então nem quem recebe a pasta do projeto vê o dado.</p>
+<ol>
+<li><strong>Rosto livre.</strong> Nada cobre olhos e boca. A legenda fica no peito, a peça pequena em cima da cabeça, a peça</li>
+</ol>
+<p>grande na área livre da moldura. Legenda, informação e rosto em áreas separadas.</p>
+<ol>
+<li><strong>Zona segura do Reels.</strong> No 9:16, texto entre y 230 e 1530 e entre x 140 e 940 (a barra do topo, o botão</li>
+</ol>
+<p>do anúncio e a coluna de curtir cobrem o resto). O modelo já respeita.</p>
+<ol>
+<li><strong>Moldura separa, não deforma.</strong> Contorno, sombra e uma leve inclinação separam planos. Nunca esticar,</li>
+</ol>
+<p>espremer ou entortar a pessoa. Nada de zoom que não para nem reenquadramento agitado só para ocupar tempo.</p>
+<ol>
+<li><strong>Visual.</strong> <code>papelaria</code> é o padrão do modelo (no modo automático a skill usa <code>laranja</code>): papel quadriculado lilás, cartões brancos com base lilás, Montserrat 900</li>
+</ol>
+<p>e Caveat à mão. <code>noite</code> para marca escura (azul-marinho com pontinhos, cartões brancos). <code>laranja</code> para o visual escuro dos vídeos do André (fundo quase preto com grade e brilho laranja, cartões escuros com fio laranja, texto claro).</p>
+<p>Quando uma animação grande (lista, passo a passo, diagrama, celular, fotos) cair num trecho de tela cheia e o <code>build.py</code> avisar que não coube sem encostar no rosto, transforme esse trecho em moldura.</p>
+<h2 id="no-projeto-json">No projeto.json</h2>
+<pre><code>&quot;blocos&quot;: [
+  {&quot;cena&quot;: &quot;tela_cheia&quot;, &quot;de&quot;: 0, &quot;ate&quot;: 14.4, &quot;zoom&quot;: 1.1},
+  {&quot;cena&quot;: &quot;prova&quot;, &quot;de&quot;: 14.4, &quot;ate&quot;: 18.3, &quot;rotulo&quot;: &quot;Tela do *app*&quot;},
+  {&quot;cena&quot;: &quot;moldura&quot;, &quot;de&quot;: 18.3, &quot;ate&quot;: 28.03},
+  {&quot;cena&quot;: &quot;tela_verde&quot;, &quot;de&quot;: 28.03, &quot;ate&quot;: 32.3, &quot;fundo&quot;: &quot;assets/pagina.png&quot;, &quot;posicao&quot;: &quot;direita&quot;},
+  {&quot;cena&quot;: &quot;tela_cheia&quot;, &quot;de&quot;: 32.3}
+]</code></pre>
+<ul>
+<li><code>de</code> e <code>ate</code> em segundos do <code>cut.mp4</code> (ou a palavra, como nas animações). Buraco entre blocos vira tela cheia.</li>
+<li><code>tela_cheia</code>: <code>zoom</code> (1,08 a 1,12), <code>zooms</code> (seção &quot;Zoom na palavra&quot;), <code>borrar</code>, <code>acompanhar</code> (seção</li>
+</ul>
+<p>&quot;Acompanhar a pessoa dentro da tomada&quot;).</p>
+<ul>
+<li><code>prova</code>: <code>arquivo</code> (imagem ou vídeo em <code>assets/</code>), <code>inicio</code> (o segundo do vídeo em que a prova começa; sem</li>
+</ul>
+<p>ele, do 0), <code>encaixe</code> (<code>cobrir</code> enche a tela; <code>inteiro</code> mostra tudo por cima de uma cópia borrada), <code>rotulo</code>, <code>borrar</code> (seção &quot;Borrão&quot;), <code>zoom</code> (padrão 1, a prova inteira), <code>zooms</code>. A entrada da prova é um corte seco: o <code>sons_sugeridos.json</code> pede um whoosh com o pico no quadro do corte, e o rótulo entra 0,62 s depois.</p>
+<ul>
+<li><code>moldura</code>: <code>fundo</code> (<code>papel</code>, o padrão, ou <code>desfocado</code>: o próprio vídeo, desfocado e escurecido, atrás do</li>
+</ul>
+<p>quadro). A caixa padrão é x 520, y 980, 400 x 540 no 9:16 e x 1080, y 120, 720 x 840 no 16:9. Para mudar em todo o vídeo: <code>&quot;moldura&quot;: {&quot;caixa&quot;: [x, y, largura, altura]}</code> no topo do projeto. <code>acompanhar</code> também vale aqui.</p>
+<ul>
+<li><code>contida</code>: <code>fundo</code> (<code>desfocado</code>, o padrão; <code>papel</code>; ou uma cor, <code>&quot;#1b1830&quot;</code>), <code>margem</code> (px, padrão 6% do lado</li>
+</ul>
+<p>menor), <code>raio</code>. Entra e sai no corte como a moldura.</p>
+<ul>
+<li><code>comparar</code>: <code>a</code> e <code>b</code> (<code>arquivo</code>, <code>inicio</code>, <code>rotulo</code>), <code>modo</code>, <code>trocas</code>, <code>som</code> (seção &quot;Comparar&quot;).</li>
+<li><code>tela_verde</code>: <code>fundo</code> (imagem ou vídeo), <code>inicio</code> (do vídeo de fundo), <code>encaixe</code>, <code>posicao</code> (<code>direita</code>,</li>
+</ul>
+<p><code>esquerda</code>, <code>centro</code>), <code>altura</code> (0,62 no canto e 0,8 no centro, fração da tela), <code>contorno</code> (<code>true</code>).</p>
+<ul>
+<li><code>legenda</code> (<code>true</code> ou <code>false</code>) em qualquer bloco força ligar ou desligar a legenda ali. Desligada num bloco, a</li>
+</ul>
+<p>palavra que começa até 0,3 s antes dele também sai (não pisca antes da troca); a primeira palavra do bloco seguinte tem legenda normal.</p>
+<ul>
+<li>Os campos da composição em planos e das cenas próprias estão no <code>LEIA.md</code> do modelo-projeto.</li>
+</ul>
+<h2 id="zoom-na-palavra-e-zoom-que-anda-até-um-ponto">Zoom na palavra e zoom que anda até um ponto</h2>
+<p>Nos blocos <code>tela_cheia</code> e <code>prova</code>, <code>zooms</code> é uma lista; cada zoom entra numa palavra e volta no <code>ate</code>:</p>
+<pre><code>{&quot;cena&quot;: &quot;prova&quot;, &quot;de&quot;: 12.3, &quot;ate&quot;: 19.8,
+ &quot;zooms&quot;: [{&quot;em&quot;: &quot;botão&quot;, &quot;caixa&quot;: [0.52, 0.61, 0.30, 0.08], &quot;ate&quot;: &quot;clicou&quot;},
+           {&quot;em&quot;: &quot;resultado&quot;, &quot;caixa&quot;: [0.1, 0.3, 0.8, 0.3], &quot;duracao&quot;: 0.6}]},
+{&quot;cena&quot;: &quot;tela_cheia&quot;, &quot;de&quot;: 19.8, &quot;zooms&quot;: [{&quot;em&quot;: &quot;nunca&quot;, &quot;escala&quot;: 1.3, &quot;ate&quot;: &quot;vendi&quot;}]}</code></pre>
+<ul>
+<li><code>caixa</code> <code>[x, y, largura, altura]</code> em fração do vídeo gravado (o <code>cut.mp4</code>, de 0 a 1; na prova com <code>arquivo</code>,</li>
+</ul>
+<p>do arquivo): a câmera anda até ela e a enquadra com uma folga (o &quot;zoom no botão&quot; da tela gravada). Olhe um quadro para achar a caixa. <code>escala</code> troca o quanto aproxima.</p>
+<ul>
+<li>Sem <code>caixa</code>: punch-in no rosto, com <code>escala</code> (padrão 1,3), em 0,2 s. Com <code>caixa</code>, o zoom anda em 0,45 s</li>
+</ul>
+<p>(<code>duracao</code>). A volta leva <code>duracao_volta</code> (padrão igual, no mínimo 0,35 s).</p>
+<ul>
+<li><code>em</code> e <code>ate</code> em segundos ou a palavra. Sem <code>ate</code>, o zoom fica até o fim do bloco. Um zoom que começa antes</li>
+</ul>
+<p>do anterior voltar vai direto de um ponto ao outro.</p>
+<ul>
+<li>Corte no meio do zoom continua com o zoom (no rosto, o da tomada nova). As peças e a legenda desviam do rosto</li>
+</ul>
+<p>do jeito que ele está na tela, já com o zoom.</p>
+<ul>
+<li>Cada zoom pede um som (whoosh, no meio do movimento) no <code>sons_sugeridos.json</code>; <code>&quot;som&quot;: false</code> tira.</li>
+</ul>
+<h2 id="borrão-dado-privado">Borrão (dado privado)</h2>
+<p><code>borrar</code> vale em qualquer bloco. Cada caixa é <code>[x, y, largura, altura]</code> (o bloco inteiro) ou tem o tempo dela:</p>
+<pre><code>&quot;borrar&quot;: [[0.02, 0.10, 0.18, 0.80],
+           {&quot;caixa&quot;: [0.30, 0.05, 0.40, 0.04], &quot;de&quot;: 14.2, &quot;ate&quot;: &quot;projeto&quot;}]</code></pre>
+<ul>
+<li>A caixa é em fração do vídeo gravado (o <code>cut.mp4</code>; na prova com <code>arquivo</code>, do arquivo), de 0 a 1. Não é</li>
+</ul>
+<p>fração da tela: por isso o borrão acompanha o zoom e a moldura sem conta nenhuma.</p>
+<ul>
+<li>O borrão é <strong>queimado no arquivo</strong>: o build grava o <code>assets/cut.mp4</code> do projeto com as caixas borradas (o</li>
+</ul>
+<p>original sem borrão fica no <code>edit/</code>). A prévia, o render e quem receber a pasta do projeto só veem o borrão. Na prova com <code>arquivo</code>, a página usa uma cópia borrada em <code>assets/gerado/</code> e o build avisa que o original continua em <code>assets/</code>: tire o original da pasta antes de mandar o projeto para alguém.</p>
+<ul>
+<li>Cada caixa entra um quadro antes do <code>de</code> e sai um quadro depois do <code>ate</code>. Numa imagem, o borrão vale o bloco</li>
+</ul>
+<p>todo.</p>
+<ul>
+<li>Coisas que aparecem e somem (um menu que abre, uma linha que muda de lugar) pedem uma caixa com o tempo de</li>
+</ul>
+<p>cada uma. Confira no arquivo exportado, quadro a quadro nos trechos de tela, com a conferência de dado pessoal de <code>references/revisao.md</code>: a folha de quadros sozinha deixa passar.</p>
+<p>Detalhes da conta e do código: seção &quot;Receitas&quot;, no fim desta página.</p>
+<h2 id="acompanhar-a-pessoa-dentro-da-tomada">Acompanhar a pessoa dentro da tomada</h2>
+<p>O <code>face_layout.json</code> mede o rosto por tomada: dentro de uma tomada o enquadramento fica parado. Quase sempre basta. Não basta quando a pessoa anda, se inclina muito ou muda de lugar no meio da tomada, e o trecho está com zoom (moldura, tela cheia a 1,15 ou mais, um punch-in): aí o rosto escorrega para a borda ou a testa é cortada.</p>
+<p>Nesse trecho, ponha <code>&quot;acompanhar&quot;: true</code> no bloco (vale em <code>tela_cheia</code> e <code>moldura</code>):</p>
+<pre><code>{&quot;cena&quot;: &quot;moldura&quot;, &quot;de&quot;: 7.07, &quot;ate&quot;: 10.6, &quot;acompanhar&quot;: true},
+{&quot;cena&quot;: &quot;tela_cheia&quot;, &quot;de&quot;: 14.0, &quot;ate&quot;: 17.7, &quot;zoom&quot;: 1.2, &quot;acompanhar&quot;: true,
+ &quot;zooms&quot;: [{&quot;em&quot;: &quot;ééé&quot;, &quot;escala&quot;: 1.35, &quot;ate&quot;: &quot;cortou&quot;}]}</code></pre>
+<p>O que o build faz:</p>
+<ol>
+<li><strong>Mede o rosto 10 vezes por segundo</strong> no <code>cut.mp4</code>, com o detector YuNet da skill (o mesmo do</li>
+</ol>
+<p><code>face_layout.py</code>), pelo <code>helpers/rastrear_rosto.py</code>, com o Python da skill. Grava <code>&lt;EDIT&gt;/rosto_trilha.json</code>, preso ao tempo do <code>cut.mp4</code>: refez o corte, ele mede de novo sozinho. Uns segundos por minuto de vídeo. À mão: <code>uv run --directory &quot;&lt;SKILL&gt;&quot; python helpers/rastrear_rosto.py &#x27;&lt;EDIT&gt;&#x27;</code>.</p>
+<ol>
+<li><strong>Suaviza.</strong> Mediana de 5 medidas seguidas. Zona morta: o enquadramento só se mexe quando o centro anda mais de</li>
+</ol>
+<p>3% da largura (ou o rosto muda mais de 12% de tamanho). Cada mudança vira um movimento de 0,5 s em <code>sine.inOut</code>, centrado nela: o caminho do rosto na tela é contínuo, sem pulo.</p>
+<ol>
+<li><strong>Perdeu o rosto</strong> (mão na frente, virou de lado): segura o último ponto bom. Depois de uma perda de 0,3 s ou</li>
+</ol>
+<p>mais, a medida nova só vale quando 2 das 3 seguintes também acham o rosto. Nunca salta para o meio da tela.</p>
+<ol>
+<li><strong>Recomeça em cada tomada</strong> do <code>cut_timeline.json</code>. Tomada sem rosto nenhum fica com o enquadramento dela (o</li>
+</ol>
+<p>build avisa).</p>
+<ol>
+<li><strong>Anima quadro a quadro</strong>, com a conta da Receita 2 em cada quadro, fora das transições animadas (dados e laço:</li>
+</ol>
+<p>o seek em qualquer ponto acerta). A pessoa recortada (<code>assets/pessoa.webm</code>) recebe a mesma transformação, e a transição da moldura já termina no rosto acompanhado. Na moldura o tamanho do rosto é o mediano da tomada (o quadro não &quot;respira&quot;).</p>
+<ol>
+<li><strong>Confere a cabeça</strong> (rosto e cabelo) dentro do quadro, 10 vezes por segundo. Quando a pessoa vai para a borda</li>
+</ol>
+<p>da gravação e o enquadramento não tem mais para onde ir, o build avisa com o intervalo: não cabe. Diminua o zoom, troque para tela cheia ou use <code>contida</code> nesse trecho.</p>
+<p>Em tela cheia a 1,08 sobra só 8% de margem: o acompanhamento aparece com zoom maior ou num punch-in. Numa cena própria, use o mesmo <code>rosto_trilha.json</code> (<code>tomadas[].pontos</code>: <code>[t, cx, cy, largura, altura, medido]</code>, frações do <code>cut.mp4</code>) e anime a caixa em volta do vídeo, nunca o <code>&lt;video&gt;</code>.</p>
+<p><strong>Quando a janela muda de tamanho, lugar ou proporção</strong>, o enquadramento de dentro é recalculado junto com a caixa de fora, na mesma curva. Se só a caixa anda, o rosto desliza para fora do lugar ou a testa some no meio da troca. O modelo já faz isso na moldura e na contida; numa cena própria, faça igual.</p>
+<h2 id="quando-não-cabe">Quando não cabe</h2>
+<p>Às vezes nenhuma posição mostra a região obrigatória inteira (gesto muito largo, pessoa filmada de lado, vídeo horizontal indo para 9:16). Não force. Na ordem:</p>
+<ol>
+<li>Diminua o zoom (o mínimo é o que enche a tela sem borda).</li>
+<li>Mude o destino: tela cheia no lugar da moldura, moldura maior, outro lado.</li>
+<li>Mostre a imagem inteira contida, com margem e um fundo de apoio: o bloco <code>{&quot;cena&quot;: &quot;contida&quot;}</code> (a própria</li>
+</ol>
+<p>gravação desfocada atrás, o padrão; <code>&quot;fundo&quot;: &quot;papel&quot;</code> ou uma cor).</p>
+<p><strong>Vídeo gravado em pé que vai sair em 16:9</strong> é o caso mais comum de &quot;não cabe&quot;: o corte guarda só uma faixa da altura (uns 32%) e amplia; a pessoa aparece em close, só a cabeça, e na moldura 16:9 ainda mais perto. O <code>build.py</code> avisa. Antes de montar, proponha o 9:16; se o 16:9 for obrigatório, use a <code>contida</code> (item 3) nos trechos em que o corpo ou as mãos importam. O build enquadra o rosto pelo retângulo que o vídeo ocupa de verdade dentro da tela (um corte em pé num 16:9, 4:5 ou 1:1 passa da tela em cima e embaixo), então o rosto não se perde. Na moldura 16:9 a legenda (quando ligada com <code>na_moldura</code>) fica na área livre ao lado do quadro, sem atravessar a borda dele.</p>
+<p>Nunca esprema a largura da pessoa para caber. Nunca deixe faixa vazia ou preta fora da imagem.</p>
+<p>A conta para encher a tela sem distorcer: fonte com W x H, alvo com w x h. O fator é <code>k = max(w / W, h / H)</code>. Recorte na fonte uma janela de <code>w / k</code> por <code>h / k</code>, centrada na região obrigatória e sem passar das bordas do vídeo original. Se a janela está se mexendo, faça a conta de novo em todo quadro.</p>
+<h2 id="composição-em-planos-2-5d">Composição em planos (2,5D)</h2>
+<p>Dá presença a uma palavra ou a um objeto em volta da pessoa. É o efeito que mais parece &quot;edição cara&quot;, e o que mais fica feio quando o recorte não aguenta. Só entra com o teste de recorte aprovado (próxima seção).</p>
+<p>A peça pronta do texto atrás da pessoa está no <code>references/animacao-catalogo.md</code>. Aqui ficam as decisões.</p>
+<ul>
+<li><strong>Três planos.</strong> Fundo: o cenário original, ou um cenário calmo. Meio: a pessoa, que é o destaque. Frente: um</li>
+</ul>
+<p>elemento de apoio, que só entra na hora em que serve.</p>
+<ul>
+<li><strong>A palavra atrás do corpo tem que ser lida.</strong> Pode ficar em parte escondida pela pessoa, desde que sobrem</li>
+</ul>
+<p>letras à vista para reconstruir a palavra sem esforço (a primeira letra sempre à vista e mais da metade das letras inteiras). Se o corpo cobre demais quando ela se mexe, suba, desça ou troque o lado da palavra.</p>
+<ul>
+<li><strong>O objeto fica perto do que está sendo falado</strong>, sem tampar olhos, boca e gestos: é o campo <code>frente</code> da peça</li>
+</ul>
+<p>(<code>references/animacao-catalogo.md</code>, peça 10), num canto de baixo, do lado oposto ao rosto; o build avisa se ele passar na frente do rosto.</p>
+<ul>
+<li><strong>Cada plano anda um pouco e numa medida diferente</strong>, para revelar a profundidade: o de trás anda menos, o da</li>
+</ul>
+<p>frente anda mais. A peça <code>atras_da_pessoa</code> já faz: o fundo (a gravação, com a pessoa junto, porque saem do mesmo vídeo) se aproxima 1,5% e desliza 6 px, a palavra desliza 36 px e a <code>frente</code> (o objeto na frente da pessoa) 80 px, crescendo 4%. Sombras coerentes com a luz da gravação.</p>
+<ul>
+<li><strong>Cada elemento entra numa palavra</strong>, e só um por vez. Passada a ênfase, tudo sai e a câmera original volta.</li>
+</ul>
+<p>Nada de pessoa recortada o vídeo inteiro.</p>
+<ul>
+<li><strong>Legenda numa faixa própria</strong>, longe da palavra grande e da interface do Reels. Onde a palavra escreve a</li>
+</ul>
+<p>fala, a legenda sai.</p>
+<ul>
+<li><strong>Sem recorte utilizável:</strong> componha nas áreas livres ao lado da pessoa e não prometa texto atrás do corpo.</li>
+<li><strong>Nome certo na entrega:</strong> &quot;composição 2,5D em camadas&quot;. Não é 3D.</li>
+</ul>
+<p>Na amostra, mostre o efeito entrando, a pessoa se movendo com ele na tela e o efeito saindo. No arquivo exportado, confira a borda do recorte, o sincronismo com a fala e se a pessoa continua no centro.</p>
+<h2 id="portão-do-recorte-teste-de-uns-5-s">Portão do recorte (teste de uns 5 s)</h2>
+<p>Recortar a pessoa do fundo é caro e pode falhar no cabelo, nos dedos e no movimento. Antes de rodar o recorte num trecho longo, de trocar o cenário sem contorno ou de pôr qualquer coisa atrás da pessoa, faça um teste curto e mostre. Este é um ponto em que você para e espera o ok mesmo com o resto autorizado. Só siga sem mostrar se a pessoa disse com todas as letras que não quer ver o teste; mesmo assim ele roda e você confere pelos critérios.</p>
+<p>Tela verde curta com o contorno branco aprovado: o próprio trecho é o teste. Confira pelos critérios e siga.</p>
+<ol>
+<li><strong>Confira se o recorte roda neste computador</strong> antes de prometer:</li>
+</ol>
+<p><code>uv run --directory &quot;&lt;SKILL&gt;&quot; python helpers/matte.py --check</code>. Falhou: diga o que falta. Nada de serviço pago, envio do vídeo para fora ou modelo baixado sem a pessoa autorizar.</p>
+<ol>
+<li><strong>Escolha uns 5 s difíceis</strong>: cabelo solto contra o fundo, mãos se mexendo, a pessoa se movendo e, se houver,</li>
+</ol>
+<p>um objeto cruzando na frente dela.</p>
+<ol>
+<li><strong>Recorte só esse trecho</strong>, no tamanho de entrega e pelo mesmo caminho do final:</li>
+</ol>
+<p><code>python3 ferramentas/pessoa_recortada.py --edit &#x27;&lt;EDIT&gt;&#x27; --de 12.0 --ate 17.0</code></p>
+<ol>
+<li><strong>Olhe a borda, não só se o fundo sumiu.</strong> Monte a pessoa em cima de um fundo branco, de um preto e da camada</li>
+</ol>
+<p>que vai passar por trás. Para os dois primeiros:</p>
+<pre><code>   ffmpeg -f lavfi -i color=white:s=1080x1920:d=5 -f lavfi -i color=black:s=1080x1920:d=5 \
+     -c:v libvpx-vp9 -i assets/pessoa.webm \
+     -filter_complex &quot;[2:v]split[p1][p2];[0:v][p1]overlay=shortest=1[a];[1:v][p2]overlay=shortest=1[b];[a][b]hstack&quot; \
+     -c:v libx264 -pix_fmt yuv420p quadros/teste_recorte.mp4</code></pre>
+<p>A terceira é a própria amostra no estúdio. Toque as três em velocidade normal e depois quadro a quadro (<code>helpers/tira_de_quadros.py --fps 30</code>).</p>
+<ol>
+<li><strong>Critérios.</strong> Cabelo e dedos presentes. Ombros sem encolher nem sumir. Nenhum buraco no rosto ou no corpo.</li>
+</ol>
+<p>Sem borda dupla e sem pedaço do fundo antigo grudado. O contorno fica firme: não pulsa e não deixa rastro quando ela se mexe. O texto de trás desaparece atrás do corpo e volta a aparecer onde é fundo. Borda com a suavidade da imagem, sem aura clara.</p>
+<ol>
+<li><strong>Confira a transparência abrindo o arquivo de verdade.</strong> Nem o nome do codec nem o que o tocador mostra provam</li>
+</ol>
+<p>que ela existe. O ffmpeg só lê o alfa do VP9 com o decodificador <code>libvpx-vp9</code> pedido antes do <code>-i</code>; sem ele, o alfa sai cheio e parece que não tem transparência:</p>
+<pre><code>   ffmpeg -hide_banner -ss 2 -c:v libvpx-vp9 -i assets/pessoa.webm -frames:v 1 \
+     -vf &quot;alphaextract,signalstats,metadata=print:key=lavfi.signalstats.YMIN,metadata=print:key=lavfi.signalstats.YMAX&quot; \
+     -f null - 2&gt;&amp;1 | grep signalstats</code></pre>
+<p>Tem que sair <code>YMIN=0</code> e <code>YMAX=255</code>: partes transparentes e partes cheias. Erro &quot;Requested planes not available&quot; quer dizer que o arquivo não tem canal de transparência.</p>
+<ol>
+<li><strong>Mostre o teste</strong>, com o que ele tem de limite, e espere.</li>
+</ol>
+<p><strong>Não passou:</strong> tente uma correção localizada e explique o motivo (recortar de novo o trecho, outro lado, outro trecho de 5 s). Se continuar ruim, descarte o efeito para aquela composição, diga o limite e proponha a moldura com o fundo original ou uma regravação (fundo liso e sem nada parecido com a pele ou o cabelo, luz de frente). Nunca disfarce com brilho, desfoque pesado ou um retângulo por cima. Recorte exigido e impossível: diga, dê a alternativa e não dê a tarefa como feita.</p>
+<p><strong>Passou:</strong> recorte o resto e reaproveite. O recorte fica guardado em <code>&lt;EDIT&gt;/renders/matte</code> e o <code>assets/pessoa.json</code> diz que trecho ele cobre. Mudar só texto ou posição não pede recorte novo. Guarde a cópia com transparência (<code>pessoa.webm</code>) separada da peça final já montada.</p>
+<p>Três coisas diferentes, que só se trocam montando de novo: um vídeo que já tem a transparência dentro (o <code>pessoa.webm</code>), uma pasta de imagens PNG transparentes e um vídeo preto e branco que serve de máscara. MP4 comum (H.264) não guarda transparência. Máscara geométrica (retângulo, oval) não é recorte de fundo, e você não chama de recorte.</p>
+<h2 id="comparar-antes-e-depois">Comparar (antes e depois)</h2>
+<p>Mostra uma diferença de verdade, sem truque de montagem:</p>
+<pre><code>{&quot;cena&quot;: &quot;comparar&quot;, &quot;de&quot;: 10.6, &quot;ate&quot;: 14.0, &quot;modo&quot;: &quot;alternando&quot;, &quot;trocas&quot;: [&quot;palavra&quot;], &quot;som&quot;: &quot;igualado&quot;,
+ &quot;a&quot;: {&quot;arquivo&quot;: &quot;assets/cru.mp4&quot;, &quot;inicio&quot;: 15.0, &quot;rotulo&quot;: &quot;Gravação crua&quot;},
+ &quot;b&quot;: {&quot;arquivo&quot;: &quot;corte&quot;, &quot;inicio&quot;: 10.6, &quot;rotulo&quot;: &quot;Corte da skill&quot;}}</code></pre>
+<ul>
+<li><strong>A mesma situação dos dois lados.</strong> Antes de montar, confira que os dois pedaços mostram o mesmo momento; se não</li>
+</ul>
+<p>mostram, diga e não monte como confronto. Dois trechos do mesmo arquivo (<code>inicio</code> diferente) ou do próprio corte (<code>&quot;arquivo&quot;: &quot;corte&quot;</code>) também valem.</p>
+<ul>
+<li><strong>Mesma escala e mesma velocidade.</strong> Os dois aparecem inteiros, do mesmo tamanho, tocando juntos. Proporção ou</li>
+</ul>
+<p>resolução diferente vem do arquivo, e o build avisa (nada é esticado nem piorado de propósito).</p>
+<ul>
+<li><strong><code>modo</code></strong>: <code>lado_a_lado</code> (em linha ou empilhado, o que deixar a imagem maior; pode passar da zona segura dos</li>
+</ul>
+<p>lados, porque não é texto) ou <code>alternando</code> (no mesmo lugar, trocando nas <code>trocas</code>, pelo menos 0,8 s cada).</p>
+<ul>
+<li><strong>Rótulo literal</strong>, obrigatório: o que o lado é, sem opinião. &quot;Melhor&quot;, &quot;perfeito&quot;, &quot;ruim&quot; geram aviso.</li>
+<li><strong>Som</strong>: <code>voz</code> (o padrão: a fala continua, os lados mudos); <code>a</code> ou <code>b</code> (só aquele lado; a voz do corte sai do</li>
+</ul>
+<p>trecho e o build avisa a fala que fica muda: deixe esse espaço no corte); <code>igualado</code> (alternando: o som do lado que está na tela, os dois no mesmo volume percebido, medido; o mais alto desce, nenhum sobe).</p>
+<ul>
+<li>A legenda sai no bloco. Não ponha texto por cima do detalhe que se compara.</li>
+<li>Na entrega, diga o que a comparação mostra e o que ela não prova.</li>
+</ul>
+<h2 id="mudar-o-formato-de-uma-edição-aprovada">Mudar o formato de uma edição aprovada</h2>
+<p>Levar um vídeo aprovado de 9:16 para 16:9 (ou para 4:5, 1:1) sem perder nada. O projeto aceita os quatro (<code>&quot;formato&quot;</code>: <code>9:16</code>, <code>16:9</code>, <code>4:5</code> com 1080x1350, <code>1:1</code> com 1080x1080).</p>
+<ol>
+<li><strong>Versão separada.</strong> Copie a pasta do projeto (<code>sala</code> para <code>sala-16x9</code>) e troque o <code>formato</code>. A aprovada não</li>
+</ol>
+<p>é tocada. O nome do arquivo novo diz o formato. Gravação em pé indo para 16:9 vira close (seção &quot;Quando não cabe&quot;).</p>
+<ol>
+<li><strong>Fica igual:</strong> a duração, a ordem dos blocos, a fala, a oferta e os textos aprovados.</li>
+<li><strong>Recomponha, não encolha.</strong> Pessoa centralizada em cada recorte, acompanhando o movimento (seções acima).</li>
+</ol>
+<p>Títulos e legendas reorganizados para o espaço novo. Tela e produto continuam legíveis. Imagem que não cabe sem perder informação ganha outro arranjo com o mesmo material (contida, tela dividida).</p>
+<ol>
+<li><strong>Margens da rede de destino.</strong> Reels 9:16 é conhecida: texto em y 230 a 1530 e x 140 a 940. O 4:5 (x 100 a</li>
+</ol>
+<p>960, y 110 a 1220) e o 1:1 (x 90 a 970, y 90 a 980) do projeto são margens folgadas, <strong>a conferir na rede</strong>: o build avisa em todo build e a entrega diz que alguém ainda precisa conferir na rede. Para outra rede, deixe margens folgadas (texto longe das bordas, sobretudo embaixo e à direita no vertical) e anote o mesmo.</p>
+<ol>
+<li><strong>Amostras</strong> nos pontos em que a proporção nova mais aperta e nas passagens de um arranjo para outro. Espere</li>
+</ol>
+<p>só se a pessoa pediu para aprovar.</p>
+<h2 id="tela-verde-o-recorte-da-pessoa">Tela verde: o recorte da pessoa</h2>
+<p>O recorte vem desta skill (modelo selfie_multiclass, com fluxo óptico e filtro guiado), feito trecho por trecho do <code>cut_timeline.json</code>: o filtro recomeça em cada corte e a forma da tomada anterior não vaza. Não use o <code>npx hyperframes remove-background</code> para isso: ele deixa halo no cabelo e a cor do fundo antigo na borda.</p>
+<ol>
+<li>Avise: &quot;O recorte leva uns 3 minutos por minuto de vídeo na primeira vez&quot; (num Mac com chip Apple livre; com</li>
+</ol>
+<p>o computador ocupado pode passar de 10 minutos por minuto). Rode em segundo plano.</p>
+<ol>
+<li>No projeto, só o trecho da tela verde:</li>
+</ol>
+<p><code>python3 ferramentas/pessoa_recortada.py --edit &#x27;&lt;EDIT&gt;&#x27; --de 28.03 --ate 32.3</code> A ferramenta usa a skill anotada no <code>projeto.json</code> (<code>&quot;skill&quot;</code>) e diz na primeira linha qual usou; confira que é esta skill (outra instalada no computador pode ser uma versão antiga). <code>--skill &#x27;&lt;SKILL&gt;&#x27;</code> força. Sem <code>--de/--ate</code> monta o vídeo todo, o que demora bem mais. Trecho longo: passe antes pelo portão do recorte.</p>
+<ol>
+<li>Sai <code>assets/pessoa.webm</code> (fundo transparente) e <code>assets/pessoa.json</code> (o trecho que ele cobre e onde a pessoa</li>
+</ol>
+<p>encosta na borda em cada tomada). O recorte fica guardado em <code>&lt;EDIT&gt;/renders/matte</code>: mudar o trecho depois é rápido. Tela verde fora do trecho montado: o <code>build.py</code> para e diz o comando certo.</p>
+<ol>
+<li>O <code>cut.mp4</code> da pasta edit tem que ser o arquivo de verdade, nunca um atalho (a ferramenta recusa).</li>
+<li>Erro falando de onnxruntime ou do modelo: a instalação da skill está incompleta. Peça para rodar o instalador</li>
+</ol>
+<p>dela de novo.</p>
+<p>O <code>build.py</code> usa o <code>pessoa.json</code> para o lado que a câmera cortou (ombro, braço) encostar na borda da tela. Se ele avisar que a câmera corta o corpo do lado de dentro, troque de lado ou use <code>centro</code>.</p>
+<h2 id="passo-a-passo">Passo a passo</h2>
+<ol>
+<li>Leia a fala com <code>python3 build.py palavras</code> (mostra palavras, tempos e os cortes) e marque: gancho, prova,</li>
+</ol>
+<p>explicação, chamada. Toque os trechos e marque as regiões obrigatórias.</p>
+<ol>
+<li>Conte o plano de blocos para a pessoa (regras acima; autorização em camadas).</li>
+<li>Escreva os <code>blocos</code>. As animações de cada bloco seguem <code>references/animacao.md</code>.</li>
+<li>Amostra do trecho mais difícil, 8 a 15 s: a troca de cena mais exigente, o gesto mais largo e a volta à</li>
+</ol>
+<p>pessoa. <code>python3 build.py amostra 17.9 27.9</code>, depois <code>python3 build.py hf lint</code> e <code>python3 build.py hf check</code>.</p>
+<ol>
+<li>Abra no estúdio (<code>references/estudio.md</code>). Sem render. Toque com som no tamanho do celular e passe a agulha</li>
+</ol>
+<p>quadro a quadro em cada troca.</p>
+<ol>
+<li>Com a amostra certa: <code>python3 build.py completo</code>, <code>check</code>, estúdio, e o render só no fim (<code>--quality delivery</code>).</li>
+<li>Confira o arquivo exportado nas trocas, com a tira de quadros a 30 qps.</li>
+</ol>
+<h2 id="o-que-conferir-tocando-e-depois-no-arquivo-exportado">O que conferir (tocando, e depois no arquivo exportado)</h2>
+<p>Vários quadros bonitos podem esconder um caminho ruim entre eles. Toque primeiro; depois olhe as passagens em sequência densa de quadros. Anote o intervalo que você olhou.</p>
+<ul>
+<li><strong>Em qualquer momento:</strong> a cabeça e os gestos que importam cabem. O rosto não salta de lugar na troca. A voz</li>
+</ul>
+<p>continua casada com a boca.</p>
+<ul>
+<li><strong>Moldura:</strong> o rosto inteiro dentro do quadro, olhando para dentro dele, sem mostrar só o peito; o papel</li>
+</ul>
+<p>quadriculado (ou o vídeo desfocado) atrás; a borda lilás só depois que o quadro fechou; nenhuma peça na frente do rosto enquanto o quadro fecha; a troca acontecendo no corte.</p>
+<ul>
+<li><strong>Tela cheia:</strong> legenda no peito, sem tocar no queixo; peça em cima da cabeça sem cortar a testa.</li>
+<li><strong>Prova:</strong> o rótulo legível, o dado privado borrado, a prova inteira à vista e legível no celular.</li>
+<li><strong>Tela verde e planos:</strong> borda do cabelo e das mãos sem pedaço do fundo antigo; nada do cenário grudado na</li>
+</ul>
+<p>pessoa (estante, banco do carro); o lado cortado encostado na borda; o fundo trocando no segundo certo; a palavra atrás do corpo legível enquanto a pessoa se mexe; a frente sem tampar o rosto.</p>
+<ul>
+<li><strong>Acompanhar:</strong> o rosto no lugar do começo ao fim da tomada, sem tremer nem dar pulo; nenhum aviso de cabeça</li>
+</ul>
+<p>fora do quadro sem resposta.</p>
+<ul>
+<li><strong>Contida e comparar:</strong> a gravação inteira à vista, com margem igual; os dois lados do mesmo tamanho, no mesmo</li>
+</ul>
+<p>momento, com o rótulo certo; o som de um lado só (ou os dois no mesmo volume).</p>
+<ul>
+<li>Nada cortado na borda da tela, nada fora da zona segura, nenhuma faixa vazia.</li>
+</ul>
+<h2 id="pegadinhas-que-já-custaram-retrabalho">Pegadinhas que já custaram retrabalho</h2>
+<ul>
+<li><strong>Corte dentro da transição da moldura usa o enquadramento da moldura.</strong> Se a câmera troca de tomada enquanto o</li>
+</ul>
+<p>quadro ainda está fechando, o <code>tl.set</code> de tela cheia vence a animação e a moldura mostra o peito. O modelo já trata; se escrever à mão, cada corte usa o enquadramento do bloco onde ele cai.</p>
+<ul>
+<li><strong>Corte arredondado pega o rosto da tomada errada.</strong> O tempo do corte com 3 casas (21,933) fica antes do</li>
+</ul>
+<p>começo do trecho novo (21,9333). O modelo procura o rosto com 2 ms de folga para o lado da tomada nova.</p>
+<ul>
+<li><strong>Anime clip-path e transform, nunca left/top/width/height.</strong> A moldura é um <code>clip-path: inset(...)</code> no</li>
+</ul>
+<p><code>#frame</code> do tamanho da tela e um <code>x, y, scale</code> no <code>#inner</code>. left/top travam no pixel inteiro e o lint reclama.</p>
+<ul>
+<li><strong>Vídeo com tempo não se anima.</strong> O <code>&lt;video&gt;</code> com <code>data-start</code> fica parado; o que mexe é a caixa em volta</li>
+</ul>
+<p>(<code>#inner</code>, <code>.pw</code>, <code>.pw2</code>). E nunca ponha <code>data-start</code> numa caixa que tem um <code>&lt;video data-start&gt;</code> dentro.</p>
+<ul>
+<li><strong>Estado do quadro 0 com um fromTo curto</strong>, não com <code>tl.set(..., 0)</code>: o set em 0 pode sumir quando o seek</li>
+</ul>
+<p>volta ao começo.</p>
+<ul>
+<li><strong>Recorte feito sem o cut_timeline</strong> carrega a forma da tomada anterior por uns 4 quadros depois de cada corte.</li>
+</ul>
+<p>Rode sempre pelo <code>pessoa_recortada.py</code> (ele usa o timeline).</p>
+<ul>
+<li><strong>Tela verde precisa do mesmo tempo do corte.</strong> O <code>pessoa.webm</code> tem os mesmos quadros do <code>cut.mp4</code>; o bloco</li>
+</ul>
+<p>usa <code>data-media-start</code> igual ao início do bloco. Cortou de novo? Rode o recorte de novo.</p>
+<ul>
+<li><strong>Alfa do VP9 no ffmpeg:</strong> sem <code>-c:v libvpx-vp9</code> antes do <code>-i</code>, o ffmpeg lê o <code>pessoa.webm</code> sem transparência.</li>
+<li><strong>O estúdio pode piscar a camada de baixo numa emenda.</strong> No arquivo exportado não aparece. O arquivo é a</li>
+</ul>
+<p>referência.</p>
+<h2 id="erros-comuns">Erros comuns</h2>
+<ul>
+<li>Moldura em cima da prova (a prova some num quadrinho).</li>
+<li>Moldura longa demais, decorativa o vídeo inteiro, ou entrando no meio de uma frase sem corte.</li>
+<li>Legenda ligada na moldura junto com a animação (duas coisas para ler).</li>
+<li>Print com dado privado de outra pessoa sem borrão.</li>
+<li>Tela verde sem avisar que o recorte demora, ou com moldura junto.</li>
+<li>Texto atrás da pessoa sem teste de recorte, ou chamado de 3D.</li>
+<li>Enquadramento conferido num quadro parado só.</li>
+<li>Mudar de formato por cima da versão aprovada.</li>
+</ul>
+<h2 id="receitas-enquadramento-moldura-prova-e-tela-verde">Receitas: enquadramento, moldura, prova e tela verde</h2>
+<p>O <code>build.py</code> do projeto-modelo já faz tudo isto. Use esta página para entender o que ele fez, conferir um quadro estranho ou escrever uma cena sob medida à mão.</p>
+<h3 id="1-onde-está-o-rosto">1. Onde está o rosto</h3>
+<p>Esta skill mede o rosto com o YuNet em até 40 quadros de cada trecho do corte e grava <code>&lt;EDIT&gt;/face_layout.json</code>:</p>
+<pre><code>{&quot;segments&quot;: [{&quot;id&quot;: &quot;r06&quot;, &quot;start&quot;: 18.633333, &quot;end&quot;: 21.933333,
+  &quot;face&quot;: {&quot;x0&quot;: 0.2017, &quot;y0&quot;: 0.3629, &quot;x1&quot;: 0.3598, &quot;y1&quot;: 0.4864, &quot;eyes_y&quot;: 0.4096, &quot;mouth_y&quot;: 0.455}}]}</code></pre>
+<p>Coordenadas em fração do quadro do <code>cut.mp4</code> (0 a 1). Um trecho = uma tomada, então o rosto só muda de lugar num corte. Trecho sem rosto (<code>&quot;face&quot;: null</code>, gravação de tela) usa o último rosto visto.</p>
+<p>Comando, se faltar: <code>uv run --directory &quot;&lt;SKILL&gt;&quot; python helpers/face_layout.py --edit-dir &#x27;&lt;EDIT&gt;&#x27;</code>. Ele também imprime uma sugestão de altura para gancho, legenda e chamada.</p>
+<p><strong>Pegadinha do arredondamento:</strong> o corte em 21,933 (3 casas) cai 0,3 ms ANTES do trecho novo (21,9333) e pegaria o rosto da tomada anterior. Procure o rosto com folga para o lado novo: <code>s.start - 0.002 &lt;= t &lt; s.end - 0.002</code>.</p>
+<h3 id="2-enquadrar-pelo-rosto-tela-cheia-e-moldura">2. Enquadrar pelo rosto (tela cheia e moldura)</h3>
+<p>O vídeo inteiro fica dentro de <code>#inner</code> (1080 x 1920, <code>transform-origin: 0 0</code>) e a caixa visível é o <code>clip-path</code> do <code>#frame</code>. Para uma caixa <code>(bx, by, bw, bh)</code> e o rosto <code>(cx, cy)</code> = centro, <code>fw</code> = largura:</p>
+<pre><code>if caixa == tela_inteira:
+    z = zoom                                   # 1,08 a 1,12 na tela cheia; 1 na prova
+else:                                          # moldura: rosto com uns 40% da largura da caixa
+    z = max(0.40 * bw / (fw * W), bw / W, bh / H)
+x = clamp(bw / 2 - z * cx * W, bw - z * W, 0)  # rosto no meio da largura, sem mostrar borda preta
+y = clamp(0.42 * bh - z * cy * H, bh - z * H, 0)  # rosto a 42% da altura da caixa
+inner = {&quot;x&quot;: x + bx, &quot;y&quot;: y + by, &quot;scale&quot;: z}</code></pre>
+<p>Com <code>zoom</code> 1 na tela cheia o <code>x</code> trava em 0 (o vídeo já tem a largura da tela): o rosto não centraliza. Por isso a tela cheia usa 1,08 a 1,12. A prova fica em 1 de propósito: a prova aparece inteira.</p>
+<h3 id="3-a-moldura">3. A moldura</h3>
+<pre><code>#bg{position:absolute;inset:0;opacity:0;background-color:#fffdfd;
+  background-image:linear-gradient(#e6ddf8 2px,transparent 2px),linear-gradient(90deg,#e6ddf8 2px,transparent 2px);background-size:60px 60px}
+#borda{position:absolute;left:520px;top:980px;width:400px;height:540px;border-radius:40px;opacity:0;
+  box-shadow:0 0 0 6px #c7b7ef,0 16px 0 2px #665080,0 30px 50px rgba(53,44,64,.35)}
+#frame{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#inner{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}</code></pre>
+<p>Ordem das camadas: <code>#bg</code> (papel), <code>#borda</code> (o aro fica por baixo do quadro e aparece em volta), <code>#frame</code>.</p>
+<p>Entrada (no corte em 21,933 de uma amostra que começa em 17,9, então 4,033 na timeline):</p>
+<pre><code>tl.set(&quot;#inner&quot;,{x:0,y:-78.2,scale:1.1},4.033);                                   // tela cheia da tomada nova
+tl.fromTo(&quot;#frame&quot;,{clipPath:&quot;inset(0px 0px 0px 0px round 0px)&quot;},
+  {clipPath:&quot;inset(980px 160px 400px 520px round 40px)&quot;,duration:0.7,ease:&quot;power3.inOut&quot;,immediateRender:false},4.033);
+tl.fromTo(&quot;#inner&quot;,{x:0,y:-78.2,scale:1.1},{x:435.9,y:442.8,scale:0.9371,duration:0.7,ease:&quot;power3.inOut&quot;,immediateRender:false},4.033);
+tl.fromTo(&quot;#borda&quot;,{opacity:0},{opacity:1,duration:0.25,immediateRender:false},4.583);   // aro só quando o quadro fechou
+tl.fromTo(&quot;#bg&quot;,{opacity:0},{opacity:1,duration:0.6,immediateRender:false},4.033);</code></pre>
+<p>O <code>inset</code> é <code>top right bottom left round raio</code>: <code>inset(y, W - x - w, H - y - h, x)</code>. O quadro e o vídeo andam juntos na mesma curva (<code>power3.inOut</code>, 0,7 s), então a pessoa &quot;encolhe para dentro&quot; do quadro.</p>
+<p>Saída no corte (troca seca, o corte esconde o salto):</p>
+<pre><code>tl.to(&quot;#bg&quot;,{opacity:0,duration:0.2,immediateRender:false},t - 0.05);
+tl.set(&quot;#borda&quot;,{opacity:0},t);
+tl.set(&quot;#frame&quot;,{clipPath:&quot;inset(0px 0px 0px 0px round 0px)&quot;},t);
+tl.set(&quot;#inner&quot;,{/* tela cheia da tomada nova */},t);</code></pre>
+<p>Saída fora de corte: o mesmo caminho da entrada ao contrário, em 0,55 s, e o papel some 0,4 s depois.</p>
+<p><strong>O que vence nos 0,7 s em que o quadro fecha: o quadro.</strong> Peça do catálogo cuja palavra cai nesse tempo entra quando ele termina de fechar (o build avisa com o tempo novo); cena própria recebe <code>window.__cenas[...].moldura.fechada_em</code> e o build avisa quando ela começa antes. A peça chega uns 0,3 a 0,6 s depois da palavra, o que é melhor que passar na frente do rosto ainda grande.</p>
+<p><strong>Fundo desfocado</strong> (<code>&quot;fundo&quot;: &quot;desfocado&quot;</code> no bloco): o build grava <code>assets/gerado/cut_fundo.mp4</code> (o corte pequeno, desfocado e sem som) e põe atrás do quadro, no tempo do corte, entrando junto com o papel. É outro arquivo, então o lint não acusa mídia repetida. Painel de vidro fosco ou outro arranjo continua sendo cena própria.</p>
+<p>Cada corte dentro do bloco troca o enquadramento com um <code>tl.set(&quot;#inner&quot;, ...)</code> no quadro do corte, usando a caixa do bloco onde o corte cai. <strong>Corte no meio da transição de entrada usa a moldura</strong> (se usar a tela cheia, o set vence o tween e o quadro mostra o peito).</p>
+<p>No 16:9 a caixa padrão é x 1080, y 120, 720 x 840 (à direita) e a área livre fica à esquerda (x 100 a 1020).</p>
+<h3 id="4-a-prova">4. A prova</h3>
+<p>Gravação que já mostra a tela (câmera filmando o iPad): bloco <code>prova</code> sem <code>arquivo</code>, zoom 1, a imagem inteira. Print ou vídeo de tela da pessoa: <code>arquivo</code>.</p>
+<pre><code>&lt;div class=&quot;pvw&quot; id=&quot;pvw1&quot;&gt;   &lt;!-- caixa sem tempo: é ela que o zoom mexe --&gt;
+  &lt;video id=&quot;pr1&quot; class=&quot;midia&quot; src=&quot;assets/reel.mp4&quot; muted playsinline data-start=&quot;10.133&quot; data-duration=&quot;2.734&quot;
+         data-media-start=&quot;9.9&quot; data-track-index=&quot;41&quot;&gt;&lt;/video&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.midia{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.midia.borrada{filter:blur(30px) brightness(.55)}      /* encaixe &quot;inteiro&quot;: cópia borrada atrás */
+.midia.inteira{object-fit:contain}
+.pvw{position:absolute;inset:0;transform-origin:0 0}</code></pre>
+<p>A imagem ou o vídeo com <code>data-start</code> é um clip: o HyperFrames mostra e esconde sozinho no tempo certo. O <code>data-media-start</code> é o <code>inicio</code> do bloco (e anda junto quando a amostra começa no meio da prova). O rótulo em cima vem do campo <code>rotulo</code> do bloco (um <code>rotulo</code> do catálogo em y 250). O borrão não é mais uma camada por cima: é queimado no arquivo (seção &quot;Borrão&quot;).</p>
+<h3 id="5-a-tela-verde">5. A tela verde</h3>
+<p><strong>O recorte.</strong> <code>python3 ferramentas/pessoa_recortada.py --edit &#x27;&lt;EDIT&gt;&#x27; --de 28 --ate 32.3</code> roda o <code>helpers/matte.py</code> desta skill (selfie_multiclass em ONNX, fluxo óptico entre quadros, filtro guiado na borda, um trecho por tomada do <code>cut_timeline.json</code>) e junta os recortes com a cor do <code>cut.mp4</code>:</p>
+<pre><code>ffmpeg -i cut.mp4 -f concat -safe 0 -i mattes.txt \
+  -filter_complex &quot;[0:v]setpts=N/(30*TB),format=rgba[c];[1:v]setpts=N/(30*TB),format=gray,scale=1080:1920[m];[c][m]alphamerge,format=yuva420p[v]&quot; \
+  -map &quot;[v]&quot; -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 20 -auto-alt-ref 0 -metadata:s:v:0 alpha_mode=1 assets/pessoa.webm</code></pre>
+<p>O <code>cut.mp4</code> da pasta edit tem que ser o arquivo de verdade (atalho faz o matte.py ignorar o timeline e recortar tudo como um trecho só, e a forma da tomada anterior vaza na seguinte). O <code>hyperframes remove-background</code> não serve: deixou halo no cabelo e a faixa de luz do fundo entre a barba e o pescoço.</p>
+<p><strong>A cena.</strong> (bloco de 28,033 a 32,3 s, <code>posicao: &quot;esquerda&quot;</code>, pessoa que a câmera corta à esquerda)</p>
+<pre><code>&lt;video id=&quot;tv4&quot; class=&quot;midia&quot; src=&quot;assets/fundo.mp4&quot; muted playsinline data-start=&quot;28.033&quot; data-duration=&quot;4.267&quot; data-media-start=&quot;0&quot; data-track-index=&quot;1&quot;&gt;&lt;/video&gt;
+&lt;div class=&quot;pw&quot; style=&quot;transform:translate(0px,729.6px) scale(0.62)&quot;&gt;
+  &lt;div class=&quot;pw2&quot; id=&quot;pw4&quot; style=&quot;filter:drop-shadow(8.1px 0px 0 #fff) drop-shadow(-8.1px 0px 0 #fff) drop-shadow(0px 8.1px 0 #fff)
+       drop-shadow(0px -8.1px 0 #fff) drop-shadow(5.6px 5.6px 0 #fff) (...as outras 3 diagonais...) drop-shadow(0 23px 29px rgba(0,0,0,.45))&quot;&gt;
+    &lt;video id=&quot;pessoa4&quot; src=&quot;assets/pessoa.webm&quot; muted playsinline data-start=&quot;28.033&quot; data-duration=&quot;4.267&quot; data-media-start=&quot;28.033&quot; data-track-index=&quot;2&quot;&gt;&lt;/video&gt;
+  &lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>tl.fromTo(&quot;#bg&quot;,{opacity:0},{opacity:1,duration:0.3,immediateRender:false},28.033);
+tl.to(&quot;#frame&quot;,{opacity:0,duration:0.25,immediateRender:false},28.033);     // o vídeo com o fundo antigo some
+tl.fromTo(&quot;#pw4&quot;,{opacity:0,y:40},{opacity:1,y:0,duration:0.3,ease:&quot;power3.out&quot;,immediateRender:false},28.033);</code></pre>
+<p>Da tela verde para a moldura, o quadro já nasce no lugar da moldura e aparece (0,25 s), sem passar pela tela cheia. Se o <code>pessoa.webm</code> foi montado só de um trecho (<code>--de/--ate</code>), o <code>data-media-start</code> desconta o <code>inicio</code> gravado no <code>pessoa.json</code>.</p>
+<ul>
+<li><code>.pw</code> é uma caixa SEM tempo com a posição fixa (pode ter <code>transform</code> no CSS porque o GSAP não mexe nela);</li>
+</ul>
+<p><code>.pw2</code> é quem o GSAP anima; o <code>&lt;video&gt;</code> com tempo fica quieto dentro. <code>data-media-start</code> do <code>pessoa.webm</code> é o início do bloco no tempo do corte (os dois vídeos têm os mesmos quadros).</p>
+<ul>
+<li>Posição: escala <code>altura</code> (0,62 no canto, 0,8 no centro), pés na borda de baixo (<code>ty = H - s*H</code>) e o</li>
+</ul>
+<p>centro do rosto em 70% (direita), 30% (esquerda) ou 50% (centro) da largura.</p>
+<ul>
+<li>Lado cortado pela câmera: o <code>pessoa.json</code> diz em quantos quadros a pessoa encosta na esquerda e na</li>
+</ul>
+<p>direita do quadro (<code>touch_left</code>, <code>touch_right</code>). Pessoa no canto direito que encosta na direita: a borda direita do vídeo encosta na borda da tela (o ombro cortado some na borda). Encosta do lado de dentro: aparece um corte reto no meio da tela, então o <code>build.py</code> avisa para trocar de lado ou usar <code>centro</code>.</p>
+<ul>
+<li>Contorno branco: 8 <code>drop-shadow</code> sem desfoque em volta (5 px na tela, dividido pela escala) e uma sombra</li>
+</ul>
+<p>suave embaixo. Esconde a franja fina que o recorte deixa na borda.</p>
+<ul>
+<li>O fundo pode ser imagem ou vídeo; <code>encaixe: &quot;inteiro&quot;</code> mostra o print inteiro por cima de uma cópia</li>
+</ul>
+<p>borrada e escura dele mesmo.</p>
+<h3 id="6-legenda-em-cada-cena">6. Legenda em cada cena</h3>
+<ul>
+<li>Tela cheia e prova: uma linha, no máximo 3 palavras (<code>max_palavras</code>) e 14 letras (<code>max_letras</code>), nunca</li>
+</ul>
+<p>duas na tela, quebra em vírgula, ponto ou pausa de 0,6 s. Legenda de uma palavra só que ficaria menos de 0,3 s na tela junta com a vizinha. Altura: 300 px abaixo do queixo, entre y 1100 e 1400 (no peito). Mesma altura enquanto a diferença for menor que 40 px (sem tremida entre uma legenda e a próxima).</p>
+<ul>
+<li>Estilo (<code>legenda.estilo</code>): <code>padrao</code> é caixa alta, Montserrat 900 60 px branca com contorno de 10 px</li>
+</ul>
+<p>(<code>-webkit-text-stroke</code> + <code>paint-order: stroke fill</code>); <code>discreta</code> é menor (44 px), sem caixa alta, peso 700, num fundo escuro leve arredondado, até 22 letras. Legenda escrita à mão (papelaria), manchete ou impacto é cena própria.</p>
+<ul>
+<li>Moldura: sem legenda (a animação explica). Palavra a menos de 0,3 s antes da troca também sai, para a legenda</li>
+</ul>
+<p>não piscar antes da transição. Com <code>na_moldura</code>, no 9:16 a legenda fica logo acima do quadro e no 16:9 na área livre ao lado dele, sem atravessar a borda.</p>
+<ul>
+<li>Tela verde: legenda no peito da pessoa recortada.</li>
+<li>Peça ocupando o lugar da legenda: a legenda desce para 1420 ou sobe para 1120.</li>
+</ul></main></body></html>

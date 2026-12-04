@@ -1,0 +1,40 @@
+{
+  "aprovacao": "2026-11-22 — Perfeito. salva.",
+  "tipo": "nota de contexto",
+  "fonte": "Plus Jakarta Sans 600",
+  "texto": "#FFFFFF",
+  "sombra": "0 2px 6px rgba(0,0,0,.65)",
+  "painel": "rgba(15,35,24,.84)",
+  "filete": "#7DCBA0",
+  "entrada": {
+    "inicio": 0.6,
+    "duracao": 0.45,
+    "ease": "sine.out",
+    "efeito": "fade do conjunto"
+  },
+  "saida": {
+    "inicio": 6.8,
+    "duracao": 0.35,
+    "ease": "sine.in",
+    "efeito": "fade do conjunto"
+  },
+  "duracao_exemplo": 8,
+  "geometria_exemplo": {
+    "canvas": [
+      1920,
+      1080
+    ],
+    "top": 140,
+    "right": 192,
+    "fonte": 30,
+    "raio": 9,
+    "filete_largura": 4
+  },
+  "adaptar": [
+    "texto",
+    "posição",
+    "largura",
+    "permanência"
+  ],
+  "audio": "nenhum automático"
+}

@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../upstream/components/yt-feather-highlight/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="utf-8" />
+    
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      /* ---- yt-feather-highlight --------------------------------------------
+         Spotlight part of the frame: a dim layer with a feathered ellipse
+         hole. The hole's position/size are CSS variables, so the helpers
+         tween them directly (GSAP animates CSS vars). */
+      .yt-hl {
+        --yt-hl-x: 50%;
+        --yt-hl-y: 50%;
+        --yt-hl-rx: 22%;
+        --yt-hl-ry: 26%;
+        --yt-hl-dim: 0.55;
+
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        background: rgba(6, 8, 12, var(--yt-hl-dim));
+        -webkit-mask-image: radial-gradient(
+          ellipse var(--yt-hl-rx) var(--yt-hl-ry) at var(--yt-hl-x) var(--yt-hl-y),
+          transparent 0%,
+          transparent 52%,
+          black 88%
+        );
+        mask-image: radial-gradient(
+          ellipse var(--yt-hl-rx) var(--yt-hl-ry) at var(--yt-hl-x) var(--yt-hl-y),
+          transparent 0%,
+          transparent 52%,
+          black 88%
+        );
+      }
+      /* self-preview stand-in scene (not part of the snippet) */
+      #yt-hl-scene {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, #2a7fff 0%, #7d5cff 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        font-family: "Inter", ui-sans-serif, sans-serif;
+        font-weight: 700;
+        font-size: 64px;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      #yt-hl-scene .box {
+        width: 420px;
+        height: 300px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  
+  
+    <!-- Self-preview wrapper. WIRING: copy the .yt-hl CSS and drop
+         <div class="yt-hl" id="yt-my-hl"></div> ABOVE the content to spotlight
+         (same region). Then:
+
+           ytHighlightIn(tl, "#yt-my-hl", 3.0, { x: "28%", y: "50%", rx: "20%", ry: "30%" });
+           ytHighlightTo(tl, "#yt-my-hl", 5.0, { x: "72%" }, 0.8);   // glide to the next target
+           ytHighlightOut(tl, "#yt-my-hl", 8.0);
+    -->
+    <div
+      id="yt-hl-root"
+      data-composition-id="yt-feather-highlight"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="yt-hl-scene">
+        <div class="box">A</div>
+        <div class="box">B</div>
+      </div>
+      <div class="yt-hl" id="yt-hl-demo"></div>
+      <div
+        id="yt-hl-drv"
+        class="clip"
+        data-start="0"
+        data-duration="5"
+        data-track-index="0"
+        style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"
+      ></div>
+    </div>
+    <script>(function(){
+      (function () {
+        window.__timelines = window.__timelines || {};
+
+        // ---- copy these helpers into the host script ----
+        window.ytHighlightIn = function (tl, target, at, opts) {
+          opts = opts || {};
+          var vars = { opacity: 1, duration: 0.5, ease: "power2.out" };
+          if (opts.x !== undefined) vars["--yt-hl-x"] = opts.x;
+          if (opts.y !== undefined) vars["--yt-hl-y"] = opts.y;
+          if (opts.rx !== undefined) vars["--yt-hl-rx"] = opts.rx;
+          if (opts.ry !== undefined) vars["--yt-hl-ry"] = opts.ry;
+          gsap.set(target, {
+            "--yt-hl-x": opts.x !== undefined ? opts.x : "50%",
+            "--yt-hl-y": opts.y !== undefined ? opts.y : "50%",
+            "--yt-hl-rx": opts.rx !== undefined ? opts.rx : "22%",
+            "--yt-hl-ry": opts.ry !== undefined ? opts.ry : "26%",
+          });
+          tl.to(target, { opacity: 1, duration: 0.5, ease: "power2.out" }, at);
+        };
+        window.ytHighlightTo = function (tl, target, at, opts, dur) {
+          opts = opts || {};
+          var vars = { duration: dur === undefined ? 0.8 : dur, ease: "power2.inOut" };
+          if (opts.x !== undefined) vars["--yt-hl-x"] = opts.x;
+          if (opts.y !== undefined) vars["--yt-hl-y"] = opts.y;
+          if (opts.rx !== undefined) vars["--yt-hl-rx"] = opts.rx;
+          if (opts.ry !== undefined) vars["--yt-hl-ry"] = opts.ry;
+          tl.to(target, vars, at);
+        };
+        window.ytHighlightOut = function (tl, target, at) {
+          tl.to(target, { opacity: 0, duration: 0.4, ease: "power2.in" }, at);
+        };
+
+        // Self-preview timeline: spotlight box A, glide to box B, release.
+        var tl = gsap.timeline({ paused: true });
+        window.ytHighlightIn(tl, "#yt-hl-demo", 0.5, { x: "26%", y: "50%", rx: "17%", ry: "24%" });
+        window.ytHighlightTo(tl, "#yt-hl-demo", 2.2, { x: "74%" }, 0.9);
+        window.ytHighlightOut(tl, "#yt-hl-demo", 4.2);
+        tl.set("#yt-hl-root", { visibility: "hidden" }, 4.98);
+        window.__timelines["yt-feather-highlight"] = tl;
+      })();
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=5.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||5.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||5.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||5.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

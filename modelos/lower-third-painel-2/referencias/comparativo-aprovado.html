@@ -1,0 +1,36 @@
+<template><style>@font-face{font-family:Jakarta;src:url('assets/fonts/PlusJakartaSans.ttf');font-weight:100 900}@font-face{font-family:GeorgiaDott;src:url('assets/fonts/Georgia-Italic.ttf');font-style:italic}*{box-sizing:border-box}#root{position:absolute;inset:0;background:#0F2318;color:#F0F7F2;font-family:Jakarta}header{position:absolute;left:140px;top:95px}h1{font-size:54px;letter-spacing:-2px;margin:0}header p{font-size:24px;color:#ADC8B8;margin-top:16px}.stage{position:absolute;top:300px;width:520px;height:500px;border-radius:20px;background:linear-gradient(135deg,#b8b2a6,#777d77);overflow:hidden}.stage:before{content:'';position:absolute;left:0;right:0;bottom:0;height:180px;background:#8a705a}.label{position:absolute;top:235px;font-size:26px;font-weight:700}.desc{position:absolute;top:835px;font-size:21px;color:#ADC8B8;width:510px;line-height:1.5}.holder{position:absolute;left:28px;bottom:45px;width:464px;height:142px}[id^="wrap"]{position:absolute;inset:0}.card{position:absolute;inset:0;background:rgba(15,55,34,.92);border-radius:16px}.content{position:absolute;inset:0;padding:24px}.line{height:4px;background:#7DCBA0;width:160px;transform-origin:left center;margin-bottom:12px}.name{font-family:GeorgiaDott;font-style:italic;font-size:38px;color:#fff;white-space:nowrap}.role{font-size:17px;letter-spacing:2px;margin-top:8px;font-weight:700;color:#fff}.status{position:absolute;top:175px;left:1340px;font-size:22px;color:#7DCBA0}.footer{position:absolute;top:965px;left:140px;font-size:20px;color:#ADC8B8}.progress{position:absolute;top:925px;left:140px;width:1640px;height:3px;background:#7DCBA0;transform-origin:left center}</style><div data-hf-id="hf-rtba" id="root" data-composition-id="comparison" data-width="1920" data-height="1080"><header data-hf-id="hf-0drs"><h1 data-hf-id="hf-vtx3">DOTT WATCH LAB · LOWER THIRDS</h1><p data-hf-id="hf-guu1">Mesmo painel, mesma informação. Três formas de entrar e sair.</p></header><div data-hf-id="hf-wumn" class="status" id="normal">VELOCIDADE NORMAL · 1×</div><div data-hf-id="hf-s1xi" class="status" id="slow" style="opacity:0">REPLAY LENTO · 0,5×</div><div data-hf-id="hf-hc7e" class="label" style="left:140px">01 · SUAVE</div><div data-hf-id="hf-xucq" class="stage" style="left:140px"><div data-hf-id="hf-olsv" id="sample0" class="clip holder" data-start="0" data-duration="22" data-track-index="1"><div data-hf-id="hf-td7j" id="wrap0"><div data-hf-id="hf-4hli" class="card" id="card0"></div><div data-hf-id="hf-0vik" class="content" id="content0"><div data-hf-id="hf-8wim" class="line" id="line0"></div><div data-hf-id="hf-8bmg" class="name" id="name0">Felipe Dott</div><div data-hf-id="hf-20j3" class="role" id="role0">DOTT WATCH LAB</div></div></div></div></div><p data-hf-id="hf-cn4b" class="desc" style="left:140px">Painel sobe levemente; textos chegam em sequência.</p><div data-hf-id="hf-lzzx" class="label" style="left:700px">02 · REVELAÇÃO</div><div data-hf-id="hf-5iow" class="stage" style="left:700px"><div data-hf-id="hf-k43b" id="sample1" class="clip holder" data-start="0" data-duration="22" data-track-index="2"><div data-hf-id="hf-pf3i" id="wrap1"><div data-hf-id="hf-8fpj" class="card" id="card1"></div><div data-hf-id="hf-1n6d" class="content" id="content1"><div data-hf-id="hf-cumn" class="line" id="line1"></div><div data-hf-id="hf-jq2v" class="name" id="name1">Felipe Dott</div><div data-hf-id="hf-gkfm" class="role" id="role1">DOTT WATCH LAB</div></div></div></div></div><p data-hf-id="hf-5jv8" class="desc" style="left:700px">O painel e os textos são revelados da esquerda para a direita.</p><div data-hf-id="hf-fj7g" class="label" style="left:1260px">03 · CARD → FILETE → TEXTO</div><div data-hf-id="hf-i0o2" class="stage" style="left:1260px"><div data-hf-id="hf-2gqj" id="sample2" class="clip holder" data-start="0" data-duration="22" data-track-index="3"><div data-hf-id="hf-lgzh" id="wrap2"><div data-hf-id="hf-zrto" class="card" id="card2"></div><div data-hf-id="hf-5lae" class="content" id="content2"><div data-hf-id="hf-46qs" class="line" id="line2"></div><div data-hf-id="hf-wzwy" class="name" id="name2">Felipe Dott</div><div data-hf-id="hf-2ofh" class="role" id="role2">DOTT WATCH LAB</div></div></div></div></div><p data-hf-id="hf-zh5r" class="desc" style="left:1260px">Card em fade-in; filete da esquerda para a direita; nome e apoio em sequência.</p><div data-hf-id="hf-31j5" class="progress"></div><div data-hf-id="hf-f7tx" class="footer">ESTUDO DE MOVIMENTO · SEM ÁUDIO · ANIMAÇÕES AINDA EM ESCOLHA</div></div><script>const tl=gsap.timeline({paused:true});
+function pass(start,k){
+for(let i=0;i<3;i++){
+let t=start;
+tl.fromTo('#wrap'+i,{opacity:1},{opacity:1,duration:.01},t);
+if(i===0){
+tl.fromTo('#card0',{opacity:0,y:22},{opacity:1,y:0,duration:.6*k,ease:'power3.out'},t);
+tl.fromTo('#content0',{opacity:0},{opacity:1,duration:.01},t);
+tl.fromTo('#line0',{scaleX:0},{scaleX:1,duration:.45*k,ease:'power2.out'},t+.15*k);
+tl.fromTo('#name0',{opacity:0,y:10},{opacity:1,y:0,duration:.45*k,ease:'power3.out'},t+.2*k);
+tl.fromTo('#role0',{opacity:0,y:6},{opacity:1,y:0,duration:.4*k,ease:'power3.out'},t+.35*k);
+}else if(i===1){
+tl.fromTo('#card1',{opacity:1,clipPath:'inset(0 100% 0 0 round 16px)'},{clipPath:'inset(0 0% 0 0 round 16px)',duration:.7*k,ease:'power3.inOut'},t);
+tl.fromTo('#content1',{opacity:1,clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.65*k,ease:'power3.inOut'},t+.18*k);
+}else{
+tl.fromTo('#content2',{opacity:1},{opacity:1,duration:.01},t);
+tl.fromTo('#card2',{opacity:0,y:0},{opacity:1,y:0,duration:.4*k,ease:'sine.out'},t);
+tl.fromTo('#line2',{scaleX:0},{scaleX:1,duration:.5*k,ease:'power2.inOut'},t+.45*k);
+tl.fromTo('#name2',{opacity:0,y:0},{opacity:1,y:0,duration:.35*k,ease:'sine.out'},t+1.02*k);
+tl.fromTo('#role2',{opacity:0},{opacity:1,duration:.3*k,ease:'sine.out'},t+1.42*k);
+}
+if(i===1)tl.to('#wrap1',{clipPath:'inset(0 100% 0 0)',duration:.4*k,ease:'power2.in'},t+4.9*k);
+else tl.to('#wrap'+i,{opacity:0,y:-8,duration:.4*k,ease:'power2.in'},t+4.9*k);
+}
+}
+pass(1,1);
+// Reset each animated property before the slow replay for deterministic seeking.
+tl.set(['#wrap0','#wrap1','#wrap2'],{y:0,opacity:0,clipPath:'inset(0 0% 0 0)'},7);
+tl.set(['#name0','#name2','#role0','#role2','#card0','#card2'],{opacity:0},7);
+tl.set(['#line0','#line2'],{scaleX:0},7);
+tl.set('#content1',{clipPath:'inset(0 100% 0 0)'},7);
+pass(9,2);
+tl.fromTo('#normal',{opacity:1},{opacity:0,duration:.2},7);
+tl.fromTo('#slow',{opacity:0},{opacity:1,duration:.2},8);
+tl.fromTo('.progress',{scaleX:0},{scaleX:1,duration:21.9,ease:'none'},0);
+window.__timelines=window.__timelines||{};window.__timelines.comparison=tl;</script></template>

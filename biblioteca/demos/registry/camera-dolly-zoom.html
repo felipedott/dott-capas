@@ -1,0 +1,385 @@
+<!doctype html><html lang="en" data-composition-variables="[
+    {
+      &quot;id&quot;: &quot;direction&quot;,
+      &quot;type&quot;: &quot;enum&quot;,
+      &quot;label&quot;: &quot;Dolly direction&quot;,
+      &quot;default&quot;: &quot;out&quot;,
+      &quot;options&quot;: [
+        { &quot;value&quot;: &quot;out&quot;, &quot;label&quot;: &quot;Dolly out + zoom in (background rushes in)&quot; },
+        { &quot;value&quot;: &quot;in&quot;, &quot;label&quot;: &quot;Dolly in + zoom out (background falls away)&quot; }
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;strength&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;label&quot;: &quot;Move strength (end / start distance ratio)&quot;,
+      &quot;default&quot;: 2,
+      &quot;min&quot;: 1.1,
+      &quot;max&quot;: 4,
+      &quot;step&quot;: 0.1
+    },
+    {
+      &quot;id&quot;: &quot;subjectDistance&quot;,
+      &quot;type&quot;: &quot;number&quot;,
+      &quot;label&quot;: &quot;Camera-to-subject distance at the start of the move&quot;,
+      &quot;default&quot;: 1400,
+      &quot;min&quot;: 600,
+      &quot;max&quot;: 3000,
+      &quot;step&quot;: 50,
+      &quot;unit&quot;: &quot;px&quot;
+    },
+    {
+      &quot;id&quot;: &quot;easing&quot;,
+      &quot;type&quot;: &quot;enum&quot;,
+      &quot;label&quot;: &quot;Dolly easing&quot;,
+      &quot;default&quot;: &quot;power2.inOut&quot;,
+      &quot;options&quot;: [
+        { &quot;value&quot;: &quot;none&quot;, &quot;label&quot;: &quot;Linear&quot; },
+        { &quot;value&quot;: &quot;sine.inOut&quot;, &quot;label&quot;: &quot;Sine in-out&quot; },
+        { &quot;value&quot;: &quot;power1.inOut&quot;, &quot;label&quot;: &quot;Power1 in-out&quot; },
+        { &quot;value&quot;: &quot;power2.inOut&quot;, &quot;label&quot;: &quot;Power2 in-out&quot; },
+        { &quot;value&quot;: &quot;power3.inOut&quot;, &quot;label&quot;: &quot;Power3 in-out&quot; }
+      ]
+    }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/blocks/camera-dolly-zoom/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+    </style>
+  
+  
+    <!--
+      ===================================================================
+      DOLLY ZOOM (Vertigo / Hitchcock shot)
+      ===================================================================
+
+      The camera tracks toward or away from the subject while the field of
+      view changes the opposite way, so the SUBJECT HOLDS ITS FRAME SIZE
+      while the background collapses behind it or rushes in.
+
+      THE CONSTRAINT (this is the whole effect, and it is exact, not taste):
+
+          d * tan(FOV / 2) = constant
+
+      where d is the camera-to-subject distance. Get it wrong and the shot
+      reads as a clumsy zoom. So focal length is SOLVED from distance every
+      frame; the two are never keyframed side by side.
+
+      In CSS 3D, `perspective: P px` IS the focal length in pixels, and it
+      also places the camera exactly P px in front of the z = 0 plane, so
+      tan(FOV / 2) = (viewportWidth / 2) / P. Substituting collapses the
+      invariant to a single ratio:
+
+          P(t) / d(t) = SUBJECT_SCALE   (constant)
+
+      Everything the rig animates falls out of that one line (see the script).
+
+      -------------------------------------------------------------------
+      WHAT THIS PRIMITIVE REQUIRES OF ITS CONTENT
+      -------------------------------------------------------------------
+
+      DEPTH. A flat element gains nothing from a dolly zoom -- with one
+      layer there is no background to collapse and the move is invisible.
+      Content dropped into #dz-rig MUST be layered or genuinely 3D:
+
+        * The SUBJECT sits on the z = 0 plane -- `translateZ(0)`. That is
+          the plane the solve holds; anything you want frame-locked goes
+          there and nowhere else.
+        * BACKGROUND layers get `translateZ(-N px)`, N > 0, at least two or
+          three distinct depths (this demo ships five arches plus a back
+          wall). More separation = stronger effect.
+        * Everything inside #dz-rig must keep `transform-style: preserve-3d`
+          on its ancestors and must NOT sit behind `overflow: hidden`, or
+          the browser flattens the scene and the depth disappears.
+        * Keep every layer at a depth where `d + N > 0` for the whole move,
+          i.e. no layer in front of the camera's closest approach.
+
+      -------------------------------------------------------------------
+      DETERMINISM
+      -------------------------------------------------------------------
+
+      State at frame N is computed from N alone. d(t) is a lerp of the
+      eased tween progress, P is solved from d, and both are written by a
+      property setter on the tweened driver object. Nothing accumulates,
+      nothing reads a clock, and no frame depends on the frame before it.
+      (The setter matters: `tl.eventCallback("onUpdate", ...)` does NOT
+      fire on `tl.seek()`, so anything driven that way freezes on frame 0.)
+    -->
+    <div
+      id="dz-root"
+      data-composition-id="camera-dolly-zoom"
+      data-start="0"
+      data-duration="4"
+      data-width="1920"
+      data-height="1080"
+    >
+      <style>
+        #dz-root {
+          width: 1920px;
+          height: 1080px;
+          position: relative;
+          overflow: hidden;
+          background: #0b1020;
+          font-family: Inter, sans-serif;
+        }
+
+        /* The camera. `perspective` is the focal length and is solved from
+           the dolly distance every frame -- see the script. */
+        #dz-stage {
+          position: absolute;
+          inset: 0;
+          perspective-origin: 50% 50%;
+        }
+
+        /* The rig root. Carries the camera's z offset so the subject plane
+           always sits exactly `d` in front of the camera. */
+        #dz-rig {
+          position: absolute;
+          inset: 0;
+          transform-style: preserve-3d;
+        }
+
+        /* --- authored depth layers ------------------------------------ */
+
+        .dz-arch {
+          position: absolute;
+          left: -140px;
+          top: -80px;
+          width: 2200px;
+          height: 1240px;
+          border: 16px solid #465280;
+          border-radius: 8px;
+          transform-style: preserve-3d;
+        }
+
+        #dz-backwall {
+          position: absolute;
+          left: -3040px;
+          top: -1710px;
+          width: 8000px;
+          height: 4500px;
+          background: #10162c;
+          transform-style: preserve-3d;
+        }
+
+        /* Bright doorway on the back wall -- the layer whose on-screen size
+           changes while the subject's does not. */
+        #dz-portal {
+          position: absolute;
+          left: 3300px;
+          top: 1850px;
+          width: 1400px;
+          height: 1500px;
+          background: #cfe4ff;
+        }
+
+        /* --- the subject: z = 0, the plane the solve holds ------------- */
+
+        #dz-subject {
+          position: absolute;
+          left: 840px;
+          top: 300px;
+          width: 240px;
+          height: 620px;
+          transform-style: preserve-3d;
+        }
+        .dz-fig-head {
+          width: 120px;
+          height: 120px;
+          margin: 0 auto;
+          border-radius: 50%;
+          background: #f2b134;
+        }
+        .dz-fig-body {
+          width: 240px;
+          height: 470px;
+          margin-top: 30px;
+          border-radius: 120px 120px 10px 10px;
+          background: #f2b134;
+        }
+
+        /* --- flat overlay (outside the 3D rig) ------------------------- */
+
+        .dz-label {
+          position: absolute;
+          left: 64px;
+          bottom: 56px;
+          padding: 14px 22px;
+          border-radius: 8px;
+          background: #0b1020;
+          color: #e9eeff;
+          font-size: 26px;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+      </style>
+
+      <div id="dz-stage" class="clip" data-start="0" data-duration="4" data-track-index="0">
+        <div id="dz-rig">
+          <div id="dz-backwall" data-layout-allow-overflow style="transform: translateZ(-3200px)">
+            <div id="dz-portal"></div>
+          </div>
+
+          <div
+            class="dz-arch"
+            data-layout-allow-overflow
+            style="transform: translateZ(-2360px); border-color: #384166"
+          ></div>
+          <div
+            class="dz-arch"
+            data-layout-allow-overflow
+            style="transform: translateZ(-1720px); border-color: #465280"
+          ></div>
+          <div
+            class="dz-arch"
+            data-layout-allow-overflow
+            style="transform: translateZ(-1120px); border-color: #57669c"
+          ></div>
+          <div
+            class="dz-arch"
+            data-layout-allow-overflow
+            style="transform: translateZ(-560px); border-color: #6b7cb8"
+          ></div>
+          <div
+            class="dz-arch"
+            data-layout-allow-overflow
+            style="transform: translateZ(0px); border-color: #8194d4"
+          ></div>
+
+          <div id="dz-subject" style="transform: translateZ(0px)">
+            <div class="dz-fig-head"></div>
+            <div class="dz-fig-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dz-label">Dolly zoom &middot; d &times; tan(fov/2) = const</div>
+    </div>
+
+    <script>(function(){
+      window.__timelines = window.__timelines || {};
+
+      (function () {
+        var DEFAULTS = {
+          direction: "out",
+          strength: 2,
+          subjectDistance: 1400,
+          easing: "power2.inOut",
+        };
+        var declared =
+          window.__hyperframes && window.__hyperframes.getVariables
+            ? window.__hyperframes.getVariables()
+            : {};
+        var vars = Object.assign({}, DEFAULTS, declared);
+
+        function clamp(value, lo, hi, fallback) {
+          var n = Number(value);
+          if (!isFinite(n)) return fallback;
+          return Math.min(hi, Math.max(lo, n));
+        }
+        function oneOf(value, allowed, fallback) {
+          return allowed.indexOf(String(value)) >= 0 ? String(value) : fallback;
+        }
+
+        var direction = oneOf(vars.direction, ["in", "out"], DEFAULTS.direction);
+        var strength = clamp(vars.strength, 1.1, 4, DEFAULTS.strength);
+        var ease = oneOf(
+          vars.easing,
+          ["none", "sine.inOut", "power1.inOut", "power2.inOut", "power3.inOut"],
+          DEFAULTS.easing,
+        );
+
+        // d0 = camera-to-subject distance at the start of the move (px).
+        // d1 = distance at the end. "out" pulls the camera back and zooms in;
+        // "in" pushes the camera forward and zooms out.
+        var d0 = clamp(vars.subjectDistance, 600, 3000, DEFAULTS.subjectDistance);
+        var d1 = direction === "in" ? d0 / strength : d0 * strength;
+
+        // ---- the solve --------------------------------------------------
+        // Subject size is fixed iff  d * tan(FOV/2) = const. With CSS 3D,
+        // tan(FOV/2) = (width/2) / perspective, so that invariant is exactly
+        // perspective / distance = SUBJECT_SCALE. Focal length is therefore
+        // derived from the dolly, never animated alongside it.
+        var SUBJECT_SCALE = 1; // subject renders 1:1 => its plane is z = 0
+
+        var stage = document.getElementById("dz-stage");
+        var rig = document.getElementById("dz-rig");
+
+        function applyCamera(u) {
+          var d = d0 + (d1 - d0) * u; // dolly -- pure function of u
+          var P = SUBJECT_SCALE * d; // focal length solved from d
+          var camZ = P - d; // put the subject plane at camera distance d
+          stage.style.perspective = P + "px";
+          rig.style.transform = "translateZ(" + camZ + "px)";
+        }
+
+        // GSAP suppresses timeline-level onUpdate during seek(), so the camera
+        // is driven by a property setter on the tweened object instead: that
+        // fires on every render, seeks included.
+        var camera = {
+          _u: 0,
+          get u() {
+            return this._u;
+          },
+          set u(value) {
+            this._u = value;
+            applyCamera(value);
+          },
+        };
+
+        applyCamera(0);
+
+        var tl = gsap.timeline({ paused: true });
+        tl.to(camera, { u: 1, duration: 4, ease: ease }, 0);
+        window.__timelines["camera-dolly-zoom"] = tl;
+      })();
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=4.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||4.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||4.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||4.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

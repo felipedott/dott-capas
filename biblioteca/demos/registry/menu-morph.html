@@ -1,0 +1,199 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/menu-morph/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Menu Morph - transitions.dev-inspired primitive for HyperFrames.
+
+  Paste the markup, CSS and script into a composition. Use the timeline
+  integration note at the bottom as the starting point for deterministic GSAP
+  animation.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or invalid, and writes the result as a custom property the
+  CSS consumes (or, for the actions, as the pills themselves). The timeline
+  recipe below is untouched by them: it still pops the button, crosses the two
+  outer bars and staggers whatever pills are present.
+
+    - actions (text, default Text, Image, Audio): comma separated labels for
+      the pills that fan out under the button, up to six. The stagger picks up
+      the new count.
+    - tone (ink | green | blue | violet, default ink): colour of the round
+      button behind the white bars. ink is a literal near-black; the other three
+      ride the composition's own brand, accent and accent-2 tokens and fall back
+      to that same ink when the composition declares none.
+    - size (52 to 112 px, default 68): diameter of the round button. The bar
+      width is a fixed fraction of it, so the whole glyph scales together.
+
+  On every default the result is identical to the original: a 68px near-black
+  button with 24px bars over three pills.
+-->
+
+<div
+  class="hf-transition-menu-morph"
+  data-composition-variables='[
+    { "id": "actions", "type": "string", "role": "content", "label": "Actions", "description": "Comma separated labels for the pills that fan out under the button. Up to six.", "default": "Text, Image, Audio" },
+    { "id": "tone", "type": "enum", "role": "style", "label": "Tone", "description": "Colour of the round button behind the white bars.", "default": "ink", "options": [{ "value": "ink", "label": "Ink" }, { "value": "green", "label": "Green" }, { "value": "blue", "label": "Blue" }, { "value": "violet", "label": "Violet" }] },
+    { "id": "size", "type": "number", "role": "layout", "label": "Button size", "description": "Diameter of the round button in pixels. The bars scale with it.", "default": 68, "min": 52, "max": 112, "step": 4, "unit": "px" }
+  ]'
+>
+  <button class="hf-transition-menu-button" type="button" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="hf-transition-menu-actions">
+    <div>Text</div>
+    <div>Image</div>
+    <div>Audio</div>
+  </div>
+</div>
+
+<style>
+  .hf-transition-menu-morph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 360px;
+    height: 220px;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .hf-transition-menu-button {
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    gap: 5px;
+    width: var(--hf-menu-size, 68px);
+    height: var(--hf-menu-size, 68px);
+    border: 0;
+    border-radius: 999px;
+    background: var(--hf-menu-bg, #18181b);
+    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.22);
+  }
+  .hf-transition-menu-button span {
+    width: calc(var(--hf-menu-size, 68px) * 6 / 17);
+    height: 3px;
+    border-radius: 999px;
+    background: #ffffff;
+    transform-origin: center;
+  }
+  .hf-transition-menu-actions {
+    position: absolute;
+    display: flex;
+    gap: 10px;
+    bottom: 20px;
+  }
+  .hf-transition-menu-actions div {
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #18181b;
+    font-size: 13px;
+    font-weight: 850;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Anything missing or invalid returns to its declared default.
+    // The button is the one accent-carrying element here, so the three
+    // chromatic options ride the composition's own tokens and fall back to ink.
+    var tones = {
+      ink: "#18181b",
+      green: "var(--brand, #18181b)",
+      blue: "var(--accent, #18181b)",
+      violet: "var(--accent-2, #18181b)",
+    };
+
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var labels = [];
+    if (typeof vars.actions === "string") {
+      var parts = vars.actions.split(",");
+      for (var p = 0; p < parts.length && labels.length < 6; p += 1) {
+        var label = parts[p].trim();
+        if (label) {
+          labels.push(label);
+        }
+      }
+    }
+    if (!labels.length) {
+      labels = ["Text", "Image", "Audio"];
+    }
+
+    var size =
+      typeof vars.size === "number" || typeof vars.size === "string" ? Number(vars.size) : NaN;
+    size = isFinite(size) && size > 0 ? Math.min(112, Math.max(52, size)) : 68;
+
+    var tone = tones[pick(tones, vars.tone, "ink")];
+
+    var roots = document.querySelectorAll(".hf-transition-menu-morph");
+    for (var i = 0; i < roots.length; i += 1) {
+      roots[i].style.setProperty("--hf-menu-size", size + "px");
+      roots[i].style.setProperty("--hf-menu-bg", tone);
+      var row = roots[i].querySelector(".hf-transition-menu-actions");
+      if (!row) {
+        continue;
+      }
+      while (row.firstChild) {
+        row.removeChild(row.firstChild);
+      }
+      for (var j = 0; j < labels.length; j += 1) {
+        var pill = document.createElement("div");
+        pill.textContent = labels[j];
+        row.appendChild(pill);
+      }
+    }
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+  tl.fromTo('.hf-transition-menu-button', { scale: 0.72, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, ease: 'back.out(1.8)' }, 0.3);
+  tl.to('.hf-transition-menu-button span:nth-child(1)', { y: 8, rotation: 45, duration: 0.24, ease: 'power2.inOut' }, 0.78);
+  tl.to('.hf-transition-menu-button span:nth-child(2)', { opacity: 0, duration: 0.18, ease: 'power1.out' }, 0.78);
+  tl.to('.hf-transition-menu-button span:nth-child(3)', { y: -8, rotation: -45, duration: 0.24, ease: 'power2.inOut' }, 0.78);
+  tl.fromTo('.hf-transition-menu-actions div', { y: 28, opacity: 0, scale: 0.86 }, { y: 0, opacity: 1, scale: 1, duration: 0.26, stagger: 0.06, ease: 'back.out(1.6)' }, 0.96);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.fromTo('.hf-transition-menu-button', { scale: 0.72, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.34, ease: 'back.out(1.8)' }, 0.3);
+  tl.to('.hf-transition-menu-button span:nth-child(1)', { y: 8, rotation: 45, duration: 0.24, ease: 'power2.inOut' }, 0.78);
+  tl.to('.hf-transition-menu-button span:nth-child(2)', { opacity: 0, duration: 0.18, ease: 'power1.out' }, 0.78);
+  tl.to('.hf-transition-menu-button span:nth-child(3)', { y: -8, rotation: -45, duration: 0.24, ease: 'power2.inOut' }, 0.78);
+  tl.fromTo('.hf-transition-menu-actions div', { y: 28, opacity: 0, scale: 0.86 }, { y: 0, opacity: 1, scale: 1, duration: 0.26, stagger: 0.06, ease: 'back.out(1.6)' }, 0.96);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

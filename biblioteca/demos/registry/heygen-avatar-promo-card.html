@@ -1,0 +1,456 @@
+<!doctype html><html lang="en" data-resolution="portrait" data-composition-variables="[
+    { &quot;id&quot;: &quot;brandLogo&quot;, &quot;type&quot;: &quot;image&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Brand logo&quot;, &quot;description&quot;: &quot;Horizontal transparent wordmark used in the header and belt.&quot;, &quot;default&quot;: &quot;assets/heygen-logo.svg&quot; },
+    { &quot;id&quot;: &quot;titleLine1&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Headline line 1&quot;, &quot;description&quot;: &quot;First headline line.&quot;, &quot;default&quot;: &quot;Your avatar,&quot; },
+    { &quot;id&quot;: &quot;titleLine2&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Headline line 2&quot;, &quot;description&quot;: &quot;Second headline line.&quot;, &quot;default&quot;: &quot;by HeyGen.&quot; },
+    { &quot;id&quot;: &quot;subhead&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Subhead&quot;, &quot;description&quot;: &quot;Supporting line under the headline.&quot;, &quot;default&quot;: &quot;AI video, camera-free.&quot; },
+    { &quot;id&quot;: &quot;pill1&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Pill 1&quot;, &quot;description&quot;: &quot;First feature pill.&quot;, &quot;default&quot;: &quot;4K AVATARS&quot; },
+    { &quot;id&quot;: &quot;pill2&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Pill 2&quot;, &quot;description&quot;: &quot;Second feature pill.&quot;, &quot;default&quot;: &quot;NO CAMERA NEEDED&quot; },
+    { &quot;id&quot;: &quot;offerValue&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Offer value&quot;, &quot;description&quot;: &quot;Large offer value in the light tile.&quot;, &quot;default&quot;: &quot;25%&quot; },
+    { &quot;id&quot;: &quot;offerSuffix&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Offer suffix&quot;, &quot;description&quot;: &quot;Large offer suffix in the adjacent light tile.&quot;, &quot;default&quot;: &quot;OFF&quot; },
+    { &quot;id&quot;: &quot;codeLabel&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Promo code label&quot;, &quot;description&quot;: &quot;Small label above the promo code.&quot;, &quot;default&quot;: &quot;CODE&quot; },
+    { &quot;id&quot;: &quot;promoPrefix&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Promo code prefix&quot;, &quot;description&quot;: &quot;Accent-colored promo-code prefix.&quot;, &quot;default&quot;: &quot;GEN&quot; },
+    { &quot;id&quot;: &quot;promoSuffix&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Promo code suffix&quot;, &quot;description&quot;: &quot;Light promo-code suffix.&quot;, &quot;default&quot;: &quot;25&quot; },
+    { &quot;id&quot;: &quot;canvasColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Canvas color&quot;, &quot;description&quot;: &quot;Main card background.&quot;, &quot;default&quot;: &quot;#eaf6fa&quot; },
+    { &quot;id&quot;: &quot;inkColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Ink color&quot;, &quot;description&quot;: &quot;Primary headline, pill, and offer ink.&quot;, &quot;default&quot;: &quot;#0a1418&quot; },
+    { &quot;id&quot;: &quot;mutedInkColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Muted ink color&quot;, &quot;description&quot;: &quot;Subhead ink.&quot;, &quot;default&quot;: &quot;#47545b&quot; },
+    { &quot;id&quot;: &quot;accentColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent color&quot;, &quot;description&quot;: &quot;Brand accent used by tiles and promo-code prefix.&quot;, &quot;default&quot;: &quot;#00c3ff&quot; },
+    { &quot;id&quot;: &quot;lightTileColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Light tile color&quot;, &quot;description&quot;: &quot;Light belt-tile surface.&quot;, &quot;default&quot;: &quot;#f7fcfe&quot; },
+    { &quot;id&quot;: &quot;darkTileColor&quot;, &quot;type&quot;: &quot;color&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Dark tile color&quot;, &quot;description&quot;: &quot;Dark belt-tile surface.&quot;, &quot;default&quot;: &quot;#0b1215&quot; }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/blocks/heygen-avatar-promo-card/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1080px;height:1920px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    
+    <style>
+      /* The source project used proprietary HeyGen brand fonts. These OFL faces
+     keep the public catalog block self-contained and redistributable. */
+      @font-face {
+        font-family: "AvatarDisplay";
+        src: url("assets/fonts/eb-garamond-latin-400-normal.woff2") format("woff2");
+        font-weight: 400 600;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "AvatarDisplay";
+        src: url("assets/fonts/eb-garamond-latin-700-normal.woff2") format("woff2");
+        font-weight: 700 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "AvatarSans";
+        src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "AvatarSans";
+        src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+        font-weight: 500;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "AvatarSans";
+        src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+        font-weight: 600 900;
+        font-display: block;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        font-family: "AvatarSans", sans-serif;
+      }
+      /* palette: canvas #EAF6FA · ink #0A1418 · light tile #F7FCFE · dark tile #0B1215 ·
+     cyan #00C3FF (fills / dark-bg display only) · subhead #47545B */
+      #heygen-avatar-promo-card {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        --apc-canvas: #eaf6fa;
+        --apc-ink: #0a1418;
+        --apc-muted: #47545b;
+        --apc-accent: #00c3ff;
+        --apc-light-tile: #f7fcfe;
+        --apc-dark-tile: #0b1215;
+      }
+      .bgfill {
+        position: absolute;
+        inset: 0;
+        background: var(--apc-canvas);
+      }
+
+      .hdr {
+        position: absolute;
+        left: 0;
+        width: 1080px;
+        text-align: center;
+        color: var(--apc-ink);
+      }
+      #apc-hdr-logo {
+        top: 118px;
+        height: 44px;
+      }
+      #apc-hdr-logo img {
+        height: 44px;
+      }
+      #apc-hdr-title {
+        top: 205px;
+        font-family: "AvatarDisplay", serif;
+        font-weight: 700;
+        font-size: 148px;
+        line-height: 150px;
+        letter-spacing: -0.02em;
+      }
+      #apc-hdr-subhead {
+        top: 524px;
+        font-family: "AvatarSans", sans-serif;
+        font-weight: 500;
+        font-size: 37px;
+        color: var(--apc-muted);
+        letter-spacing: -0.01em;
+      }
+      #apc-hdr-pills {
+        top: 1590px;
+        display: flex;
+        justify-content: center;
+        gap: 28px;
+      }
+      .pill {
+        border: 2px solid var(--apc-ink);
+        border-radius: 999px;
+        padding: 0 42px;
+        height: 92px;
+        line-height: 88px;
+        font-family: "AvatarSans", sans-serif;
+        font-weight: 600;
+        font-size: 27px;
+        letter-spacing: 0.12em;
+        color: var(--apc-ink);
+      }
+
+      #apc-belt-linear {
+        position: absolute;
+        top: 640px;
+        left: 0;
+        width: 2600px;
+        height: 784px;
+      }
+      #apc-belt-entry {
+        position: absolute;
+        inset: 0;
+      }
+      .tile {
+        position: absolute;
+        width: 362px;
+        height: 380px;
+        border-radius: 30px;
+        overflow: hidden;
+        display: block;
+      }
+      .row1 {
+        top: 0;
+      }
+      .row2 {
+        top: 404px;
+      }
+      .tile video {
+        width: 362px;
+        height: 380px;
+        object-fit: cover;
+        display: block;
+      }
+      .light {
+        background: var(--apc-light-tile);
+      }
+      .dark {
+        background: var(--apc-dark-tile);
+      }
+      .cyan {
+        background: var(--apc-accent);
+      }
+      .serif-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "AvatarDisplay", serif;
+        font-weight: 500;
+        font-size: 165px;
+        color: var(--apc-ink);
+      }
+      .brand-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .brand-tile img {
+        width: 240px;
+      }
+      .code-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 26px;
+      }
+      .code-tile .code {
+        font-family: "AvatarSans", sans-serif;
+        font-weight: 600;
+        font-size: 26px;
+        letter-spacing: 0.42em;
+        color: #8fa3ad;
+        text-indent: 0.42em;
+      }
+      .code-tile .promo {
+        font-family: "AvatarSans", sans-serif;
+        font-weight: 800;
+        font-size: 92px;
+        letter-spacing: -0.01em;
+      }
+      .code-tile .promo .gen {
+        color: var(--apc-accent);
+      }
+      .code-tile .promo .n25 {
+        color: #fbfcfc;
+      }
+    </style>
+  
+  
+    <div
+      id="heygen-avatar-promo-card"
+      data-composition-id="heygen-avatar-promo-card"
+      data-start="0"
+      data-width="1080"
+      data-height="1920"
+      data-duration="10"
+      data-fps="25"
+    >
+      <div class="bgfill"></div>
+
+      <!-- belt: geometry + motion law measured from the reference (see reversal spec) -->
+      <div id="apc-belt-linear">
+        <div id="apc-belt-entry">
+          <!-- row 1 -->
+          <div class="tile row1 cyan brand-tile" style="left: 139.1px">
+            <img src="assets/heygen-logo.svg?t=1" alt="" />
+          </div>
+          <video
+            class="tile row1 clip"
+            id="apc-v-r1k1"
+            src="assets/av_r1k1.mp4"
+            style="left: 523.4px"
+            data-start="0"
+            data-duration="8.60"
+            data-track-index="1"
+            muted
+            playsinline
+          ></video>
+          <div id="apc-offer-value" class="tile row1 light serif-tile" style="left: 907.7px">
+            25%
+          </div>
+          <video
+            class="tile row1 clip"
+            id="apc-v-r1k3"
+            src="assets/av_r1k3.mp4"
+            style="left: 1292px"
+            data-start="1.44"
+            data-duration="8.56"
+            data-track-index="2"
+            muted
+            playsinline
+          ></video>
+          <video
+            class="tile row1 clip"
+            id="apc-v-r1k4"
+            src="assets/av_r1k4.mp4"
+            style="left: 1676.3px"
+            data-start="5.56"
+            data-duration="4.44"
+            data-track-index="3"
+            muted
+            playsinline
+          ></video>
+          <div class="tile row1 cyan" style="left: 2060.6px"></div>
+          <!-- row 2 -->
+          <video
+            class="tile row2 clip"
+            id="apc-v-r2k0"
+            src="assets/av_r2k0.mp4"
+            style="left: 139.1px"
+            data-start="0"
+            data-duration="4.48"
+            data-track-index="4"
+            muted
+            playsinline
+          ></video>
+          <div
+            id="apc-offer-suffix"
+            class="tile row2 light serif-tile"
+            style="left: 523.4px; font-size: 146px"
+          >
+            OFF
+          </div>
+          <video
+            class="tile row2 clip"
+            id="apc-v-r2k2"
+            src="assets/av_r2k2.mp4"
+            style="left: 907.7px"
+            data-start="0"
+            data-duration="10"
+            data-track-index="5"
+            muted
+            playsinline
+          ></video>
+          <div class="tile row2 dark code-tile" style="left: 1292px">
+            <div id="apc-code-label" class="code">CODE</div>
+            <div class="promo">
+              <span id="apc-promo-prefix" class="gen">GEN</span
+              ><span id="apc-promo-suffix" class="n25">25</span>
+            </div>
+          </div>
+          <div class="tile row2 light brand-tile" style="left: 1676.3px">
+            <img src="assets/heygen-logo.svg?t=2" alt="" />
+          </div>
+          <div class="tile row2 dark" style="left: 2060.6px"></div>
+        </div>
+      </div>
+
+      <!-- header block -->
+      <div class="hdr" id="apc-hdr-logo"><img src="assets/heygen-logo.svg" alt="HeyGen" /></div>
+      <div class="hdr" id="apc-hdr-title">
+        Your avatar,
+        <div id="apc-title-line-2">by HeyGen.</div>
+      </div>
+      <div class="hdr" id="apc-hdr-subhead">AI video, camera-free.</div>
+      <div class="hdr" id="apc-hdr-pills">
+        <div id="apc-pill-1" class="pill">4K AVATARS</div>
+        <div id="apc-pill-2" class="pill">NO CAMERA NEEDED</div>
+      </div>
+
+      <audio
+        id="apc-bgm"
+        class="clip"
+        src="assets/bgm.m4a"
+        data-start="0"
+        data-duration="10"
+        data-track-index="0"
+      ></audio>
+    </div>
+
+    <script>(function(){
+      const variables =
+        window.__hyperframes && typeof window.__hyperframes.getVariables === "function"
+          ? window.__hyperframes.getVariables()
+          : {};
+      const root = document.getElementById("heygen-avatar-promo-card");
+      const text = (id, fallback) =>
+        typeof variables[id] === "string" && variables[id].trim() ? variables[id] : fallback;
+      const color = (id, fallback) => text(id, fallback);
+
+      root.style.setProperty("--apc-canvas", color("canvasColor", "#eaf6fa"));
+      root.style.setProperty("--apc-ink", color("inkColor", "#0a1418"));
+      root.style.setProperty("--apc-muted", color("mutedInkColor", "#47545b"));
+      root.style.setProperty("--apc-accent", color("accentColor", "#00c3ff"));
+      root.style.setProperty("--apc-light-tile", color("lightTileColor", "#f7fcfe"));
+      root.style.setProperty("--apc-dark-tile", color("darkTileColor", "#0b1215"));
+      document.querySelectorAll(".brand-tile img, #apc-hdr-logo img").forEach((image) => {
+        image.src = text("brandLogo", "assets/heygen-logo.svg");
+      });
+      document.getElementById("apc-hdr-title").firstChild.nodeValue = text(
+        "titleLine1",
+        "Your avatar,",
+      );
+      document.getElementById("apc-title-line-2").textContent = text("titleLine2", "by HeyGen.");
+      document.getElementById("apc-hdr-subhead").textContent = text(
+        "subhead",
+        "AI video, camera-free.",
+      );
+      document.getElementById("apc-pill-1").textContent = text("pill1", "4K AVATARS");
+      document.getElementById("apc-pill-2").textContent = text("pill2", "NO CAMERA NEEDED");
+      document.getElementById("apc-offer-value").textContent = text("offerValue", "25%");
+      document.getElementById("apc-offer-suffix").textContent = text("offerSuffix", "OFF");
+      document.getElementById("apc-code-label").textContent = text("codeLabel", "CODE");
+      document.getElementById("apc-promo-prefix").textContent = text("promoPrefix", "GEN");
+      document.getElementById("apc-promo-suffix").textContent = text("promoSuffix", "25");
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Belt conveyor — measured from reference: 93.601 px/s constant, leftward
+      tl.fromTo("#apc-belt-linear", { x: 0 }, { x: -936.01, duration: 10, ease: "none" }, 0);
+      // Belt entry — measured offset table, one keyframe per source frame, linear between
+      const entryX = [
+        0, -11.39, -21.64, -30.9, -39.04, -46.29, -52.55, -57.98, -62.72, -66.71, -69.99, -72.75,
+        -74.86, -76.52, -77.85, -78.8, -79.36, -79.75, -79.87, -79.94, -80.0,
+      ];
+      for (let i = 1; i < entryX.length; i++) {
+        tl.fromTo(
+          "#apc-belt-entry",
+          { x: entryX[i - 1] },
+          { x: entryX[i], duration: 0.04, ease: "none", immediateRender: i === 1 },
+          (i - 1) * 0.04,
+        );
+      }
+
+      // Header waterfall — measured fades
+      tl.fromTo(
+        "#apc-hdr-logo",
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.4, ease: "power2.out" },
+        0.0,
+      );
+      tl.fromTo(
+        "#apc-hdr-title",
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.6, ease: "power2.out" },
+        0.1,
+      );
+      tl.fromTo(
+        "#apc-hdr-subhead",
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.4, ease: "power2.out" },
+        0.5,
+      );
+      // pills static from frame 0
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["heygen-avatar-promo-card"] = tl;
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=10.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||10.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||10.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||10.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

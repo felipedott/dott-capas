@@ -1,0 +1,14 @@
+{
+  "status": "experimental",
+  "variante_definitiva": null,
+  "aprovacao_pendente": true,
+  "pedido_em": "2026-11-30",
+  "padrao_ativo": false,
+  "estudo": "ESTUDOS VISUAIS/Dott Barra CTA/index.html",
+  "youtube_1080": {
+    "status": "aprovado",
+    "date": "2026-11-30",
+    "thickness": 24,
+    "scope": "YouTube longo, durante CTA; Shorts/Reels fora do uso padrão"
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/stagger-lattice/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Stagger Lattice - advanced HyperFrames primitive.
+
+  This is intentionally seekable: drive it from a paused GSAP timeline.
+  MotionPath examples require GSAP MotionPathPlugin. Three.js examples expose
+  a render(progress) adapter instead of a free-running requestAnimationFrame loop.
+-->
+
+<div class="hf-advanced-stagger-lattice">
+  <div class="grid">
+    <span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span><span class="cell"></span><span class="cell"></span
+    ><span class="cell"></span>
+  </div>
+</div>
+
+<style>
+  .hf-advanced-stagger-lattice {
+    --hf-accent: var(--accent, rgba(17, 24, 39, 0.72));
+    --hf-l1: rgba(17, 24, 39, 0.72);
+    --hf-l3: rgba(17, 24, 39, 0.18);
+    --hf-l4: rgba(17, 24, 39, 0.08);
+    --hf-hair: rgba(17, 24, 39, 0.14);
+    color: var(--hf-l1);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .hf-advanced-stagger-lattice {
+    width: 720px;
+    min-height: 420px;
+    border-radius: 30px;
+    padding: 36px;
+    background: #fff;
+    box-shadow: 0 28px 80px rgba(15, 23, 42, 0.16);
+    display: grid;
+    place-items: center;
+  }
+  .hf-advanced-stagger-lattice .grid {
+    display: grid;
+    grid-template-columns: repeat(8, 46px);
+    gap: 10px;
+  }
+  .hf-advanced-stagger-lattice .cell {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--hf-l1);
+    transform: translateY(var(--hf-cell-y, 0px)) scale(var(--hf-cell-scale, 1));
+    opacity: var(--hf-cell-opacity, 1);
+  }
+  .hf-advanced-stagger-lattice svg {
+    width: 520px;
+    height: 220px;
+    overflow: visible;
+  }
+  .hf-advanced-stagger-lattice path {
+    fill: none;
+    stroke: var(--hf-accent);
+    stroke-width: 14;
+    stroke-linecap: round;
+    stroke-dasharray: 900;
+    stroke-dashoffset: var(--hf-dash, 0);
+  }
+  .hf-advanced-stagger-lattice .stack {
+    position: relative;
+    width: 520px;
+    height: 260px;
+  }
+  .hf-advanced-stagger-lattice .card {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    background: linear-gradient(var(--hf-l4), var(--hf-l4)), #ffffff;
+    border: 1px solid var(--hf-hair);
+    box-shadow: 0 20px 54px rgba(15, 23, 42, 0.14);
+    transform: translateY(var(--hf-card-y, 0px)) scale(var(--hf-card-scale, 1));
+    opacity: var(--hf-card-opacity, 1);
+  }
+</style>
+
+<!--
+  Timeline integration:
+  const startTime = 0;
+  tl.fromTo('.hf-advanced-stagger-lattice .cell', { '--hf-cell-y': '24px', '--hf-cell-scale': 0.72, '--hf-cell-opacity': 0 }, { '--hf-cell-y': '0px', '--hf-cell-scale': 1, '--hf-cell-opacity': 1, duration: 0.28, stagger: { each: 0.018, from: 'center', grid: [5, 8] }, ease: 'power2.out' }, startTime);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{const startTime = 0;
+  tl.fromTo('.hf-advanced-stagger-lattice .cell', { '--hf-cell-y': '24px', '--hf-cell-scale': 0.72, '--hf-cell-opacity': 0 }, { '--hf-cell-y': '0px', '--hf-cell-scale': 1, '--hf-cell-opacity': 1, duration: 0.28, stagger: { each: 0.018, from: 'center', grid: [5, 8] }, ease: 'power2.out' }, startTime);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

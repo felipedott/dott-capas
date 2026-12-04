@@ -1,0 +1,266 @@
+<!doctype html><html lang="en" data-composition-id="headline-slam" data-composition-duration="3.5" data-composition-variables="[
+    { &quot;id&quot;: &quot;text&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Headline&quot;, &quot;description&quot;: &quot;Text displayed as the headline.&quot;, &quot;default&quot;: &quot;Ship it today&quot; },
+    { &quot;id&quot;: &quot;accent_word_index&quot;, &quot;type&quot;: &quot;number&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Accent word index&quot;, &quot;description&quot;: &quot;Zero-based word index to color. Out of range leaves the headline unaccented.&quot;, &quot;default&quot;: 1, &quot;step&quot;: 1 },
+    { &quot;id&quot;: &quot;accent&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent&quot;, &quot;description&quot;: &quot;Color applied to the selected word.&quot;, &quot;default&quot;: &quot;green&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Green&quot; }, { &quot;value&quot;: &quot;blue&quot;, &quot;label&quot;: &quot;Blue&quot; }, { &quot;value&quot;: &quot;violet&quot;, &quot;label&quot;: &quot;Violet&quot; }] },
+    { &quot;id&quot;: &quot;shadow&quot;, &quot;type&quot;: &quot;boolean&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Shadow&quot;, &quot;description&quot;: &quot;Drop shadow cast under the headline. On by default; set false for a flat matte look.&quot;, &quot;default&quot;: true }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/headline-slam/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  headline-slam: HyperFrames video primitive
+
+  One headline scales down from 1.6 to rest with expo.out weight. Its landing
+  drives a deterministic three-frame stage shake, followed by a quiet drift
+  and a fast upward exit.
+
+  Variables:
+    text: headline copy
+    accent_word_index: zero-based word index to color, out of range colors none
+    accent: green, blue, or violet accent color
+    shadow: drop shadow under the headline, on by default
+
+  Envelope, fixed IN and OUT with elastic HOLD:
+    IN_BASE  = 0.72s, headline slam and three-frame impact shake
+    HOLD     = max(0, D - IN - OUT), one subtle drift cycle
+    OUT_BASE = 0.46s, headline whips upward out of frame
+    If D is shorter than IN_BASE + OUT_BASE, IN and OUT compress together.
+    The timeline is never time-scaled.
+
+  Mount contract: the runtime clones only this template. #root fills the host
+  box, establishes the container query basis, and has no data-width or
+  data-height. One paused timeline registers under the literal headline-slam
+  key.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Headline Slam</title>
+  
+  
+    
+      <div id="root" data-composition-id="headline-slam" data-duration="3.5" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            color: var(--fg, #f8fafc);
+            font-family: var(--font-display, Inter, system-ui, sans-serif);
+            pointer-events: none;
+          }
+
+          .hs-clip,
+          .hs-stage {
+            position: absolute;
+            inset: 0;
+            width: 100cqw;
+            height: 100cqh;
+          }
+
+          .hs-clip {
+            overflow: hidden;
+          }
+
+          .hs-stage {
+            display: grid;
+            place-items: center;
+            will-change: transform;
+          }
+
+          .hs-headline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2cqw;
+            width: 90cqw;
+            min-height: 22cqh;
+            color: var(--fg, #f8fafc);
+            font-size: var(--hs-font-size, 10.5cqw);
+            font-weight: 900;
+            line-height: 0.88;
+            letter-spacing: -0.5cqw;
+            text-align: center;
+            white-space: nowrap;
+            transform-origin: 50% 50%;
+            will-change: transform, opacity;
+          }
+
+          /* Shadow is on by default; the shadow variable opts out of it. */
+          .hs-headline.hs-shadow {
+            text-shadow: 0 1.2cqh 4.5cqh color-mix(in srgb, #000 52%, transparent);
+          }
+
+          .hs-word {
+            display: inline-block;
+          }
+
+          .hs-word-accent {
+            color: var(--hs-accent, #71f5a7);
+          }
+        </style>
+
+        <div
+          id="headline-slam-clip"
+          class="hs-clip clip"
+          data-start="0"
+          data-duration="3.5"
+          data-track-index="0"
+        >
+          <div class="hs-stage">
+            <div class="hs-headline" role="heading" aria-level="1"></div>
+          </div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var stage = root.querySelector(".hs-stage");
+            var headline = root.querySelector(".hs-headline");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            var text = vars.text == null ? "Ship it today" : String(vars.text);
+            var indexValue = Number(vars.accent_word_index);
+            var accentWordIndex = Number.isFinite(indexValue) ? Math.trunc(indexValue) : 1;
+            var accentColors = {
+              green: "var(--brand, #71f5a7)",
+              blue: "var(--accent, #61a8ff)",
+              violet: "var(--accent-2, #b895ff)",
+            };
+            var accent = Object.prototype.hasOwnProperty.call(accentColors, vars.accent)
+              ? vars.accent
+              : "green";
+            var shadow = !(vars.shadow === false || vars.shadow === "false");
+            var words = text.trim() === "" ? [] : text.trim().split(/\s+/);
+
+            root.style.setProperty("--hs-accent", accentColors[accent]);
+            headline.classList.toggle("hs-shadow", shadow);
+            headline.setAttribute("aria-label", text);
+
+            words.forEach(function (word, index) {
+              var span = document.createElement("span");
+              span.className = index === accentWordIndex ? "hs-word hs-word-accent" : "hs-word";
+              span.textContent = word;
+              span.setAttribute("aria-hidden", "true");
+              headline.appendChild(span);
+            });
+
+            // Deterministic fit from character count: DOM measurement is zero at
+            // mount time (the template is not laid out yet), so it never fires.
+            // 0.62 approximates the average glyph/em width of the bold face; the
+            // 56cqw rest-state cap keeps the 1.6x overshoot peak inside 90cqw.
+            var approxWidthCqw = text.length * 10.5 * 0.62;
+            if (approxWidthCqw > 56) {
+              var fitted = Math.max(3.5, 56 / (text.length * 0.62));
+              root.style.setProperty("--hs-font-size", fitted.toFixed(2) + "cqw");
+            }
+
+            var IN_BASE = 0.72;
+            var OUT_BASE = 0.46;
+            var LAND_AT_BASE = 0.58;
+            var SHAKE_FRAME_BASE = 1 / 30;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "3.5"));
+            var baseTotal = IN_BASE + OUT_BASE;
+            var envelopeScale = duration < baseTotal ? duration / baseTotal : 1;
+            var IN = IN_BASE * envelopeScale;
+            var OUT = OUT_BASE * envelopeScale;
+            var LAND_AT = LAND_AT_BASE * envelopeScale;
+            var SHAKE_FRAME = SHAKE_FRAME_BASE * envelopeScale;
+            var HOLD = Math.max(0, duration - IN - OUT);
+            var HOLD_START = IN;
+            var OUT_START = IN + HOLD;
+
+            var tl = gsap.timeline({ paused: true });
+
+            tl.fromTo(
+              headline,
+              { scale: 1.6, opacity: 0, y: 0 },
+              { scale: 1, opacity: 1, y: 0, duration: LAND_AT, ease: "expo.out" },
+              0,
+            );
+
+            tl.to(
+              stage,
+              { x: "0.55cqw", y: "-0.3cqh", duration: SHAKE_FRAME, ease: "power2.out" },
+              LAND_AT,
+            );
+            tl.to(stage, {
+              x: "-0.38cqw",
+              y: "0.2cqh",
+              duration: SHAKE_FRAME,
+              ease: "power2.out",
+            });
+            tl.to(stage, { x: 0, y: 0, duration: SHAKE_FRAME, ease: "power2.out" });
+
+            if (HOLD > 0) {
+              tl.fromTo(
+                headline,
+                { y: 0 },
+                {
+                  y: "-0.55cqh",
+                  duration: HOLD / 2,
+                  ease: "sine.inOut",
+                  yoyo: true,
+                  repeat: 1,
+                  immediateRender: false,
+                },
+                HOLD_START,
+              );
+            }
+
+            tl.to(headline, { y: "-120cqh", duration: OUT, ease: "power4.in" }, OUT_START);
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["headline-slam"] = tl;
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=3.5;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||3.5;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||3.5;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||3.5;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

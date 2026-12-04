@@ -1,0 +1,186 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../upstream/blocks/hw-scribble-transition/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="utf-8" />
+    
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      #hw-st-root {
+        /* Warm marker accent, consistent with the rest of the hw family.
+           Override per use via CONFIG.color. */
+        --hw-accent: #ffb020;
+
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+      #hw-st-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #hw-st-svg path {
+        fill: none;
+        stroke: var(--hw-accent);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      /* solid backstop that guarantees full coverage at the midpoint */
+      #hw-st-solid {
+        position: absolute;
+        inset: 0;
+        background: var(--hw-accent);
+        opacity: 0;
+      }
+    </style>
+  
+  
+    <div
+      id="hw-st-root"
+      data-composition-id="hw-scribble-transition"
+      data-start="0"
+      data-duration="2.2"
+      data-width="1920"
+      data-height="1080"
+    >
+      <svg id="hw-st-svg" viewBox="0 0 1920 1080" data-layout-allow-overflow></svg>
+      <div id="hw-st-solid"></div>
+      <div
+        id="hw-st-drv"
+        class="clip"
+        data-start="0"
+        data-duration="2.2"
+        data-track-index="0"
+        style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"
+      ></div>
+    </div>
+    <script>(function(){
+      (function () {
+        window.__timelines = window.__timelines || {};
+
+        /* ---- published parameters ----
+           Overlay-transition (the mk-clone-wall model): fat scribble strokes
+           sweep across and cover the frame, a solid backstop guarantees full
+           coverage at the midpoint (the host hard-cuts beneath, ~0.9-1.4s
+           local), then everything clears. Place spanning the host's cut. */
+        var CONFIG = {
+          color: null, // css color; null = --hw-accent (warm marker)
+          bands: 7, // horizontal scribble bands
+          strokeScale: 1.0,
+          seed: 17,
+        };
+
+        var W = 1920,
+          H = 1080,
+          DUR = 2.2;
+
+        window.hwHash = function (n, seed) {
+          var x = Math.sin(n * 127.1 + (seed || 1) * 311.7) * 43758.5453;
+          return (x - Math.floor(x)) * 2 - 1;
+        };
+
+        var root = document.getElementById("hw-st-root");
+        if (CONFIG.color) root.style.setProperty("--hw-accent", CONFIG.color);
+        var NS = "http://www.w3.org/2000/svg";
+        var svg = document.getElementById("hw-st-svg");
+
+        /* fat zigzag bands, each covering a horizontal slice edge-to-edge */
+        var bandH = H / CONFIG.bands;
+        var paths = [];
+        for (var b = 0; b < CONFIG.bands; b++) {
+          var y0 = b * bandH + bandH / 2;
+          var d = "M -80 " + (y0 + window.hwHash(b * 17, CONFIG.seed) * 20).toFixed(1);
+          var zigs = 7;
+          for (var i = 1; i <= zigs; i++) {
+            var x = (W + 160) * (i / zigs) - 80;
+            var y =
+              y0 + (i % 2 ? -1 : 1) * bandH * 0.32 + window.hwHash(b * 17 + i, CONFIG.seed) * 16;
+            d += " L " + x.toFixed(1) + " " + y.toFixed(1);
+          }
+          var p = document.createElementNS(NS, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("stroke-width", Math.ceil(bandH * 0.85 * CONFIG.strokeScale));
+          p.setAttribute("id", "hw-st-band-" + b);
+          svg.appendChild(p);
+          paths.push(p);
+        }
+
+        var tl = gsap.timeline({ paused: true });
+
+        /* 0-0.85: bands scribble on (staggered, alternating direction) */
+        paths.forEach(function (p, i) {
+          var len = p.getTotalLength();
+          gsap.set(p, { strokeDasharray: len, strokeDashoffset: i % 2 ? -len : len });
+          tl.to(p, { strokeDashoffset: 0, duration: 0.55, ease: "power2.in" }, 0.04 * i);
+        });
+        /* 0.8: solid backstop snaps in beneath the finished scribble — full
+           coverage guaranteed 0.85-1.35 (the host's cut window) */
+        tl.to("#hw-st-solid", { opacity: 1, duration: 0.12, ease: "none" }, 0.8);
+
+        /* 1.35-1.95: clear — bands scribble off the other way, backstop lifts */
+        tl.to("#hw-st-solid", { opacity: 0, duration: 0.15, ease: "none" }, 1.42);
+        paths.forEach(function (p, i) {
+          var len = p.getTotalLength();
+          tl.to(
+            p,
+            { strokeDashoffset: i % 2 ? len : -len, duration: 0.5, ease: "power2.out" },
+            1.42 + 0.035 * i,
+          );
+        });
+
+        /* hard kill the moment the last band clears (learning: kill roots
+           when the final fade completes, not at DUR) */
+        tl.set(root, { visibility: "hidden" }, 2.17);
+
+        window.__timelines["hw-scribble-transition"] = tl;
+      })();
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=2.2;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||2.2;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||2.2;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||2.2;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

@@ -1,0 +1,382 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modelos de vídeo · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><h1 id="modelos-de-vídeo">Modelos de vídeo</h1>
+<p>Cada modelo é um ponto de partida. Escolha o mais parecido com o pedido, diga à pessoa qual escolheu e ajuste pelo briefing. Os campos entre colchetes são preenchidos com os dados dela.</p>
+<p><strong>Vídeos de lista de Felipe:</strong> usar o <a href="agents-skills-editor-video-references-formato-lista-dott-98ca5d.html">formato de lista DOTT-LISTA-V1</a>, padrão pessoal aprovado em19/11/2026: vinheta sobre o apresentador (entrada2), legenda branca com destaque verde (opção2), cards clássicos (opção8). Templates/fontes permanentes dentro da própria skill em <code>assets/padroes/dott-lista-v1/</code>. O alias antigo DOTT-ALIEXPRESS-V1 continua válido. Adaptar conteúdo ao vídeo novo; não restringir o visual à série SHORT ou à faixa de preços do exemplo.</p>
+<p>Todo modelo segue o mesmo caminho: corte aprovado, plano em blocos, amostra no estúdio, vídeo inteiro no estúdio, som e trilha, render só no fim, conferência do arquivo exportado e entrega com nota curta. A amostra mostra o momento que prova o padrão (quase sempre: a pessoa, a inserção e a volta à pessoa). Autorização em camadas: se a pessoa pediu para aprovar a amostra, espere; se autorizou tudo, a amostra é teste interno.</p>
+<p>Vale para todos: só o que existe nos arquivos. Nada de depoimento, número, clique, tela de sucesso, reação ou oferta inventados. Faltou material, a lacuna aparece e você pede.</p>
+<p>Nomes que existem no projeto (<code>modelo-projeto/LEIA.md</code>), para não pedir o que o build não tem:</p>
+<ul>
+<li><strong>Legenda:</strong> <code>legenda.estilo</code> <code>&quot;padrao&quot;</code> (Montserrat 900, caixa alta, branca com contorno) ou <code>&quot;discreta&quot;</code></li>
+</ul>
+<p>(mais leve, para VSL, aula e conversa), até 3 palavras por vez (<code>max_palavras</code> 3). Legenda escrita à mão, frase se escrevendo, etiqueta de papel: é cena própria (<code>compositions/cenas/LEIA.md</code>), com a legenda do projeto escondida naquele trecho. Impacto, Manchete e Papelaria são nomes do motor antigo (<code>estilos-prontos.md</code>).</p>
+<ul>
+<li><strong>Gancho escrito:</strong> peça <code>rotulo</code> do catálogo ou cena própria.</li>
+<li><strong>Letra grande com ordem de leitura:</strong> peça <code>lettering</code> do catálogo (principal, apoio e chamada; modelo 13).</li>
+<li><strong>Esquema que cresce, objeto que muda de estado, antes e depois desenhado:</strong> as cenas do kit 2D</li>
+</ul>
+<p>(<code>k2d_esquema</code>, <code>k2d_arquivo</code>, <code>k2d_conversa</code>, <code>k2d_antes_depois</code>), adaptadas pelo <code>PARAM</code> (<code>references/animacao.md</code>, &quot;Kit 2D&quot;).</p>
+<ul>
+<li><strong>Punch-in e zoom na tela gravada:</strong> <code>zooms</code> no bloco <code>tela_cheia</code> ou <code>prova</code> (sem <code>caixa</code>, punch-in no</li>
+</ul>
+<p>rosto; com <code>caixa</code>, o zoom anda até ela na palavra): <code>references/enquadramento.md</code>, &quot;Zoom na palavra&quot;.</p>
+<ul>
+<li><strong>Borrão:</strong> <code>borrar</code> no bloco, cada caixa com o seu <code>de</code> e <code>ate</code>, queimado na cópia do corte do projeto</li>
+</ul>
+<p>(acompanha o zoom). Depois, a conferência de dado pessoal no arquivo exportado (<code>references/revisao.md</code>).</p>
+<ul>
+<li><strong>Fim com tempo de leitura:</strong> quando a última palavra é a conclusão e o texto precisa ficar na tela, use</li>
+</ul>
+<p><code>segura_fim</code> no <code>projeto.json</code> (segundos depois da última palavra). O corte tira a sobra depois da fala; o tempo de leitura vem daí, não de um trecho sem fala no corte.</p>
+<ul>
+<li><strong>Formato:</strong> fonte gravada em pé vira close da cabeça num 16:9 (o corte guarda só um terço da altura).</li>
+</ul>
+<p>Com fonte em pé, prefira 9:16; se o 16:9 é obrigatório, a pessoa entra contida (o quadro inteiro numa caixa, como cena própria), e diga isso à pessoa.</p>
+<table><tbody>
+<tr><td>#</td><td>modelo</td><td>quando</td></tr>
+<tr><td>1</td><td>Anúncio com prova na tela</td><td>a pessoa fala e mostra a coisa funcionando</td></tr>
+<tr><td>2</td><td>Anúncio papelaria</td><td>cara de feito à mão, fotos reais da vida dela</td></tr>
+<tr><td>3</td><td>Reel &quot;editado ao vivo&quot;</td><td>um processo acontecendo, cara de sistema trabalhando</td></tr>
+<tr><td>4</td><td>Promo horizontal com objetos na mão</td><td>apresentação 16:9 com a pessoa gesticulando</td></tr>
+<tr><td>5</td><td>Aula com tela e câmera</td><td>tutorial de ferramenta, onde clicar</td></tr>
+<tr><td>6</td><td>VSL com momentos animados</td><td>vídeo de vendas longo</td></tr>
+<tr><td>7</td><td>Resposta a uma pergunta</td><td>pergunta de cliente ou aluno num cartão, resposta em tela cheia</td></tr>
+<tr><td>8</td><td>Produto a partir de fotos</td><td>apresentar um produto com fotos e vídeos reais</td></tr>
+<tr><td>9</td><td>Aula com diagrama que cresce</td><td>conceito explicado com um esquema que vai ganhando partes</td></tr>
+<tr><td>10</td><td>Corte de podcast ou conversa</td><td>um trecho de conversa que se sustenta sozinho</td></tr>
+<tr><td>11</td><td>Composição em planos</td><td>palavra atrás do corpo e objeto à frente, nos pontos fortes</td></tr>
+<tr><td>12</td><td>Explicação espacial em 3D</td><td>quando volume, ângulo ou o que tampa o quê explicam a ideia</td></tr>
+<tr><td>13</td><td>Fala curta com destaques tipográficos</td><td>um raciocínio curto em que 2 a 4 expressões ditas ganham letra grande</td></tr>
+<tr><td></td><td>Lote de ganchos e outras versões</td><td><code>references/variacoes.md</code></td></tr>
+</tbody></table>
+<p>---</p>
+<h2 id="1-anúncio-com-prova-na-tela">1. Anúncio com prova na tela</h2>
+<p><strong>Pra quê:</strong> anúncio em que a pessoa fala e mostra a coisa funcionando (tela do app, painel, produto, resultado de processo). <strong>Formato:</strong> 9:16, 1080x1920, 20 a 45 s. <strong>Precisa ter:</strong> o vídeo falado; gravação de tela ou fotos da prova. <strong>Ajuda ter:</strong> logo do produto dela, um segundo arquivo para comparar.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Gancho (0 a 3 s): rosto + gancho escrito em cima.</li>
+<li>Problema (3 a 10 s): rosto com punch-in na ênfase.</li>
+<li>Prova (10 a 25 s): a tela ocupa tudo, rótulo curto em cima (&quot;ISSO AQUI É O APP&quot;); a pessoa sai de cena ou fica num quadrinho breve.</li>
+<li>Como funciona (25 a 35 s): moldura com a pessoa pequena e a prova grande; lista que marca.</li>
+<li>Chamada (últimos 3 a 5 s): rosto + cartão final com a ação que ela falou.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> legenda <code>padrao</code>, gancho escrito como <code>rotulo</code> (ou cena própria), uma cor de destaque, um som por animação, trilha 22 a 24 dB abaixo da voz. <strong>Cuidado:</strong> comparação só se existirem os dois arquivos, no mesmo instante, escala e velocidade, com rótulos literais (dois vídeos: bloco <code>comparar</code>; algo que se desenha: cena <code>k2d_antes_depois</code>). Dado privado de cliente vai borrado.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] como anúncio com prova na tela, 9:16, de 20 a 45 segundos.
+O produto é [PRODUTO] e o clique vai pra [DESTINO DO CLIQUE].
+As provas estão na pasta [PASTA DAS PROVAS]: use cada uma em tela cheia no momento em que eu falo dela, com um rótulo curto em cima.
+Quando eu voltar a falar olhando pra câmera, eu fico em tela cheia ou numa moldura.
+Faz primeiro a amostra de um trecho com prova e moldura antes do vídeo inteiro.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>A prova mostra exatamente o que a fala afirma?</li>
+<li>O detalhe da prova dá para ler no celular?</li>
+<li>A pessoa está centralizada na tela cheia e na moldura?</li>
+<li>Se tem comparação, os dois lados são equivalentes?</li>
+<li>A chamada na tela é a mesma que ela falou?</li>
+</ul>
+<p>---</p>
+<h2 id="2-anúncio-papelaria">2. Anúncio papelaria</h2>
+<p><strong>Pra quê:</strong> anúncio com cara de feito à mão, pra público feminino, com fotos reais da vida da pessoa. <strong>Formato:</strong> 9:16, 20 a 60 s. <strong>Precisa ter:</strong> o vídeo falado. <strong>Ajuda ter:</strong> fotos reais (antes, rotina, conquistas pessoais).</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Gancho: rótulo em cima da cabeça, escrito à mão.</li>
+<li>História: fotos reais entrando como polaroides com som de câmera.</li>
+<li>Explicação: moldura com papel quadriculado, a pessoa num quadro, anotações aparecendo (lista com check, marca-texto).</li>
+<li>Notificações ou mensagens reais, se ela mandou os prints.</li>
+<li>Chamada: cartão final com botão.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> frase escrita à mão (Caveat) como cena própria nos trechos fortes e legenda <code>discreta</code> no resto, cores pastel com um destaque forte, fonte redonda + fonte manuscrita, estilo <code>papelaria</code> do projeto (papel quadriculado atrás da moldura). Lettering no estilo aprovado do André (<code>references/lettering.md</code>). <strong>Som:</strong> a biblioteca não tem papel, lápis nem fita. Use <code>pop</code> (etiqueta e papel entrando), <code>camera</code> (polaroide), <code>tique</code> (check da lista) e <code>risco</code> (item riscado), e diga à pessoa que não há som de papel. Se ela quiser um de verdade: importar um som com licença (<code>helpers/efeitos.py importar</code>) ou gerar (<code>helpers/gen_sfx.py</code>, pago, só com o ok dela). <strong>Cuidado:</strong> só fotos dela. Foto de banco de imagem nunca entra como se fosse da vida dela.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] no estilo papelaria, 9:16.
+Tom feminino e leve, cores [CORES OU &quot;decide você&quot;].
+Quando eu falo de [MOMENTO DA HISTÓRIA], usa as fotos da pasta [PASTA DAS FOTOS] como polaroides.
+No trecho em que eu explico, me coloca numa moldura com papel quadriculado e anotações aparecendo.
+Amostra primeiro.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>Cada foto aparece na frase que fala dela?</li>
+<li>As anotações resumem a fala sem repetir a legenda?</li>
+<li>O rosto fica livre quando o rótulo está em cima da cabeça?</li>
+<li>Nada escrito que ela não disse?</li>
+</ul>
+<p>---</p>
+<h2 id="3-reel-editado-ao-vivo">3. Reel &quot;editado ao vivo&quot;</h2>
+<p><strong>Pra quê:</strong> mostrar um processo acontecendo (edição, ferramenta, análise), com cara de sistema trabalhando. <strong>Formato:</strong> 9:16, 45 a 60 s. <strong>Precisa ter:</strong> o vídeo falado com a pessoa explicando o processo.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Gancho: frase grande em 2 ou 3 linhas entrando palavra a palavra; legenda escondida.</li>
+<li>Revelação: caixas de detecção no rosto com rótulos curtos, virada (&quot;quem fez foi...&quot;).</li>
+<li>Seções numeradas: uma pílula no topo com &quot;EDITANDO AO VIVO&quot; e o nome da etapa (01, 02, 03...); cada etapa mostra o dado real daquela parte (transcrição correndo, cortes marcados, legenda sincronizada, zoom).</li>
+<li>Fechamento: carimbo &quot;CONCLUÍDO&quot; e chamada pra comentar uma palavra.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> fundo escuro, um acento forte, rótulos em fonte mono caixa alta, legenda de 1 a 3 palavras, sons de interface (clique, teclado, ding), trilha baixa entrando depois do gancho. <strong>Cuidado:</strong> todo número na tela vem de dado real do próprio vídeo (duração antes e depois, quantidade de cortes).</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] no formato &quot;editado ao vivo&quot;, 9:16.
+No topo, uma pílula &quot;EDITANDO AO VIVO&quot; com o nome de cada etapa que eu cito: [ETAPAS, ex.: transcrição, cortes, legenda, zoom].
+Em cada etapa, mostra o dado real deste vídeo (números de verdade, nada inventado).
+Fecha com um carimbo de concluído e a chamada: comenta [PALAVRA].
+Amostra primeiro, de um trecho com duas etapas.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>Cada número na tela foi medido neste vídeo?</li>
+<li>A etapa na pílula muda na palavra em que ela cita a etapa?</li>
+<li>A transformação de uma etapa para a outra é contínua, sem cartão sumindo e aparecendo?</li>
+</ul>
+<p>---</p>
+<h2 id="4-promo-horizontal-com-objetos-na-mão">4. Promo horizontal com objetos na mão</h2>
+<p><strong>Pra quê:</strong> vídeo 16:9 de apresentação (produto, curso, novidade), com a pessoa gesticulando e coisas aparecendo nas mãos. <strong>Formato:</strong> 16:9, 1920x1080, 60 a 120 s. <strong>Precisa ter:</strong> o vídeo falado em horizontal. <strong>Ajuda ter:</strong> logos que ela pode usar, prints, B-roll.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Abertura: rosto + título grande do lado livre da tela.</li>
+<li>Blocos numerados (01/08, 02/08...): a pessoa numa moldura de um lado, painel de explicação do outro.</li>
+<li>Objetos presos à mão: logo ou cartão que acompanha a mão quando ela arrasta.</li>
+<li>Punch-ins nas ênfases (1 ou 2 por bloco).</li>
+<li>Chamada e cartão final.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> títulos grandes com ponto final colorido, kicker pequeno em caixa alta, vidro fosco nos painéis, fora da moldura o vídeo desfocado, trilha entrando quando a fala cita &quot;trilha&quot; ou depois do gancho. <strong>Como montar:</strong> o vídeo desfocado fora da moldura é <code>&quot;fundo&quot;: &quot;desfocado&quot;</code> no bloco <code>moldura</code>; o painel de vidro fosco ao lado é peça ou cena própria. Punch-in nas ênfases: <code>zooms</code> no bloco de tela cheia (<code>{&quot;em&quot;: &quot;palavra&quot;, &quot;escala&quot;: 1.3, &quot;ate&quot;: &quot;outra&quot;}</code>), um ou dois por bloco. <strong>Cuidado:</strong> a mão às vezes sai do quadro; prenda o objeto acima da palma. Só logos que a pessoa pode usar. Receita pensada para gravação deitada: com fonte em pé, faça 9:16 ou a pessoa contida (veja &quot;Formato&quot; no começo).</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] em 16:9, formato original.
+Quero dinâmico: zooms nas ênfases, blocos numerados, e quando eu falo de [PRODUTOS OU APPS] a logo aparece e acompanha a minha mão.
+Logos que eu posso usar estão em [PASTA DAS LOGOS].
+Trilha baixinha entrando depois do gancho. Amostra primeiro.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>O objeto acompanha a mão sem escorregar nem tremer?</li>
+<li>As mãos e o gesto mais largo cabem no quadro da moldura?</li>
+<li>Cada painel sai antes do bloco seguinte?</li>
+</ul>
+<p>---</p>
+<h2 id="5-aula-com-tela-e-câmera">5. Aula com tela e câmera</h2>
+<p><strong>Pra quê:</strong> aula ou tutorial de ferramenta, em que o aluno precisa ver onde clicar. <strong>Formato:</strong> 16:9, 1920x1080 (vertical só se a tela continuar legível); a duração da tarefa, dividida em partes se não couber. <strong>Precisa ter:</strong> a gravação de tela e o áudio da explicação. <strong>Ajuda ter:</strong> a câmera da pessoa, o roteiro de passos.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Abertura curta: a pessoa em tela cheia, o objetivo mostrado na tela real.</li>
+<li>Passos: primeiro a tela inteira para situar, depois o zoom no botão; rótulo do passo (&quot;PASSO 2 · COLAR A MENSAGEM&quot;); um realce por vez, só onde houve clique, escolha ou digitação de verdade.</li>
+<li>Resposta da interface: uma pausa no que a tela respondeu, e volta ao contexto.</li>
+<li>Esperas sem ação (instalação, render): saem ou são aceleradas com um contador de tempo real no canto.</li>
+<li>Fechamento: a conclusão real na tela, a pessoa em tela cheia, próxima aula.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> limpo, uma cor, poucos sons (clique quando destaca algo), trilha bem baixa ou nenhuma, legenda <code>discreta</code> ou nenhuma. <strong>Som: aqui a receita vence a regra geral.</strong> A regra &quot;cada animação tem o seu som&quot; e a trilha 22 a 24 dB abaixo da voz são de anúncio. Em aula: um <code>clique</code> só onde houve clique, escolha ou digitação de verdade (realce e zoom sem som, ou um <code>whoosh</code> baixo no zoom se ajudar), e trilha 25 a 26 dB abaixo da voz (<code>mixar_trilha.py --abaixo-da-voz 26</code>; com 28 ou mais ela some no celular, e aí é melhor nenhuma) ou nenhuma. Diga isso à pessoa na amostra. <strong>Como montar:</strong> &quot;tela inteira, depois o zoom no botão&quot; é <code>zooms</code> com <code>caixa</code> no bloco (o zoom anda até o botão na palavra e volta no <code>ate</code>). Dado na tela: <code>borrar</code> com uma caixa por coisa, cada uma com o seu <code>de</code> e <code>ate</code> (menu que abre, linha que muda de lugar); o borrão é queimado no corte, então acompanha o zoom. Tela e câmera juntas numa gravação do OBS (a câmera numa janelinha): o rosto medido é o da câmera, e o punch-in sem <code>caixa</code> vai nele. <strong>Cuidado:</strong> deixe respiro nas explicações (aula não é anúncio). Nunca acelere uma ação que o aluno precisa acompanhar. Não desenhe um segundo cursor. Esconda notificações, senhas, chaves e dados privados, e confira no arquivo exportado com o <code>conferir_dados.py</code> (<code>references/revisao.md</code>, &quot;Dado pessoal no arquivo exportado&quot;): um quadro sem borrão já mostra o dado. Se a pasta do projeto vai para alguém, o corte dentro dela ainda tem o dado: veja a mesma seção. Confira se o áudio e a tela são do mesmo procedimento; faltou uma ação essencial na gravação, peça.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita a aula da pasta [PASTA DA AULA] em 16:9.
+Tira os erros e as pausas longas, mas mantém o ritmo de aula.
+Nos trechos de tela, mostra a tela inteira primeiro e depois dá zoom onde eu clico, com o nome de cada passo.
+Esperas sem nada acontecendo podem sair. Esconde qualquer senha ou dado pessoal. Amostra primeiro com um passo.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>O aluno acha o botão antes de o zoom chegar nele?</li>
+<li>O que se vê na tela é o que está sendo dito?</li>
+<li>Os textos da interface se leem?</li>
+<li>Os controles que o aluno precisa ver estão livres?</li>
+<li>Nenhum dado privado aparece (o <code>conferir_dados.py</code> saiu com 0 achado no arquivo exportado), e o resultado final real aparece?</li>
+</ul>
+<p>---</p>
+<h2 id="6-vsl-com-momentos-animados">6. VSL com momentos animados</h2>
+<p><strong>Pra quê:</strong> vídeo de vendas longo, em que só os momentos fortes ganham animação. <strong>Formato:</strong> 9:16 ou 16:9, 5 a 20 min (horizontal para página de venda), sem esticar nem acelerar a fala. <strong>Precisa ter:</strong> a gravação (pode vir em vários arquivos). <strong>Ajuda ter:</strong> o roteiro (só para conferir termos), exemplos reais do produto.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Corte em blocos do roteiro, preservando frases inteiras nas retomadas.</li>
+<li>A pessoa na tela inteira como fio condutor.</li>
+<li>Momentos fortes com animação: listas, passos, garantia (selo, carimbo), a virada da história, diagrama simples para dar contexto.</li>
+<li>Os exemplos reais do produto ganham a tela na frase que fala deles, separados dos trechos de prova. A pessoa volta a ocupar a tela depois de cada um.</li>
+<li>Oferta com a câmera limpa, sem nada disputando.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> legenda <code>discreta</code>, animações só nos momentos fortes (uma a cada 30 a 60 s), trilha muito baixa (uns 25 a 26 dB abaixo da voz) ou nenhuma. <strong>Cuidado:</strong> VSL longa gasta bastante do plano da IA. Faça a amostra de um momento forte e o padrão de 2 minutos antes do resto. Um exemplo só não vira &quot;vários&quot;. Demonstração aparece como demonstração. Preço e condições na tela idênticos ao que ela falou.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita a VSL da pasta [PASTA DA VSL]. O roteiro está em [ARQUIVO DO ROTEIRO].
+Corte primeiro, por blocos do roteiro.
+Depois, animação só nos momentos fortes: listas, passos, garantia e a virada da história.
+Faz a amostra de um momento forte e depois 2 minutos no padrão antes do resto.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>Nas retomadas, alguma frase ficou sem começo ou sem fim?</li>
+<li>Depois de cada prova, a tela volta para a pessoa?</li>
+<li>Cada exemplo que aparece é real e prova exatamente a frase que está tocando?</li>
+<li>Preço e condições escritos batem palavra por palavra com a fala?</li>
+<li>Na hora da oferta, só a oferta chama a atenção?</li>
+</ul>
+<p>---</p>
+<h2 id="7-resposta-a-uma-pergunta">7. Resposta a uma pergunta</h2>
+<p><strong>Pra quê:</strong> a pessoa responde uma pergunta de cliente, aluno ou seguidor. <strong>Formato:</strong> 9:16, 30 a 60 s. <strong>Precisa ter:</strong> o vídeo da resposta e a pergunta em texto ou print. <strong>Ajuda ter:</strong> o exemplo visual que ela cita, cores e fonte.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Cartão sóbrio com a pergunta: o texto que ela mandou (se for longo, uma redução fiel). Longe de olhos, boca e mãos, parado o tempo de ler.</li>
+<li>O cartão se recolhe para o alto e sai; a resposta fica com a tela inteira.</li>
+<li>Até três momentos da própria fala ganham destaque, um de cada vez (lettering ou peça).</li>
+<li>Uma linha de síntese com as palavras dela e saída limpa, com tempo para ler (<code>segura_fim</code> se a síntese é a última palavra).</li>
+</ol>
+<p><strong>Estilo de partida:</strong> cartão branco com sombra leve, a pergunta em fonte de texto (não de título), legenda <code>padrao</code> na resposta. <strong>Cuidado:</strong> a pergunta é a que ela mandou, sem melhorar. Nome, foto ou @ de quem perguntou só com autorização; senão, borrado ou fora. Ninguém ganha cargo, perfil ou título que não tinha.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] como resposta a uma pergunta, 9:16.
+A pergunta é: &quot;[PERGUNTA]&quot; (ou está no print [ARQUIVO]).
+Mostra a pergunta num cartão no começo, depois me deixa em tela cheia respondendo.
+Destaca até três frases minhas, uma de cada vez. Amostra primeiro.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>A pergunta escrita é a mesma que foi mandada, e dá para ler?</li>
+<li>O rosto fica livre o tempo todo?</li>
+<li>As ressalvas e a conclusão da resposta continuam lá?</li>
+<li>Cada destaque acrescenta algo que a legenda sozinha não dá?</li>
+<li>Alguém apareceu com nome, cargo ou perfil que não foi confirmado?</li>
+</ul>
+<p>---</p>
+<h2 id="8-produto-a-partir-de-fotos">8. Produto a partir de fotos</h2>
+<p><strong>Pra quê:</strong> apresentar um produto com as fotos e os vídeos reais dele. <strong>Formato:</strong> 9:16 (16:9 se o produto pede largura), 20 a 45 s. <strong>Precisa ter:</strong> fotos ou vídeos do produto e a fala. <strong>Ajuda ter:</strong> gravação do produto em uso, logo, cores.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Vista inteira do produto, para reconhecer.</li>
+<li>Aproximação do detalhe que ela cita, sem passar da resolução da foto.</li>
+<li>O produto em uso, se ela mandou essa gravação; senão, uma segunda vista parada.</li>
+<li>Volta à vista inteira no fechamento.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> fundo limpo, poucos rótulos tirados da fala, linha de indicação só para um ponto que aparece na foto, um som por movimento. <strong>Cuidado:</strong> em foto, deslocamento e zoom moderados. A janela recortada da foto não pode ter menos pixels que a tela vai mostrar (numa tela de 1080 de largura, pelo menos uns 1080 px da foto original; se não tem, aproxime menos). Não invente um ângulo que não foi fotografado. Não mude embalagem, logo, cor, acabamento, interface nem proporção. Ilustração não aparece como se fosse o produto.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] apresentando o [PRODUTO], 9:16.
+As fotos e vídeos do produto estão em [PASTA DO PRODUTO].
+Começa com o produto inteiro, aproxima no detalhe quando eu falo dele e volta pro produto inteiro no fim.
+Amostra primeiro com um detalhe.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>O produto está com a cara que tem de verdade (cor, logo, embalagem, proporção)?</li>
+<li>Cada detalhe que aparece é o que a fala cita?</li>
+<li>O zoom e o movimento ficam dentro da nitidez e dos ângulos que existem?</li>
+<li>O ponto forte do produto aparece com clareza?</li>
+<li>Dá para distinguir o uso real de qualquer ilustração?</li>
+</ul>
+<p>---</p>
+<h2 id="9-aula-com-diagrama-que-cresce">9. Aula com diagrama que cresce</h2>
+<p><strong>Pra quê:</strong> explicar um conceito com um esquema que vai ganhando partes enquanto a pessoa fala. <strong>Formato:</strong> 16:9 com gravação deitada ou só áudio; com a pessoa gravada em pé, 9:16 (em 16:9 ela vira close da cabeça), 1 a 4 min por conceito. <strong>Precisa ter:</strong> o vídeo ou o áudio da aula. <strong>Ajuda ter:</strong> apostila ou slides aprovados, imagens citadas, cores.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>O conceito apresentado (a pessoa em tela cheia, ou só o título se for só áudio).</li>
+<li>Os elementos do diagrama entrando um a um, cada um na frase que o explica; os anteriores parados no lugar.</li>
+<li>O exemplo acendendo o caminho que importa dentro do mesmo diagrama.</li>
+<li>Revisão com a estrutura completa à vista, sem elemento novo, parada uns 2 s (<code>segura_fim</code> quando é o fim do vídeo).</li>
+</ol>
+<p><strong>Estilo de partida:</strong> cores com função fixa, rótulos de 1 a 3 palavras, setas só onde a relação foi dita, um clique suave em cada elemento novo. Diagrama pela cena <code>k2d_esquema</code> do kit 2D, adaptada (<code>references/animacao.md</code>, &quot;Kit 2D&quot;); outra forma de diagrama, cena própria. <strong>Cuidado:</strong> só áudio: não invente apresentador. O texto da tela estrutura; a legenda acompanha a fala; os dois nunca repetem a mesma frase longa. Diagrama só com o que foi ensinado.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita a aula da pasta [PASTA DA AULA] em 16:9, com um diagrama que vai crescendo enquanto eu explico [CONCEITO].
+Cada parte entra quando eu falo dela e as anteriores ficam no lugar.
+No exemplo, acende o caminho no mesmo diagrama. No fim, mostra ele inteiro.
+Amostra primeiro com as duas primeiras partes.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>Tem no diagrama alguma coisa que não foi ensinada?</li>
+<li>Fica claro o que é novo e o que já estava?</li>
+<li>Cada cor, lugar e rótulo quer dizer a mesma coisa do começo ao fim?</li>
+<li>A pessoa e o diagrama não brigam pelo olho?</li>
+<li>Dá para ler o diagrama inteiro no fechamento?</li>
+</ul>
+<p>---</p>
+<h2 id="10-corte-de-podcast-ou-conversa">10. Corte de podcast ou conversa</h2>
+<p><strong>Pra quê:</strong> tirar de uma conversa, entrevista ou podcast um trecho que se sustenta sozinho. <strong>Formato:</strong> 9:16 (16:9 quando o contexto do lado importa), 30 a 90 s, um raciocínio completo. <strong>Precisa ter:</strong> o vídeo da conversa e o tema ou o trecho. <strong>Ajuda ter:</strong> outras câmeras gravadas junto, imagens de apoio, os nomes confirmados.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Quem abre a ideia aparece em destaque, com o contexto.</li>
+<li>O enquadramento acompanha a troca de quem fala, só com câmeras que existem.</li>
+<li>No exemplo citado, o apoio visual que foi mandado, e volta rápida.</li>
+<li>Uma expressão exata em lettering, uma ou duas vezes no trecho.</li>
+<li>Plano estável no fechamento, com a conclusão inteira.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> legenda <code>discreta</code>, até 3 palavras, com margem; lettering pontual; som só nas animações. <strong>Cuidado:</strong></p>
+<ul>
+<li>Quem fala fica identificado a cada turno. Nome só se confirmado; senão, uma identificação neutra (&quot;convidado&quot;). Nunca nome pela aparência.</li>
+<li>Várias câmeras só depois de confirmar que estão em sincronia: ver <code>references/corte.md</code>, &quot;Várias câmeras&quot;. O <code>helpers/sincronizar_cameras.py</code> acha o deslocamento de cada câmera (e da lapela) pela onda e deixa uma prova para conferir no olho; no <code>edl_manual.json</code>, cada trecho leva a voz de uma fonte só e o campo <code>imagem_de</code> põe a imagem de outra câmera no mesmo instante, com o som correndo contínuo. Diferença de mais de um quadro já dá eco.</li>
+<li>Recortar uma pessoa de um plano aberto só se a resolução aguenta, e diga que é recorte.</li>
+<li>A troca de câmera acompanha a fala ou uma reação que aconteceu na mesma hora. Nunca a cada palavra.</li>
+<li>O corte aperta as pausas mortas, mas risada, tom de voz e respiro que ajudam o contexto ficam. Nunca troque a ordem das falas para montar uma afirmação que não foi feita.</li>
+<li>Volume igualado entre as vozes sem mudar o jeito de cada uma.</li>
+<li>Trilha, se entrar, bem baixa e sem cobrir risada ou reação. Nenhuma fala ou chamada nova.</li>
+</ul>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Corta da conversa da pasta [PASTA DA CONVERSA] o trecho em que falamos de [TEMA], 9:16, até 90 segundos.
+Quem fala é [NOMES OU &quot;identifica como convidado&quot;].
+Troca de câmera só quando muda quem fala. Mantém as risadas.
+Uma ou duas frases em destaque, no máximo. Amostra primeiro com uma troca de fala.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>O trecho fecha um raciocínio, sem mudar o sentido do que foi dito?</li>
+<li>Toda câmera, recorte e reação que aparece aconteceu naquele instante da conversa?</li>
+<li>Dá para saber quem está falando, e essa pessoa está no centro?</li>
+<li>A legenda fica no canto dela, sem brigar com o resto?</li>
+<li>O som corre sem buraco e a conclusão chega inteira?</li>
+</ul>
+<p>---</p>
+<h2 id="11-composição-em-planos">11. Composição em planos</h2>
+<p><strong>Pra quê:</strong> dar presença a uma palavra ou a um objeto em volta da pessoa, com profundidade (lançamento, autoridade, frase forte). <strong>Formato:</strong> 9:16 ou 16:9, escolhido antes de montar as camadas; 20 a 60 s, com os planos só nos momentos fortes. <strong>Precisa ter:</strong> o vídeo da pessoa e a mensagem a destacar. <strong>Ajuda ter:</strong> objetos que ela pode usar, cores e fonte, recorte já pronto.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>A pessoa em tela cheia, presença.</li>
+<li>A expressão por trás do corpo e o objeto à frente, com o rosto livre.</li>
+<li>Cada plano desliza numa medida própria, preso à fala.</li>
+<li>As camadas vão saindo até ficar só uma ideia, com espaço para ler.</li>
+<li>Volta à câmera original.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> palavra grande em Montserrat 900, sombra coerente com a luz da gravação, um som no pouso da palavra. <strong>Cuidado:</strong> só depois do teste de recorte aprovado (<code>references/enquadramento.md</code>, &quot;Portão do recorte&quot;). Sem recorte bom, a palavra vai para o lado e não se promete texto atrás do corpo. Na entrega, &quot;composição 2,5D em camadas&quot;.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>No vídeo da pasta [PASTA DO VÍDEO], quando eu falo &quot;[FRASE]&quot;, põe a palavra [PALAVRA] grande atrás de mim, com profundidade.
+Primeiro me mostra o teste do recorte de uns 5 segundos.
+Depois do efeito, volta pra câmera normal.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>O recorte aguenta o cabelo, as mãos e a pessoa andando?</li>
+<li>A palavra e o objeto vêm da fala e deixam o rosto livre?</li>
+<li>A pessoa fica no centro?</li>
+<li>Os planos se mexem o bastante para dar profundidade, sem atrapalhar a leitura?</li>
+<li>A volta à câmera é limpa, e o arquivo exportado mostra o efeito igual ao estúdio?</li>
+</ul>
+<p>---</p>
+<h2 id="12-explicação-espacial-em-3d">12. Explicação espacial em 3D</h2>
+<p><strong>Pra quê:</strong> quando volume, ponto de vista ou o que tampa o quê fazem parte da explicação: o interior de um objeto, peças que se separam e voltam, um caminho em volta de obstáculos, a disposição de um ambiente. <strong>Formato:</strong> 16:9 ou 9:16, 30 a 90 s, 3D só onde esclarece. <strong>Precisa ter:</strong> a fala e um rascunho ou descrição aprovados do que deve aparecer. <strong>Ajuda ter:</strong> modelo 3D liberado para uso, planta ou medidas conferidas, cores.</p>
+<p>O 3D é de verdade: cena sob medida em Three.js dentro do HyperFrames, com geometria, câmera e luz calculadas a cada quadro. Como montar: <code>references/3d.md</code>.</p>
+<p><strong>Antes de decidir:</strong> que relação se perderia numa vista plana? Se a resposta é só &quot;fica mais bonito&quot;, faça em 2D.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>A situação apresentada, com a pessoa em tela cheia.</li>
+<li>A vista 3D começa parada, com geometria real.</li>
+<li>Um giro curto da câmera, um avanço ou as camadas se abrindo mostram a relação, presos à fala.</li>
+<li>Termina parado no ângulo que mais explica.</li>
+<li>Volta à pessoa.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> sólidos simples feitos ali mesmo no código quando não há modelo; luz que mostra as laterais; rótulos legíveis presos às peças; um som suave em cada movimento de câmera. <strong>Cuidado:</strong> a câmera não passa por dentro de nada. Enquanto o 3D não está na tela, o quadro inteiro é da pessoa; durante ele, no máximo uma janela pequena dela, afastada dos objetos. Modelo comprado, ou objeto gerado em outro serviço, só entra com o ok dela. E sem planta ou medida conferida a cena é um esquema: nenhum &quot;2 metros&quot; nem proporção que ninguém mediu.</p>
+<p><strong>Teste de uns 5 s, sempre antes do resto:</strong> o ângulo mais difícil, uma peça passando na frente de outra e a mudança mais importante da cena, renderizados como vídeo no mesmo computador e do mesmo jeito do final (uma imagem parada não prova nada). Confira: ao girar, aparecem as laterais e a espessura; a luz reage aos volumes; sombra de contato e oclusão separam as peças; rótulos continuam presos ao que descrevem; peças que se separam voltam ao mesmo lugar.</p>
+<p><strong>Se o teste falhar:</strong> descubra a camada do problema (geometria, pacote, placa de vídeo, carregamento, lentidão) e simplifique (menos peças, superfícies mais simples) sem perder a relação que precisa ser explicada. Só se este computador não rodar o 3D de jeito nenhum, use uma alternativa (vista explodida em 2D, desenho em corte, camadas planas inclinadas), diga qual foi e chame pelo nome certo. Se o 3D foi pedido com todas as letras, a troca é decisão da pessoa. Nunca troque em silêncio e nunca contrate render pago para contornar.</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>No vídeo da pasta [PASTA DO VÍDEO], quando eu explico [O QUE É ESPACIAL], monta uma cena 3D de verdade mostrando [O QUE DEVE APARECER].
+O rascunho está em [ARQUIVO OU DESCRIÇÃO].
+Um giro curto de câmera quando eu falo [FRASE], e termina parado no ângulo que mais explica.
+Me mostra o teste de 5 segundos antes do resto.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>A profundidade mostra algo que a fala afirma?</li>
+<li>No arquivo exportado, o volume e o movimento são de verdade?</li>
+<li>Medida que aparece foi conferida? Se não, está dito que é ilustrativa?</li>
+<li>Luz, ângulo e rótulos bastam para entender a cena?</li>
+<li>A pessoa aparece no centro quando volta?</li>
+</ul>
+<p>---</p>
+<h2 id="13-fala-curta-com-destaques-tipográficos">13. Fala curta com destaques tipográficos</h2>
+<p><strong>Pra quê:</strong> um raciocínio curto (começo, virada e conclusão) em que as expressões que carregam a ideia aparecem em letra grande, uma de cada vez, enquanto a pessoa segue em tela cheia com a legenda. <strong>Formato:</strong> 9:16, 15 a 45 s, um raciocínio completo. Fala com duas ideias rende dois vídeos, não um com texto demais. <strong>Precisa ter:</strong> o vídeo falado. <strong>Ajuda ter:</strong> uma referência de lettering que a pessoa pode usar, cores e fonte da marca (sem elas: o lettering que ela já aprovou, ou Montserrat 900 com uma cor de destaque).</p>
+<p><strong>Antes de montar:</strong> leia a fala inteira e separe de 2 a 4 expressões ditas que, lidas sozinhas e em sequência, contam o raciocínio (ex.: &quot;gravei uma vez só&quot; → &quot;errei, gaguejei&quot; → &quot;você não viu nada&quot;). Cada uma com as palavras exatas: número, negação e condição como foram faladas. Se a gravação só tem uma ou duas expressões fortes, fique com elas. Conte o tempo: cada expressão ocupa uns 2 s na tela (as palavras chegando, 1 s de leitura e a saída) e a próxima entra na palavra dela, então em 10 s de fala rápida cabem 3, não 4 (o exemplo acima, falado em 10 s, fica com &quot;errei, gaguejei&quot; → &quot;não viu nada&quot; → &quot;foi uma IA&quot;). O build avisa a expressão que fica sem tempo de leitura: tire uma ou junte duas numa peça só (a segunda vira o apoio). Mostre a lista à pessoa antes da amostra.</p>
+<p><strong>Blocos típicos</strong></p>
+<ol>
+<li>Abertura com a pessoa em tela cheia, sem letra grande até a primeira expressão; a legenda acompanha a fala.</li>
+<li>Cada expressão é uma peça <code>lettering</code> do catálogo (<code>references/animacao-catalogo.md</code>): <code>principal</code> com o <code>*destaque*</code> na palavra que manda, <code>apoio</code> só quando é indispensável, entrada no tempo medido na onda (rode o <code>helpers/palavras_na_onda.py</code>: cada palavra grande entra na hora em que é dita) e <code>posicao</code> longe do rosto.</li>
+<li>Cada expressão sai (<code>sai</code>) antes da próxima entrar: uma por vez, sem empilhar. Entre uma e outra a pessoa fica com o quadro limpo pelo menos um instante.</li>
+<li>Legenda <code>discreta</code> e lettering em <code>posicao: &quot;topo&quot;</code>. Com a legenda discreta, o padrão da peça é <code>&quot;legenda_junto&quot;: true</code>: enquanto a letra grande está na tela, a legenda continua nas palavras que não estão escritas grandes (nenhuma frase aparece grande e pequena ao mesmo tempo, e a fala não fica sem texto). No resto do vídeo a legenda segue normal, na faixa dela.</li>
+<li>Fechamento: a última expressão (ou a chamada que a pessoa falou, no campo <code>chamada</code>) fica legível até o último quadro (<code>sai</code> no fim do corte), com <code>segura_fim</code> quando ela é a última palavra do vídeo.</li>
+</ol>
+<p><strong>Estilo de partida:</strong> peça <code>lettering</code> com <code>estilo: &quot;bloco&quot;</code> (Montserrat 900, caixa alta) ou <code>&quot;manuscrito&quot;</code> para um tom mais leve; uma cor de destaque; entrada que cresce ou desliza pouco, sem ricochete; a pessoa em tela cheia o tempo todo, sem recorte da pessoa (texto atrás do corpo é o modelo 11, e só se ela pedir); um <code>pop</code> suave no pouso de cada expressão e trilha 22 a 24 dB abaixo da voz. <strong>Cuidado:</strong> lettering não é uma segunda legenda: a mesma frase nunca aparece grande em cima e pequena embaixo ao mesmo tempo. Nada que não foi dito, nem para &quot;fechar&quot; a frase. Olhos, boca e gestos livres, texto dentro da zona segura. Expressão comprida demais: divida em dois momentos ou encurte sem perder número, negação ou condição (<code>references/lettering.md</code>, &quot;Encaixe de frase longa&quot;).</p>
+<p><strong>Pedido pronto</strong></p>
+<pre><code>Edita o vídeo da pasta [PASTA DO VÍDEO] como fala curta com destaques grandes, 9:16, até [DURAÇÃO] segundos.
+Escolhe de 2 a 4 expressões que eu falei e que, juntas, contam a ideia, e me mostra a lista antes de montar.
+Cada uma aparece grande na hora em que eu falo e sai antes da próxima. Me deixa em tela cheia, sem recortar o fundo.
+Estilo do texto: [ESTILO: &quot;o que eu já aprovei&quot;, &quot;à mão&quot; ou a referência em ARQUIVO].
+Faz a amostra de uma expressão antes do vídeo inteiro.</code></pre>
+<p><strong>Perguntas de revisão</strong></p>
+<ul>
+<li>Cada expressão na tela foi dita desse jeito e, fora da frase, continua dizendo o mesmo?</li>
+<li>Lendo só as expressões, dá para entender o raciocínio?</li>
+<li>Dá para ver o que é principal, o que é apoio e o que é legenda, sem os três brigarem?</li>
+<li>Cada expressão entra junto com a fala e fica tempo bastante para ler sem pausar?</li>
+<li>Uma sai antes da outra entrar, com o rosto e as mãos livres o tempo todo?</li>
+</ul></main></body></html>

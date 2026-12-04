@@ -1,0 +1,151 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/three-orbiting-cards/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Three Orbiting Cards - advanced HyperFrames primitive.
+
+  This is intentionally seekable: drive it from a paused GSAP timeline.
+  MotionPath examples require GSAP MotionPathPlugin. Three.js examples expose
+  a render(progress) adapter instead of a free-running requestAnimationFrame loop.
+-->
+
+<div class="hf-advanced-three-orbiting-cards">
+  <canvas></canvas>
+  <div class="label">
+    <h3>Three Orbiting Cards</h3>
+    <p>
+      A Three.js-powered orbit scene driven by a paused GSAP timeline for deterministic renders.
+    </p>
+  </div>
+</div>
+
+<style>
+  .hf-advanced-three-orbiting-cards {
+    color: #111827;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .hf-advanced-three-orbiting-cards {
+    position: relative;
+    width: 760px;
+    height: 430px;
+    border-radius: 30px;
+    overflow: hidden;
+    background: #050816;
+    box-shadow: 0 28px 80px rgba(15, 23, 42, 0.2);
+  }
+  .hf-advanced-three-orbiting-cards canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hf-advanced-three-orbiting-cards .label {
+    position: absolute;
+    left: 28px;
+    bottom: 26px;
+    color: #fff;
+  }
+  .hf-advanced-three-orbiting-cards h3 {
+    margin: 0;
+    font-size: 34px;
+    letter-spacing: -0.05em;
+  }
+  .hf-advanced-three-orbiting-cards p {
+    margin: 6px 0 0;
+    color: rgba(255, 255, 255, 0.62);
+  }
+</style>
+
+<!--
+  Timeline integration:
+  const startTime = 0;
+  if (window.__hfThreeRender_three_orbiting_cards) { tl.to(window.__hfThreeRender_three_orbiting_cards.state, { progress: 1, duration: 4, ease: 'none', onUpdate: window.__hfThreeRender_three_orbiting_cards.render }, startTime); }
+-->
+
+<!-- Optional Three.js adapter for demos. In production, copy this once and dispose renderer resources when the host composition is removed. -->
+<script type="module">
+  import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js";
+
+  const host = document.querySelector(".hf-advanced-three-orbiting-cards");
+  const canvas = host.querySelector("canvas");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(760, 430, false);
+  renderer.setClearColor(0x050816, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(36, 760 / 430, 0.1, 100);
+  camera.position.set(0, 0, 7);
+
+  const group = new THREE.Group();
+  scene.add(group);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0x60a5fa,
+    metalness: 0.18,
+    roughness: 0.38,
+  });
+  const accent = new THREE.MeshStandardMaterial({
+    color: 0xa78bfa,
+    metalness: 0.12,
+    roughness: 0.44,
+  });
+  const geometry = new THREE.BoxGeometry(1.2, 1.2, 0.08);
+  for (let i = 0; i < 9; i++) {
+    const mesh = new THREE.Mesh(geometry, i % 2 ? accent : material);
+    const angle = (i / 9) * Math.PI * 2;
+    const radius = 2.15;
+    mesh.position.set(
+      Math.cos(angle) * radius,
+      Math.sin(angle) * radius * 0.55,
+      Math.sin(angle) * 0.7,
+    );
+    mesh.rotation.z = angle;
+    group.add(mesh);
+  }
+  scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+  const light = new THREE.DirectionalLight(0xffffff, 2.2);
+  light.position.set(2, 3, 4);
+  scene.add(light);
+
+  const state = { progress: 0 };
+  function render() {
+    const t = state.progress;
+    group.rotation.y = t * Math.PI * 2;
+    group.rotation.x = Math.sin(t * Math.PI * 2) * 0.22;
+    camera.position.z = 6.4 - Math.sin(t * Math.PI) * 0.55;
+    renderer.render(scene, camera);
+  }
+  render();
+
+  window.__hfThreeRender_three_orbiting_cards = { state, render };
+</script>
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{const startTime = 0;
+  if (window.__hfThreeRender_three_orbiting_cards) { tl.to(window.__hfThreeRender_three_orbiting_cards.state, { progress: 1, duration: 4, ease: 'none', onUpdate: window.__hfThreeRender_three_orbiting_cards.render }, startTime); }}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

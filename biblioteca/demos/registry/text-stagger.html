@@ -1,0 +1,167 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/text-stagger/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Text Stagger - transitions.dev-inspired primitive for HyperFrames.
+
+  Paste the markup, CSS and script into a composition. Use the timeline
+  integration note at the bottom as the starting point for deterministic GSAP
+  animation.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or unrecognised, and writes the result into the markup or
+  into a custom property the CSS above consumes. The timeline recipe below is
+  untouched by them: it keeps driving the same rise, blur and shimmer sweep.
+
+    - text (string, default "Build motion systems fast"): the headline. It is
+      split on whitespace and every word becomes its own span, so the word
+      count decides how many steps the stagger has. Blank falls back to the
+      default sentence.
+    - size (number, default 74, clamped to 24-160 px): type size of every
+      word. Line height stays proportional, so the block grows and shrinks as
+      one. A missing or non-numeric value falls back to 74.
+    - tone (ink | paper, default ink): base word colour. ink is near-black for
+      light frames, paper near-white for dark ones. It paints both the resting
+      words and the two dark stops of the shimmer gradient.
+    - accent (blue | green | violet, default blue): the shimmer colour that the
+      second timeline step sweeps across the words. It sits outside the visible
+      band while the words rest, so it only shows once that sweep runs.
+
+  On every default the result is identical to the original: four near-black
+  74px words that rise through a blur and take one sky-blue shimmer pass.
+-->
+
+<div
+  class="hf-transition-text-stagger"
+  data-composition-variables='[
+    {"id": "text", "type": "string", "role": "content", "label": "Text", "description": "Headline copy. Every whitespace-separated word becomes one staggered span.", "default": "Build motion systems fast"},
+    {"id": "size", "type": "number", "role": "layout", "label": "Size", "description": "Type size of every word in pixels, clamped to 24-160. Line height stays proportional.", "default": 74, "min": 24, "max": 160, "step": 1, "unit": "px"},
+    {"id": "tone", "type": "enum", "role": "style", "label": "Tone", "description": "Base word colour: ink for light frames, paper for dark ones.", "default": "ink", "options": [{"value": "ink", "label": "Ink"}, {"value": "paper", "label": "Paper"}]},
+    {"id": "accent", "type": "enum", "role": "style", "label": "Accent", "description": "Colour of the shimmer the second timeline step sweeps across the words.", "default": "blue", "options": [{"value": "blue", "label": "Blue"}, {"value": "green", "label": "Green"}, {"value": "violet", "label": "Violet"}]}
+  ]'
+>
+  <span>Build</span>
+  <span>motion</span>
+  <span>systems</span>
+  <span>fast</span>
+</div>
+
+<style>
+  .hf-transition-text-stagger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.24em;
+    color: var(--hf-stagger-ink, #111827);
+    font:
+      900 74px/0.95 Inter,
+      system-ui,
+      sans-serif;
+    font-size: var(--hf-stagger-size, 74px);
+    letter-spacing: -0.045em;
+  }
+  .hf-transition-text-stagger span {
+    display: inline-block;
+    background: linear-gradient(
+      90deg,
+      var(--hf-stagger-ink, #111827),
+      var(--hf-stagger-ink, #111827),
+      var(--hf-stagger-accent, #38bdf8),
+      var(--hf-stagger-ink, #111827)
+    );
+    background-size: 240% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    will-change: transform, opacity, filter, background-position;
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    var DEFAULT_TEXT = "Build motion systems fast";
+    var tones = { ink: "#111827", paper: "#f8fafc" };
+    var accents = { blue: "#38bdf8", green: "#34d399", violet: "#a78bfa" };
+
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var words = String(vars.text == null ? DEFAULT_TEXT : vars.text)
+      .split(/\s+/)
+      .filter(function (word) {
+        return word.length > 0;
+      });
+    if (words.length === 0) words = DEFAULT_TEXT.split(" ");
+
+    // Number(null) is 0, so null has to miss the numeric branch and clamp back
+    // to the declared default instead of snapping to the minimum.
+    var size = typeof vars.size === "number" ? vars.size : parseFloat(vars.size);
+    if (!isFinite(size)) size = 74;
+    size = Math.min(160, Math.max(24, size));
+
+    var tone = tones[pick(tones, vars.tone, "ink")];
+    var accent = accents[pick(accents, vars.accent, "blue")];
+
+    var roots = document.querySelectorAll(".hf-transition-text-stagger");
+    for (var i = 0; i < roots.length; i += 1) {
+      var root = roots[i];
+      root.style.setProperty("--hf-stagger-size", size + "px");
+      root.style.setProperty("--hf-stagger-ink", tone);
+      root.style.setProperty("--hf-stagger-accent", accent);
+      // Rebuilt without whitespace between the spans: whitespace-only text
+      // between flex items is not rendered, so this matches the markup above.
+      root.textContent = "";
+      for (var w = 0; w < words.length; w += 1) {
+        var span = document.createElement("span");
+        span.textContent = words[w];
+        root.appendChild(span);
+      }
+    }
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+  tl.fromTo('.hf-transition-text-stagger span', { opacity: 0, y: 48, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.54, stagger: 0.09, ease: 'power3.out' }, 0.35);
+  tl.to('.hf-transition-text-stagger span', { backgroundPosition: '100% 0%', duration: 0.72, stagger: 0.04, ease: 'power2.inOut' }, 1.05);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.fromTo('.hf-transition-text-stagger span', { opacity: 0, y: 48, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.54, stagger: 0.09, ease: 'power3.out' }, 0.35);
+  tl.to('.hf-transition-text-stagger span', { backgroundPosition: '100% 0%', duration: 0.72, stagger: 0.04, ease: 'power2.inOut' }, 1.05);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

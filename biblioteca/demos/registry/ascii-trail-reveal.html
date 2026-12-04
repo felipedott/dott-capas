@@ -1,0 +1,409 @@
+<!doctype html><html lang="en" data-composition-id="ascii-trail-reveal" data-composition-duration="4" data-composition-variables="[
+    { &quot;id&quot;: &quot;label&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Panel label&quot;, &quot;description&quot;: &quot;Text shown on the revealed panel.&quot;, &quot;default&quot;: &quot;The reveal&quot; },
+    { &quot;id&quot;: &quot;accent&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent&quot;, &quot;description&quot;: &quot;Color used by the trail and revealed panel.&quot;, &quot;default&quot;: &quot;green&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Green&quot; }, { &quot;value&quot;: &quot;blue&quot;, &quot;label&quot;: &quot;Blue&quot; }, { &quot;value&quot;: &quot;violet&quot;, &quot;label&quot;: &quot;Violet&quot; }] },
+    { &quot;id&quot;: &quot;trail_width&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;layout&quot;, &quot;label&quot;: &quot;Trail width&quot;, &quot;description&quot;: &quot;Width of the cell reveal tail around the authored path.&quot;, &quot;default&quot;: &quot;narrow&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;narrow&quot;, &quot;label&quot;: &quot;Narrow&quot; }, { &quot;value&quot;: &quot;wide&quot;, &quot;label&quot;: &quot;Wide&quot; }] }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/ascii-trail-reveal/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  ascii-trail-reveal: HyperFrames video primitive (intros and reveals)
+
+  Concept: a luminous actor follows an authored S-curve across an ASCII
+  signal grid. Cells flip away behind the actor to reveal the real panel,
+  while the lagging edge dissolves in a deterministic cascade.
+
+  Variables:
+    - label (string, default "The reveal"): text on the revealed panel.
+    - accent (green | blue | violet, default "green"): trail and panel accent.
+    - trail_width (narrow | wide, default "narrow"): width of the reveal tail.
+
+  Envelope (fixed IN and OUT, elastic HOLD only, never timeScale):
+    IN_BASE  = 3.20s  the actor crosses the authored path, rests briefly,
+               then dissolves as the final cells complete their flip
+    HOLD     = elastic = max(0, D - IN_BASE), fully revealed content drifts
+               subtly and remains legible
+    OUT_BASE = 0.00s  the revealed panel is the required end state
+    If D is shorter than IN_BASE, IN compresses to D and HOLD is zero.
+
+  Determinism: glyphs, cell timing jitter, and reveal order come only from
+  row, column, and index math. No clock or random source participates.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>ASCII Trail Reveal</title>
+  
+  
+    
+      <div id="root" data-composition-id="ascii-trail-reveal" data-duration="4" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            color: var(--fg, #f8fafc);
+            font-family: var(--font-body, Inter, system-ui, sans-serif);
+            pointer-events: none;
+          }
+
+          .atr-clip {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+          }
+
+          .atr-panel {
+            position: relative;
+            width: 88cqw;
+            height: 76cqh;
+            overflow: hidden;
+            border: 0.16cqmin solid color-mix(in srgb, var(--atr-accent) 52%, #475569);
+            border-radius: 3cqmin;
+            background: #111820;
+            box-shadow:
+              0 4cqh 12cqh rgba(0, 0, 0, 0.45),
+              inset 0 0 0 0.12cqmin rgba(255, 255, 255, 0.04);
+            perspective: 80cqmin;
+          }
+
+          .atr-content {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 8cqw;
+            background:
+              radial-gradient(
+                circle at 50% 45%,
+                color-mix(in srgb, var(--atr-accent) 24%, transparent),
+                transparent 48%
+              ),
+              linear-gradient(145deg, #17212c, #0c1219);
+            transform-origin: 50% 50%;
+          }
+
+          .atr-label {
+            max-width: 76cqw;
+            color: #f8fafc;
+            font-family: var(--font-display, Inter, system-ui, sans-serif);
+            font-size: clamp(24px, 10cqmin, 112px);
+            font-weight: 760;
+            line-height: 0.96;
+            letter-spacing: -0.045em;
+            text-align: center;
+            text-wrap: balance;
+            text-shadow: 0 0 4cqmin color-mix(in srgb, var(--atr-accent) 28%, transparent);
+          }
+
+          .atr-grid {
+            --atr-columns: 24;
+            --atr-rows: 14;
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: repeat(var(--atr-columns), 1fr);
+            grid-template-rows: repeat(var(--atr-rows), 1fr);
+            overflow: hidden;
+            background: #0b1016;
+            transform-style: preserve-3d;
+          }
+
+          .atr-cell {
+            display: grid;
+            place-items: center;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            border-right: 0.06cqmin solid rgba(148, 163, 184, 0.08);
+            border-bottom: 0.06cqmin solid rgba(148, 163, 184, 0.08);
+            background: color-mix(in srgb, #111820 94%, var(--atr-accent));
+            color: color-mix(in srgb, var(--atr-accent) 72%, #dbeafe);
+            font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+            font-size: clamp(7px, 2.35cqmin, 22px);
+            font-weight: 650;
+            line-height: 1;
+            transform-origin: 50% 50%;
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+          }
+
+          .atr-path-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+          }
+
+          .atr-path-guide {
+            fill: none;
+            stroke: color-mix(in srgb, var(--atr-accent) 34%, transparent);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-dasharray: 3 14;
+          }
+
+          .atr-actor-halo {
+            fill: color-mix(in srgb, var(--atr-accent) 22%, transparent);
+          }
+
+          .atr-actor-core {
+            fill: #f8fafc;
+            stroke: var(--atr-accent);
+            stroke-width: 7;
+            filter: drop-shadow(0 0 18px var(--atr-accent));
+          }
+        </style>
+
+        <div
+          id="ascii-trail-reveal-clip"
+          class="atr-clip clip"
+          data-start="0"
+          data-duration="4"
+          data-track-index="0"
+        >
+          <div class="atr-panel">
+            <div class="atr-content">
+              <div class="atr-label"></div>
+            </div>
+            <div class="atr-grid" aria-hidden="true"></div>
+            <svg
+              class="atr-path-layer"
+              viewBox="0 0 1000 600"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path class="atr-path-guide"></path>
+              <g id="ascii-trail-reveal-actor">
+                <circle class="atr-actor-halo" r="42"></circle>
+                <circle class="atr-actor-core" r="13"></circle>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var content = root.querySelector(".atr-content");
+            var label = root.querySelector(".atr-label");
+            var grid = root.querySelector(".atr-grid");
+            var guide = root.querySelector(".atr-path-guide");
+            var actor = root.querySelector("#ascii-trail-reveal-actor");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            var labelText = vars.label == null ? "The reveal" : String(vars.label);
+            var accent = vars.accent === "blue" || vars.accent === "violet" ? vars.accent : "green";
+            var trailWidth = vars.trail_width === "wide" ? "wide" : "narrow";
+            var accentColors = {
+              green: "var(--brand, #4ade80)",
+              blue: "var(--accent, #38bdf8)",
+              violet: "var(--accent-2, #a78bfa)",
+            };
+
+            label.textContent = labelText;
+            root.style.setProperty("--atr-accent", accentColors[accent]);
+
+            var COLS = 24;
+            var ROWS = 14;
+            var GLYPHS = " .:-=+*#%@01/\\<>[]{}";
+            var PATH_POINTS = [
+              [-80, 460],
+              [340, 460],
+              [660, 140],
+              [1080, 140],
+            ];
+            var cells = [];
+
+            function sCurvePoint(progress) {
+              var inverse = 1 - progress;
+              var startWeight = inverse * inverse * inverse;
+              var firstWeight = 3 * inverse * inverse * progress;
+              var secondWeight = 3 * inverse * progress * progress;
+              var endWeight = progress * progress * progress;
+              return {
+                x:
+                  startWeight * PATH_POINTS[0][0] +
+                  firstWeight * PATH_POINTS[1][0] +
+                  secondWeight * PATH_POINTS[2][0] +
+                  endWeight * PATH_POINTS[3][0],
+                y:
+                  startWeight * PATH_POINTS[0][1] +
+                  firstWeight * PATH_POINTS[1][1] +
+                  secondWeight * PATH_POINTS[2][1] +
+                  endWeight * PATH_POINTS[3][1],
+              };
+            }
+
+            guide.setAttribute(
+              "d",
+              "M " +
+                PATH_POINTS[0].join(" ") +
+                " C " +
+                PATH_POINTS.slice(1)
+                  .map(function (point) {
+                    return point.join(" ");
+                  })
+                  .join(" "),
+            );
+
+            for (var row = 0; row < ROWS; row += 1) {
+              for (var column = 0; column < COLS; column += 1) {
+                var index = row * COLS + column;
+                var cell = document.createElement("span");
+                var glyphIndex = (index * 17 + row * 11 + column * 7) % GLYPHS.length;
+                cell.className = "atr-cell";
+                cell.textContent = GLYPHS.charAt(glyphIndex);
+                grid.appendChild(cell);
+                cells.push({ element: cell, row: row, column: column, index: index });
+              }
+            }
+
+            var IN_BASE = 3.2;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "4"));
+            var IN = Math.min(IN_BASE, duration);
+            var HOLD = Math.max(0, duration - IN);
+            var phaseScale = IN / IN_BASE;
+            var actorState = { progress: 0 };
+
+            function updateActor() {
+              var point = sCurvePoint(actorState.progress);
+              actor.setAttribute("transform", "translate(" + point.x + " " + point.y + ")");
+            }
+
+            gsap.set(content, { scale: 0.985 });
+            gsap.set(guide, { opacity: 0 });
+            gsap.set(actor, { opacity: 0 });
+            updateActor();
+
+            var tl = gsap.timeline({ paused: true });
+
+            tl.to(content, { scale: 1, duration: IN, ease: "power2.out" }, 0);
+            tl.to(
+              guide,
+              { opacity: 0.72, duration: 0.24 * phaseScale, ease: "power2.out" },
+              0.18 * phaseScale,
+            );
+            tl.to(
+              actor,
+              { opacity: 1, duration: 0.24 * phaseScale, ease: "power2.out" },
+              0.22 * phaseScale,
+            );
+            tl.to(
+              actorState,
+              {
+                progress: 1,
+                duration: 2.35 * phaseScale,
+                ease: "power2.out",
+                onUpdate: updateActor,
+              },
+              0.34 * phaseScale,
+            );
+
+            cells.forEach(function (cellData) {
+              var progress = (cellData.column + 0.5) / COLS;
+              var pathPoint = sCurvePoint(progress);
+              var cellY = ((cellData.row + 0.5) / ROWS) * 600;
+              var distanceFromPath = Math.abs(cellY - pathPoint.y) / 600;
+              var distanceLag = distanceFromPath * (trailWidth === "wide" ? 0.5 : 0.8);
+              var indexJitter = ((cellData.index * 37) % 11) * 0.009;
+              var revealAt = (0.42 + progress * 1.92 + distanceLag + indexJitter) * phaseScale;
+              var flipDuration = (0.2 + ((cellData.index * 13) % 5) * 0.018) * phaseScale;
+
+              tl.to(
+                cellData.element,
+                {
+                  rotationY: 88,
+                  scaleX: 0.3,
+                  opacity: 0,
+                  duration: flipDuration,
+                  ease: "power2.in",
+                },
+                revealAt,
+              );
+            });
+
+            tl.to(
+              guide,
+              { opacity: 0, duration: 0.24 * phaseScale, ease: "power2.in" },
+              2.82 * phaseScale,
+            );
+            tl.to(
+              actor,
+              { opacity: 0, duration: 0.24 * phaseScale, ease: "power2.in" },
+              2.92 * phaseScale,
+            );
+
+            if (HOLD > 0) {
+              tl.to(
+                content,
+                {
+                  scale: 1.008,
+                  duration: HOLD / 2,
+                  ease: "sine.inOut",
+                  yoyo: true,
+                  repeat: 1,
+                },
+                IN,
+              );
+            }
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["ascii-trail-reveal"] = tl;
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=4.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||4.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||4.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||4.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

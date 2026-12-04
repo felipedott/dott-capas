@@ -1,0 +1,3 @@
+Editor original: https://github.com/felipedott/dott-capas
+Arquivo: index.html, branch main
+Integração local: navegação compartilhada; funções, chaves de armazenamento e formato dos projetos preservados.

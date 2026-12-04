@@ -1,0 +1,223 @@
+<!doctype html><html lang="en" data-composition-variables="[
+    { &quot;id&quot;: &quot;text&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Text&quot;, &quot;description&quot;: &quot;Word or short headline to emphasize.&quot;, &quot;default&quot;: &quot;IMPACT&quot; },
+    { &quot;id&quot;: &quot;axis&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;motion&quot;, &quot;label&quot;: &quot;Axis&quot;, &quot;description&quot;: &quot;Variable-font axis used for the emphasis morph.&quot;, &quot;default&quot;: &quot;wght&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;wght&quot;, &quot;label&quot;: &quot;Weight&quot; }, { &quot;value&quot;: &quot;wdth&quot;, &quot;label&quot;: &quot;Width&quot; }] },
+    { &quot;id&quot;: &quot;fromValue&quot;, &quot;type&quot;: &quot;number&quot;, &quot;role&quot;: &quot;motion&quot;, &quot;label&quot;: &quot;From value&quot;, &quot;description&quot;: &quot;Starting coordinate on the selected font axis.&quot;, &quot;default&quot;: 200, &quot;min&quot;: 25, &quot;max&quot;: 1000, &quot;step&quot;: 1 },
+    { &quot;id&quot;: &quot;toValue&quot;, &quot;type&quot;: &quot;number&quot;, &quot;role&quot;: &quot;motion&quot;, &quot;label&quot;: &quot;To value&quot;, &quot;description&quot;: &quot;Ending coordinate on the selected font axis.&quot;, &quot;default&quot;: 900, &quot;min&quot;: 25, &quot;max&quot;: 1000, &quot;step&quot;: 1 }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/variable-axis-type/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  variable-axis-type -- HyperFrames video primitive (typography / burst / emphasize)
+
+  Concept: one headline gains emphasis by morphing a single variable-font axis.
+  The glyphs change shape while the text element itself stays fixed.
+
+  Compiled-from evidence: hyperframes-research-type-svg.md, VariableAxisType.
+  The research identifies variable axes as deterministic numeric seek handles and
+  requires a complete, stable axis list, a font-ready gate, and midpoint checks.
+
+  Use when: a word or short headline needs a decisive emphasis beat without a
+  position, opacity, or scale animation.
+
+  Variables:
+    - text (string, default "IMPACT"): headline copy.
+    - axis ("wght" | "wdth", default "wght"): axis that performs the beat.
+    - fromValue (number, default 200): starting coordinate on the chosen axis.
+    - toValue (number, default 900): ending coordinate on the chosen axis.
+
+  Envelope: IN = up to 1.4s for the axis morph; HOLD = any remaining duration;
+  OUT = 0s. Short hosts compress IN directly. Never use gsap.timeScale().
+
+  Sync point: axis-land at 1.4s into IN, scaled proportionally when the host
+  duration is shorter. It is never placed in the elastic HOLD.
+
+  Sound: none. The changing glyph mass is the entire emphasis mechanic.
+
+  Mount contract: this is a template-wrapped sub-composition. The root has no
+  data-width or data-height, fills its host with inset:0, and registers one
+  paused GSAP timeline under the hardcoded id "variable-axis-type".
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Variable Axis Type</title>
+  
+  
+    
+      <div id="root" data-composition-id="variable-axis-type" data-duration="1.6" data-fps="30">
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&amp;display=block"
+          rel="stylesheet"
+        />
+
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            container-type: size;
+            isolation: isolate;
+            overflow: hidden;
+            background: var(--bg, #0b1120);
+            color: var(--fg, #f8fafc);
+          }
+
+          .vat-clip {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+          }
+
+          /* INVARIANT: width-axis changes may alter glyph advances, so the
+             authored line lives in a fixed box and can never wrap mid-tween. */
+          .vat-lock {
+            width: 92cqw;
+            height: 58cqh;
+            display: grid;
+            place-items: center;
+            overflow: visible;
+          }
+
+          /* EDIT ZONE: font size and tracking are the only composition-level
+             typography controls. Axis endpoints remain owned by variables. */
+          .vat-headline {
+            display: block;
+            width: 100%;
+            white-space: nowrap;
+            text-align: center;
+            color: var(--fg, #f8fafc);
+            font-family: "Roboto Flex", var(--font-display, sans-serif);
+            font-size: 19cqw;
+            font-weight: 400;
+            font-stretch: 100%;
+            font-optical-sizing: none;
+            font-synthesis: none;
+            line-height: 0.9;
+            letter-spacing: -0.045em;
+          }
+        </style>
+
+        <div
+          id="variable-axis-type-clip"
+          class="vat-clip clip"
+          data-start="0"
+          data-duration="1.6"
+          data-track-index="0"
+        >
+          <div class="vat-lock">
+            <div class="vat-headline">IMPACT</div>
+          </div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var headline = root.querySelector(".vat-headline");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            var text = vars.text == null ? "IMPACT" : String(vars.text);
+            var axis = vars.axis === "wdth" ? "wdth" : "wght";
+            var minimum = axis === "wdth" ? 25 : 100;
+            var maximum = axis === "wdth" ? 151 : 1000;
+            var fromNumber = Number(vars.fromValue);
+            var toNumber = Number(vars.toValue);
+            var fromValue = Number.isFinite(fromNumber) ? fromNumber : 200;
+            var toValue = Number.isFinite(toNumber) ? toNumber : 900;
+            fromValue = Math.max(minimum, Math.min(maximum, fromValue));
+            toValue = Math.max(minimum, Math.min(maximum, toValue));
+
+            headline.textContent = text;
+
+            // Both endpoints list the same complete axis set in the same order.
+            // Omitting even an unchanged axis can silently disable interpolation.
+            var fromSettings =
+              axis === "wdth"
+                ? '"wght" 700, "wdth" ' + fromValue + ', "opsz" 96'
+                : '"wght" ' + fromValue + ', "wdth" 100, "opsz" 96';
+            var toSettings =
+              axis === "wdth"
+                ? '"wght" 700, "wdth" ' + toValue + ', "opsz" 96'
+                : '"wght" ' + toValue + ', "wdth" 100, "opsz" 96';
+
+            // RETIME RANGE: the morph is the fixed IN phase. Any time after it
+            // is an elastic still HOLD, which preserves the landed emphasis.
+            var IN_BASE = 1.4;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "1.6"));
+            var IN = Math.min(IN_BASE, duration);
+
+            // Font readiness owns timeline registration. This prevents fallback
+            // glyph metrics from leaking into any captured or midpoint frame.
+            document.fonts
+              .load('700 64px "Roboto Flex"', text)
+              .then(function () {
+                return document.fonts.ready;
+              })
+              .then(function () {
+                if (!document.fonts.check('700 64px "Roboto Flex"', text)) {
+                  throw new Error("Roboto Flex failed to load");
+                }
+
+                var tl = gsap.timeline({ paused: true });
+                tl.fromTo(
+                  headline,
+                  { fontVariationSettings: fromSettings },
+                  { fontVariationSettings: toSettings, duration: IN, ease: "expo.out" },
+                  0,
+                );
+                tl.seek(0);
+
+                window.__timelines = window.__timelines || {};
+                window.__timelines["variable-axis-type"] = tl;
+              });
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=1.6;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||1.6;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||1.6;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||1.6;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

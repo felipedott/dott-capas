@@ -1,0 +1,51 @@
+{
+  "aprovado_em": "2026-11-22",
+  "pedido": "Perfeito, ja cria e salva.",
+  "uso": "Título de seção sobre o vídeo para YouTube, variante compacta do lower third Painel 2.",
+  "sequencia": {
+    "card": {
+      "inicio": 0,
+      "duracao": 0.4,
+      "ease": "sine.out"
+    },
+    "filete": {
+      "inicio": 0.45,
+      "duracao": 0.5,
+      "ease": "power2.inOut",
+      "origem": "esquerda"
+    },
+    "titulo": {
+      "inicio": 1.02,
+      "duracao": 0.35,
+      "ease": "sine.out"
+    },
+    "saida": {
+      "inicio": 4.9,
+      "duracao": 0.4,
+      "y": -8,
+      "ease": "power2.in"
+    }
+  },
+  "fonte": "Georgia Italic",
+  "painel": "rgba(15,55,34,.92)",
+  "filete": "#7DCBA0",
+  "texto": "#FFFFFF",
+  "secundaria": false,
+  "duracao_exemplo": 5.4,
+  "som": "sem som automático",
+  "geometria_referencia": {
+    "canvas": [
+      1920,
+      1080
+    ],
+    "painel": [
+      580,
+      132
+    ],
+    "left": 140,
+    "bottom": 110,
+    "raio": 16,
+    "fonte_px": 48
+  },
+  "adaptacao": "Ajustar largura e permanência ao título e vídeo. Não alterar o corte ou inserir vinheta de tela cheia automaticamente."
+}

@@ -1,0 +1,255 @@
+<!doctype html><html lang="en" data-composition-id="trust-strip" data-composition-duration="3.5" data-composition-variables="[
+    { &quot;id&quot;: &quot;marks&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Marks&quot;, &quot;description&quot;: &quot;Comma-separated wordmark texts (3 to 7 recommended).&quot;, &quot;default&quot;: &quot;Northwind, Acme Corp, Globex, Initech, Umbra&quot; },
+    { &quot;id&quot;: &quot;tone&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Tone&quot;, &quot;description&quot;: &quot;Mark color: quiet muted or full-contrast ink.&quot;, &quot;default&quot;: &quot;muted&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;muted&quot;, &quot;label&quot;: &quot;Muted&quot; }, { &quot;value&quot;: &quot;ink&quot;, &quot;label&quot;: &quot;Ink&quot; }] },
+    { &quot;id&quot;: &quot;cues&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;timing&quot;, &quot;label&quot;: &quot;Cues&quot;, &quot;description&quot;: &quot;Comma-separated reveal starts in seconds from mount start. Empty uses the authored 0.15s stagger.&quot;, &quot;default&quot;: &quot;&quot; },
+    { &quot;id&quot;: &quot;accent&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent&quot;, &quot;description&quot;: &quot;Faint palette tint mixed into the mark color.&quot;, &quot;default&quot;: &quot;green&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Green&quot; }, { &quot;value&quot;: &quot;blue&quot;, &quot;label&quot;: &quot;Blue&quot; }, { &quot;value&quot;: &quot;violet&quot;, &quot;label&quot;: &quot;Violet&quot; }] },
+    { &quot;id&quot;: &quot;exit&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;timing&quot;, &quot;label&quot;: &quot;Exit&quot;, &quot;description&quot;: &quot;End-of-clip behavior. None holds to the last frame.&quot;, &quot;default&quot;: &quot;none&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;none&quot;, &quot;label&quot;: &quot;None&quot; }, { &quot;value&quot;: &quot;fade&quot;, &quot;label&quot;: &quot;Fade&quot; }, { &quot;value&quot;: &quot;up&quot;, &quot;label&quot;: &quot;Up&quot; }] }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/trust-strip/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  trust-strip: HyperFrames video primitive (proof & stats / trust)
+
+  A monochrome trust row: N text wordmarks set in wide-tracked uppercase mono,
+  a single centered row with wide gaps, no boxes, no borders. Marks fade in
+  with an opacity-only stagger from left to right, then the strip holds dead
+  still. Above five marks the row wraps gracefully to a second centered row
+  when width demands (reading order is preserved).
+
+  Variables:
+    - marks (string, comma list): the wordmark texts, 3 to 7 recommended.
+    - tone (muted | ink, default "muted"): mark color, var(--muted) or var(--fg).
+    - cues (string, comma seconds): per-mark reveal starts relative to mount
+      start. Empty = authored rhythm (first mark at 0.2s, 0.15s gap).
+    - accent (green | blue | violet, default "green"): a faint 10% tint mixed
+      into the mark color so the strip sits in the scene palette; the strip
+      still reads monochrome.
+    - exit (none | fade | up, default "none"): none holds to the last frame
+      (frame roots own transitions); fade dissolves; up dissolves with a rise.
+
+  Envelope, fixed IN and OUT with elastic HOLD only (never timeScale):
+    IN   = last reveal start + 0.5s fade
+    HOLD = max(0, D - IN - OUT), dead still
+    OUT  = 0 when exit is none, else 0.45s
+    If D is shorter than IN + OUT, both compress together (cues included).
+
+  Mount contract: the runtime clones only this template. #root fills the host
+  box, establishes the container query basis, has no data-width or
+  data-height, and registers one paused timeline under the literal
+  trust-strip key.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Trust Strip</title>
+  
+  
+    
+      <div id="root" data-composition-id="trust-strip" data-duration="3.5" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            background: var(--bg, transparent);
+            font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+            pointer-events: none;
+          }
+
+          .ts-clip {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+          }
+
+          .ts-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: center;
+            width: 86cqw;
+            max-width: 86cqw;
+            column-gap: var(--space-3, 4.8cqw);
+            row-gap: var(--space-2, 4.2cqh);
+            will-change: transform, opacity;
+          }
+
+          .ts-mark {
+            /* Monochrome by law: the tone token carries the color; the accent
+               token only tints it 10% so the strip sits in the palette. */
+            color: color-mix(in srgb, var(--ts-tone) 90%, var(--ts-accent));
+            font-size: min(1.9cqw, 6.4cqh);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: 0.32em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            will-change: opacity;
+          }
+        </style>
+
+        <div
+          id="trust-strip-clip"
+          class="ts-clip clip"
+          data-start="0"
+          data-duration="3.5"
+          data-track-index="0"
+        >
+          <div class="ts-strip" role="img"></div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var strip = root.querySelector(".ts-strip");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            var marks = String(vars.marks == null ? "" : vars.marks)
+              .split(",")
+              .map(function (mark) {
+                return mark.trim();
+              })
+              .filter(Boolean);
+            if (marks.length === 0)
+              marks = ["Northwind", "Acme Corp", "Globex", "Initech", "Umbra"];
+
+            var tone = vars.tone === "ink" ? "ink" : "muted";
+            var toneColors = {
+              muted: "var(--muted, #93939f)",
+              ink: "var(--fg, #f8fafc)",
+            };
+            // Each enum choice routes to a DIFFERENT contract token so the
+            // variable stays meaningful under a theme.
+            var accentColors = {
+              green: "var(--brand, #71f5a7)",
+              blue: "var(--accent, #61a8ff)",
+              violet: "var(--accent-2, #c5a3ff)",
+            };
+            var accent = Object.prototype.hasOwnProperty.call(accentColors, vars.accent)
+              ? vars.accent
+              : "green";
+            var exit = vars.exit === "fade" || vars.exit === "up" ? vars.exit : "none";
+
+            root.style.setProperty("--ts-tone", toneColors[tone]);
+            root.style.setProperty("--ts-accent", accentColors[accent]);
+            strip.setAttribute("aria-label", marks.join(", "));
+
+            var spans = marks.map(function (mark) {
+              var span = document.createElement("span");
+              span.className = "ts-mark";
+              span.textContent = mark;
+              span.setAttribute("aria-hidden", "true");
+              strip.appendChild(span);
+              return span;
+            });
+
+            var LEAD_BASE = 0.2;
+            var GAP_BASE = 0.15;
+            var FADE_BASE = 0.5;
+            var OUT_BASE = exit === "none" ? 0 : 0.45;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "3.5"));
+
+            // Reveal starts: caller cues win; missing tail entries extend from
+            // the last known start by the authored gap.
+            var cues = String(vars.cues == null ? "" : vars.cues)
+              .split(",")
+              .map(function (cue) {
+                return parseFloat(cue);
+              })
+              .filter(function (cue) {
+                return isFinite(cue) && cue >= 0;
+              });
+            var starts = marks.map(function (mark, index) {
+              if (index < cues.length) return cues[index];
+              if (cues.length > 0)
+                return cues[cues.length - 1] + GAP_BASE * (index - cues.length + 1);
+              return LEAD_BASE + GAP_BASE * index;
+            });
+
+            var IN_BASE = Math.max.apply(null, starts) + FADE_BASE;
+            var totalBase = IN_BASE + OUT_BASE;
+            var scale = duration < totalBase ? duration / totalBase : 1;
+            var FADE = FADE_BASE * scale;
+            var OUT = OUT_BASE * scale;
+            var OUT_START = duration - OUT;
+
+            var tl = gsap.timeline({ paused: true });
+
+            // IN: opacity-only stagger, left to right in reading order.
+            spans.forEach(function (span, index) {
+              tl.fromTo(
+                span,
+                { opacity: 0 },
+                { opacity: 1, duration: FADE, ease: "power2.out" },
+                starts[index] * scale,
+              );
+            });
+
+            // HOLD: dead still. Nothing is authored here on purpose.
+
+            // OUT: optional whole-strip departure; frame roots own transitions
+            // by default, so exit "none" holds to the last frame.
+            if (exit === "fade") {
+              tl.to(strip, { opacity: 0, duration: OUT, ease: "power2.in" }, OUT_START);
+            } else if (exit === "up") {
+              tl.to(strip, { opacity: 0, duration: OUT, ease: "power2.in" }, OUT_START);
+              tl.to(strip, { y: "-1.6cqh", duration: OUT, ease: "power2.in" }, OUT_START);
+            }
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["trust-strip"] = tl;
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=3.5;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||3.5;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||3.5;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||3.5;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

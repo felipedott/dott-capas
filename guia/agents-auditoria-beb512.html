@@ -1,0 +1,55 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Auditoria de fontes e organização — 03/11/2026 · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><h1 id="auditoria-de-fontes-e-organização-03-11-2026">Auditoria de fontes e organização — 03/11/2026</h1>
+<h2 id="escopo-e-evidência">Escopo e evidência</h2>
+<p>A conversa atual contém o pedido de organização e preservação, sem sessões anteriores de edição embutidas. A lista de chats acessíveis identificou Review - SSB481: foram lidos os três turnos disponíveis até o fim da paginação. O histórico original do Giro não apareceu nessa lista; sua aprovação em 31/10/2026 é relatada pela skill instalada e por padrao.json, não foi revalidada aqui pelo chat original. Não alegamos recuperar todo o histórico de outras contas, computadores ou chats arquivados.</p>
+<p>Workspace inicial: apenas .git, sem instruções locais existentes. Lidos skill-creator, seis skills de edição copiadas, referências de corte/som, implementação do render e build, pyproject.toml, guia/roteiro SSB481 e registros/scripts do projeto, AGENTS/padrão/metadados do Giro. CapCut foi identificado no catálogo instalado, mas não há prova de que tenha definido preferências pessoais nesses dois formatos; suas skills originais permanecem instaladas e não foram duplicadas neste pacote.</p>
+<h2 id="o-que-já-estava-documentado">O que já estava documentado</h2>
+<table><tbody>
+<tr><td>Tema</td><td>Fonte</td><td>Classificação</td></tr>
+<tr><td>Giro bloco a bloco; low 540×960 30fps H.264/AAC; 4K 2160×3840 vindo dos originais</td><td>giro-da-semana/SKILL.md e evidencias/giro-ep10/padrao.json</td><td>Padrão pessoal registrado como aprovado</td></tr>
+<tr><td>Giro zoom base 120%, até ~138%; X central e 200 px para cima em 1080×1920; aproximações 0,18–0,35 s</td><td>mesma skill</td><td>Específico do Giro</td></tr>
+<tr><td>Felipe na apresentação completa, finais de cada marca e encerramento; frase humorística adicionada por ele</td><td>mesma skill</td><td>Específico do Giro</td></tr>
+<tr><td>Fotos reais na ordem da fala; fundo ampliado desfocado da mesma foto, duas camadas editáveis</td><td>mesma skill</td><td>Específico do Giro</td></tr>
+<tr><td>Sem legendas, títulos animados, trilha/SFX por padrão no Giro</td><td>mesma skill</td><td>Específico do Giro</td></tr>
+<tr><td>Criativos: onda, respiros ≥0,25 s, emendas ~0,12 s, até 3 palavras por legenda, zona x140–940/y230–1530 no vertical</td><td>editor-video/SKILL.md e corte.md</td><td>Defaults do fornecedor, não preferências pessoais</td></tr>
+<tr><td>Criativos: amostra 8–15 s, câmera viva, estilo laranja, trilha 22–24 dB abaixo da voz</td><td>editor-video</td><td>Defaults; não aplicar a Giro/review</td></tr>
+<tr><td>Render com loudnorm I=-14/TP=-1/LRA=11, WAV 48k e AAC 192k; CRF18 medium ou preview CRF26 veryfast</td><td>helpers/render_cut.py</td><td>Implementação técnica, não preferência</td></tr>
+<tr><td>Erros mínimos por card, regravação só em problemas graves; muletas sem corte forçado</td><td>guia SSB481</td><td>Política do documento deste review; generalização pendente</td></tr>
+<tr><td>Fase invertida, canal direito duplicado, proteção de sílabas baixas, gate 1,2 s</td><td>scripts/project.md SSB481</td><td>Correções do agente no caso concreto</td></tr>
+</tbody></table>
+<h2 id="o-que-foi-recuperado-do-histórico">O que foi recuperado do histórico</h2>
+<ul>
+<li>Preferência explícita pela timeline aberta diretamente no app: consolidada no AGENTS proposto.</li>
+<li>Preferência explícita pelos reviews próprios Hamilton, SSK033 e SN0150 em comparação ao Casio terceirizado: consolidada na nova skill. Ainda falta medir esses exemplos antes de definir estética numérica de reviews.</li>
+<li>Pedido explícito de primeiro fazer só corte bruto, retirando falhas e selecionando melhores gravações: registrado na nova skill.</li>
+<li>Nomes aproximados dos b-rolls precisam de conferência visual: pedido explícito consolidado.</li>
+<li>Não há correção posterior do usuário sobre o corte entregue no histórico acessado. Ajustes de palavras cortadas, pausas e ganho foram feitos pelo agente; não atribuir ao usuário nem chamar de aprovação.</li>
+</ul>
+<h2 id="conflitos-resolvidos-por-escopo">Conflitos resolvidos por escopo</h2>
+<ol>
+<li>Autoexecução genérica versus Giro bloco a bloco: usar regra específica do Giro.</li>
+<li>Remover todo respiro versus preservar fala natural de review: nunca mutilar sílabas; calibrar por formato, não universalizar 1,2 s.</li>
+<li>Música/SFX automáticos de HyperFrames versus Giro e corte bruto: prevalece escopo pessoal/específico, sem adicionar.</li>
+<li>Última tomada inteira na skill genérica versus melhor gravação pedida: comparar qualidade e completude; última não ganha automaticamente.</li>
+<li>Blur por media-treatment versus fundo Giro pré-renderizado: preservar visual aprovado e editabilidade; técnica não deve trocar o resultado por faixas/cor sólida.</li>
+<li>Comandos npx sem pin versus build.py com versão fixa: em projetos existentes usar versão registrada no projeto; não atualizar por rotina.</li>
+<li>Exemplo de som menciona aprovação por “André”: não é evidência de preferência de Felipe. Cópias de fornecedor permanecem intactas e subordinadas ao AGENTS de revisão.</li>
+</ol>
+<h2 id="pontos-a-confirmar">Pontos a confirmar</h2>
+<ul>
+<li>Política de cards sem regravação vale para todos os reviews ou só para este guia?</li>
+<li>Existe um padrão final de review para resolução/fps, música, zoom, legendas, tipografia e proporção de b-roll? Nenhum comprovado aqui.</li>
+<li>O corte bruto SSB481 foi aprovado posteriormente? Não há esse turno nas fontes acessadas.</li>
+<li>Abertura interna da timeline foi pedida “aqui”; adotada como preferência de interface, sem supor configuração de outros apps.</li>
+<li>Há outros históricos de Giro/reviews com correções além das fontes locais? O pacote explicita esta lacuna.</li>
+</ul>
+<h2 id="organização-e-ativação">Organização e ativação</h2>
+<p>Seis skills técnicas/pessoais foram copiadas integralmente, exceto ambientes/caches (.venv, node_modules, .git, __pycache__). Acrescentada review-relogios. As referências relativas entre skills técnicas foram mantidas. Não se copiou vídeo bruto/render nem modelos baixados; há dependências externas listadas em FERRAMENTAS.md.</p>
+<p>O pacote não está em diretório de descoberta automática. O AGENTS na raiz do workspace apenas protege esta revisão; o AGENTS com regras editoriais está dentro do pacote. Revisar este relatório e as pendências antes de instalar ou substituir qualquer configuração. Não é necessária instalação para ler a proposta.</p>
+<h2 id="salvamento-autorizado-no-onedrive-03-11-2026">Salvamento autorizado no OneDrive — 03/11/2026</h2>
+<p>Após esta auditoria, Felipe definiu WATCHES/Editando com Codex como base de todos os vídeos futuros e pediu salvar a skill nela. O pacote foi copiado para <code>.agents/</code>, as sete skills ficam em <code>.agents/skills/</code> e as instruções editoriais na raiz em <code>AGENTS.md</code>. A descrição anterior de pacote fora da descoberta automática se refere à cópia de revisão original; esta cópia usa o diretório de skills do projeto. As pendências não foram aprovadas por esse pedido. Skills instaladas originais e a cópia inicial foram preservadas. Caminhos fixos de scripts de evidência continuam históricos, não portáveis.</p>
+<h2 id="atualização-da-biblioteca-em-14-11-2026">Atualização da biblioteca em 14/11/2026</h2>
+<p>A pedido de Felipe, foi copiada a skill Opinião sobre Relógios com suas referências. A pasta compartilhada unboxing estava vazia. Seu SKILL.md foi preenchido a partir da skill local unboxing-relogios, recuperada do chat Editar unboxing do G-Shock (01a1d2c6-5874-7762-b141-b98dcc4ba096). Foi mantido o nome unboxing usado pelo AGENTS compartilhado. O caso G-Shock Mando documenta a entrega e as escolhas daquela montagem. O texto original da skill citada no AGENTS em 06/11 segue sem recuperação.</p>
+<h2 id="consolidação-autorizada-em-20-11-2026">Consolidação autorizada em 20/11/2026</h2>
+<p>Felipe confirmou Editando Com Codex como fonte única em todos os computadores e autorizou migrar apenas diferenças, conferindo as versões mais recentes. Incorporados os modelos/fontes/referências DOTT-LISTA-V1 de 19/11 e a regra geral salva anteriormente na instalação local. Preservadas as adaptações mais novas da biblioteca, os formatos específicos e as regras de entrega/aprendizado. Atualizados o acabamento de Vídeo de Lista e as cores de Melhores por Faixa; evidências antigas permanecem históricas. Comparação por conteúdo e datas; sem copiar ambientes, caches ou credenciais. Backup dos arquivos alterados em migracao-2026-11-20-backup.zip; registro de diferenças em migracao-2026-11-20.json. Salvamento local não comprova sincronização nos outros computadores.</p>
+<p>29/11/2026 — Felipe pediu salvar a legenda para todos os formatos. Acabamento consolidado na regra central e nos parâmetros compartilhados. Relatou zoom tremido em alguns vídeos; vídeo e trecho afetados ainda não identificados, diagnóstico técnico pendente.</p>
+<p>29/11/2026 — Felipe pediu uma skill interna para localizar frames e sugerir títulos e thumbnails dentro da conversa de edição. Criada titulos-e-thumbnails. Seleção local baseada em transcrição, EDL e inspeção de quadros reais; vidIQ como apoio conforme disponibilidade e custos. Ainda sem avaliação aplicada a um episódio. Felipe esclareceu que o zoom tremido ocorre principalmente em fotos; diagnóstico permanece pendente.</p></main></body></html>

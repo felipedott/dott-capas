@@ -1,0 +1,140 @@
+<!doctype html><html lang="en" data-composition-variables="[{&quot;id&quot;:&quot;feature1Title&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Card title&quot;,&quot;default&quot;:&quot;Always in sync&quot;,&quot;maxLength&quot;:28},{&quot;id&quot;:&quot;feature1Desc&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Card description&quot;,&quot;default&quot;:&quot;Changes reach every screen the moment they happen.&quot;,&quot;maxLength&quot;:110},{&quot;id&quot;:&quot;feature1Accent&quot;,&quot;type&quot;:&quot;color&quot;,&quot;label&quot;:&quot;Card accent&quot;,&quot;default&quot;:&quot;#4cc9ff&quot;},{&quot;id&quot;:&quot;cardOrbitDegrees&quot;,&quot;type&quot;:&quot;number&quot;,&quot;label&quot;:&quot;Card orbit degrees&quot;,&quot;description&quot;:&quot;Total card-only vertical orbit during Blender frames 150–180 (4.9667–5.9667 seconds). Enter 180, 360, 720, or any angle. The sphere keeps its independent spin. The final angle holds after frame 180.&quot;,&quot;default&quot;:360,&quot;min&quot;:-36000,&quot;max&quot;:36000,&quot;step&quot;:1}]"><head><meta charset="utf-8"><base href="../../upstream/blocks/orbit-card/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Orbit Card — approved Blender motion</title>
+    <script src="assets/gsap-3.14.2.min.js"></script>
+    <style>
+      @font-face {
+        font-family: Archivo;
+        font-weight: 400;
+        src: url("assets/archivo-regular.ttf");
+      }
+      @font-face {
+        font-family: Archivo;
+        font-weight: 600;
+        src: url("assets/archivo-semibold.ttf");
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #161718;
+      }
+      #oc-root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: Archivo, sans-serif;
+      }
+      #oc-stage {
+        position: absolute;
+        inset: 0;
+      }
+      #oc-stage canvas {
+        width: 1920px;
+        height: 1080px;
+        display: block;
+      }
+      #oc-fontload {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+  
+  
+    <div
+      id="oc-root"
+      data-composition-id="orbit-card"
+      data-start="0"
+      data-duration="10"
+      data-width="1920"
+      data-height="1080"
+    >
+      <section
+        id="oc-stage"
+        class="clip"
+        data-start="0"
+        data-duration="10"
+        data-track-index="1"
+      ></section>
+      <div id="oc-fontload" aria-hidden="true">
+        <span style="font-weight: 400">Aa</span><span style="font-weight: 600">Aa</span>
+      </div>
+    </div>
+    <script type="importmap">(function(){
+      { "imports": { "orbit-card/scene": "./assets/orbit-scene.js" } }
+    
+})();</script>
+    <script type="module">
+      import { createOrbitScene } from "orbit-card/scene";
+      // Bare __hyperframes is this composition's own in a module.
+      const renderAt = createOrbitScene(
+        (typeof __hyperframes !== "undefined" && __hyperframes.getVariables?.()) || {},
+      );
+      const state = { time: 0 };
+      const timeline = gsap.timeline({ paused: true });
+      timeline.to(state, {
+        time: 10,
+        duration: 10,
+        ease: "none",
+        onUpdate: () => renderAt(state.time),
+      });
+      window.addEventListener("hf-seek", (event) => {
+        if (typeof event.detail?.time === "number") {
+          timeline.totalTime(Math.max(0, Math.min(10, event.detail.time)), true);
+          renderAt(event.detail.time);
+        }
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["orbit-card"] = timeline;
+      const query = new URLSearchParams(location.search);
+      if (query.has("play")) {
+        timeline.repeat(query.has("loop") ? 999 : 0);
+        timeline.play(0);
+      }
+    </script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=10.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||10.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||10.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||10.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

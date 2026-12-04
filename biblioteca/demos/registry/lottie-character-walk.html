@@ -1,0 +1,173 @@
+<!doctype html><html lang="en" data-composition-variables="[{&quot;id&quot;:&quot;title&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Card title&quot;,&quot;default&quot;:&quot;Meet your guide&quot;,&quot;maxLength&quot;:28},{&quot;id&quot;:&quot;body&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Card text&quot;,&quot;default&quot;:&quot;Walks in on planted feet, then points the way.&quot;,&quot;maxLength&quot;:90}]"><head><meta charset="utf-8"><base href="../../upstream/blocks/lottie-character-walk/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>lottie-character-walk</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie_light.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      #lcw-root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #fcfcfd;
+        font-family: Inter, sans-serif;
+        color: #111827;
+      }
+      #lcw-ground {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 906px;
+        height: 1px;
+        background: rgba(17, 24, 39, 0.14);
+      }
+      #lcw-mascot {
+        position: absolute;
+        inset: 0;
+      }
+      #lcw-card {
+        position: absolute;
+        left: 1100px;
+        top: 300px;
+        width: 660px;
+        padding: 56px 60px 60px;
+        border-radius: 28px;
+        background: rgba(17, 24, 39, 0.08);
+        border: 1px solid rgba(17, 24, 39, 0.14);
+        opacity: 0;
+      }
+      #lcw-title {
+        font-size: 64px;
+        font-weight: 600;
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+      }
+      #lcw-rule {
+        width: 120px;
+        height: 8px;
+        margin: 28px 0 30px;
+        border-radius: 4px;
+        background: #ff5a36;
+        transform-origin: left center;
+      }
+      #lcw-body {
+        font-size: 34px;
+        line-height: 1.35;
+        color: rgba(17, 24, 39, 0.72);
+      }
+    </style>
+  
+  
+    <div
+      id="lcw-root"
+      data-composition-id="lottie-character-walk"
+      data-start="0"
+      data-duration="7.5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="lcw-ground"></div>
+      <div id="lcw-card">
+        <div id="lcw-title">Meet your guide</div>
+        <div id="lcw-rule"></div>
+        <div id="lcw-body">Walks in on planted feet, then points the way.</div>
+      </div>
+      <div id="lcw-mascot"></div>
+    </div>
+    <script>(function(){
+      (function () {
+        var vars =
+          window.__hyperframes && typeof window.__hyperframes.getVariables === "function"
+            ? window.__hyperframes.getVariables()
+            : {};
+        if (vars.title) document.getElementById("lcw-title").textContent = vars.title;
+        if (vars.body) document.getElementById("lcw-body").textContent = vars.body;
+
+        // Beside this file when mounted; a runtime without assetUrl keeps the plain path.
+        const assetUrl = (path) =>
+          typeof __hyperframes !== "undefined" && __hyperframes.assetUrl
+            ? __hyperframes.assetUrl(path)
+            : path;
+        // The character's body acting (walk, stop, point, idle) lives in the Lottie file.
+        // The runtime seeks every player on window.__hfLottie to composition time.
+        var mascot = lottie.loadAnimation({
+          container: document.getElementById("lcw-mascot"),
+          renderer: "svg",
+          loop: false,
+          autoplay: false,
+          path: assetUrl("assets/mascot.json"),
+        });
+        window.__hfLottie = window.__hfLottie || [];
+        window.__hfLottie.push(mascot);
+
+        // The stage around the character is GSAP, timed to the Lottie's point at 5.2 s.
+        var tl = gsap.timeline({ paused: true });
+        tl.fromTo(
+          "#lcw-card",
+          { opacity: 0, x: 40, scale: 0.96 },
+          { opacity: 1, x: 0, scale: 1, duration: 0.6, ease: "power3.out" },
+          5.2,
+        );
+        tl.fromTo(
+          ["#lcw-title", "#lcw-body"],
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.1 },
+          5.3,
+        );
+        tl.fromTo("#lcw-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 5.5);
+        tl.to({}, { duration: 0 }, 7.5);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["lottie-character-walk"] = tl;
+      })();
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=7.5;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||7.5;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||7.5;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||7.5;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

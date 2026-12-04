@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {normalize,state,timestamp} from '../scripts/progress-core.mjs';
+const config={start:'00:02:00.000',end:'00:02:15.000',fps:30,canvas:{width:1920,height:1080},width:'90%',margins:{left:'5%',right:'5%',bottom:18},fadeIn:.3,fadeOut:.3};
+const c=normalize(config);
+assert.equal(c.duration,15);assert.equal(c.frames,450);assert.equal(c.x,96);assert.equal(c.width,1728);assert.equal(c.y,1056);
+assert.equal(timestamp('01:02:03.500'),3723.5);
+assert.equal(state(c.startFrame-1,c).visible,false);assert.equal(state(c.endFrame,c).visible,false);
+assert.equal(state(c.startFrame,c).progress,0);assert.equal(state(c.endFrame-1,c).progress,1);
+assert.equal(state(c.startFrame,c).opacity,0);assert.equal(state(c.endFrame-1,c).opacity,0);
+assert.equal(state(c.startFrame+9,c).opacity,1);assert.equal(state(c.endFrame-10,c).opacity,1);
+for(let i=0;i<450;i++)assert.equal(state(c.startFrame+i,c).progress,i/449);
+// Seeking backwards yields the exact same state: no clock or accumulated delta.
+for(const i of [449,200,0,430,80,200])assert.deepEqual(state(c.startFrame+i,c),state(c.startFrame+i,c));
+const a=normalize({...config,width:'100%',margins:{left:0,right:0,bottom:0}});assert.equal(a.x,0);assert.equal(a.y,1074);
+const short=normalize({...config,end:123});assert.equal(short.duration,3);assert.equal(short.frames,90);
+const narrow=normalize({...config,width:'40%'});assert.equal(narrow.x,576);assert.equal(narrow.width,768);
+assert.throws(()=>normalize({...config,end:120}));assert.throws(()=>normalize({...config,fadeIn:10,fadeOut:10}));
+assert.throws(()=>normalize({...config,start:.001}));assert.throws(()=>normalize({...config,width:'100%'}));
+assert.throws(()=>normalize({...config,trackOpacity:1.1}));
+console.log('OK: 450 frames lineares, limites, fades, seeks reversos, timestamps e geometria A/B/C.');

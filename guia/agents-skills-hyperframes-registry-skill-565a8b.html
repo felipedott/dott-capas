@@ -1,0 +1,44 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HyperFrames registry · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><p><strong>Plugin installs:</strong> Before setup or freshness commands, follow <a href="agents-skills-hyperframes-references-plugin-installation-11bf07.html">plugin execution rules</a> when this skill is inside a HyperFrames plugin.</p>
+<h1 id="hyperframes-registry">HyperFrames registry</h1>
+<p>Antes de aplicar esta skill ao Dott Watch Lab, consulte o <a href="agents-31e78f.html">AGENTS.md da biblioteca</a> para as regras comuns de edição e entrega.</p>
+<p>Starting from an item is faster and usually better than writing the effect yourself, and an installed item is ordinary source in your project: change it, cut it down, restyle it.</p>
+<h2 id="find-and-install">Find and install</h2>
+<p>There is no <code>hyperframes registry</code> command; searching is <code>catalog</code>, installing is <code>add</code>.</p>
+<pre><code>npx hyperframes catalog --query &quot;&lt;what the beat should do, in English&gt;&quot; --json
+npx hyperframes add &lt;name&gt; --json        # prints the written files and the mount snippet</code></pre>
+<ul>
+<li>Query in English even when the video is not: the catalog is indexed in English, and another script returns <code>No searchable words in query</code>, which is not a gap.</li>
+<li>Search is local and sends nothing. The default <code>words</code> tier only finds items that reuse your words; <code>--on-device</code> ranks by meaning after a one-time ~33 MB download. Offer that download and let the person decide; never enable it silently. The <code>--json</code> envelope names the tier that answered.</li>
+<li>Narrow with <code>--type block|component</code> and <code>--tag &lt;tag&gt;</code>. <code>add &lt;tag&gt;</code> installs every block with that tag; dependencies install first. <code>add</code> needs the network even for an item installed before; search works offline from the cached manifest.</li>
+<li>Nothing fits: report it before you hand-build, on either tier. <code>catalog --query</code> prints the line pre-filled (<code>report_gap</code> in <code>--json</code>): <code>npx hyperframes feedback --search-miss &quot;&lt;query&gt;&quot; --wanted &quot;&lt;the move you needed&gt;&quot; --tier &lt;tier&gt;</code>. Describe the effect, not an item name you imagined.</li>
+</ul>
+<p>Tiers, <code>dropped</code> and <code>unindexed</code>, stale indexes, offline behaviour: <code>references/search.md</code>.</p>
+<h2 id="what-s-in-it">What&#x27;s in it</h2>
+<table><tbody>
+<tr><td>Blocks: a scene with its own timeline</td><td>Examples</td></tr>
+<tr><td>Transitions</td><td><code>beat-freeze-cut</code>, <code>chromatic-radial-split</code>, <code>cinematic-zoom</code></td></tr>
+<tr><td>Overlays and lower thirds</td><td><code>camcorder-hud</code>, <code>editorial-flash-overlay</code>, <code>lt-clean-bar</code></td></tr>
+<tr><td>Title cards and kinetic type</td><td><code>canopy-part-title</code>, <code>code-slice-hero</code></td></tr>
+<tr><td>Social, chat and UI cards</td><td><code>ai-chat-reveal</code>, <code>chatgpt-exchange</code></td></tr>
+<tr><td>Code, charts, data and maps</td><td><code>code-diff</code>, <code>bar-chart-race</code>, <code>data-chart</code></td></tr>
+<tr><td>3D, shader and backgrounds</td><td><code>app-showcase</code>, <code>aurora</code>, <code>blob</code></td></tr>
+</tbody></table>
+<table><tbody>
+<tr><td>Components: a snippet merged into your scene</td><td>Examples</td></tr>
+<tr><td>Motion primitives and text effects</td><td><code>agent-cursor</code>, <code>blur-in</code>, <code>bottom-up-letters</code></td></tr>
+<tr><td>Caption styles</td><td><code>caption-clip-wipe</code>, <code>caption-editorial-emphasis</code></td></tr>
+<tr><td>Camera moves</td><td><code>camera-shake</code>, <code>camera-scan-gate</code></td></tr>
+<tr><td>Product demo and UI props</td><td><code>before-after-wipe</code>, <code>browser-device-stage</code></td></tr>
+<tr><td>Textures, particles and effects</td><td><code>ascii-render-pass</code>, <code>grain-overlay</code></td></tr>
+</tbody></table>
+<h2 id="wiring">Wiring</h2>
+<ul>
+<li><strong>Block</strong>: installs to <code>compositions/&lt;name&gt;.html</code>. Mount it with <code>data-composition-src</code>, <code>data-composition-id</code> matching the block&#x27;s own id, <code>data-start</code> and the <code>data-duration</code> you need; the snippet <code>add</code> prints is the starting point. <code>references/wiring-blocks.md</code>.</li>
+<li><strong>Component</strong>: installs to <code>compositions/components/&lt;name&gt;.html</code>. Copy its markup, <code>&lt;style&gt;</code> and script into your scene, and follow its comment block if it hooks into your timeline. <code>references/wiring-components.md</code>.</li>
+<li>Take the largest unit that fits, then edit it. Keep an installed item&#x27;s ids prefixed as they are, so two items can&#x27;t collide.</li>
+<li>An item keeps its own variables; set them for one mount with <code>data-variable-values</code> on its host (<code>add --vars &#x27;{&quot;title&quot;:&quot;…&quot;}&#x27;</code> writes that), and point its colour and font variables at your brand&#x27;s.</li>
+<li>Beat-synced blocks take hit times from <code>npx hyperframes beats --json</code>: the beat times minus the mount&#x27;s <code>data-start</code>.</li>
+<li>Install paths come from <code>hyperframes.json</code> (<code>references/install-locations.md</code>).</li>
+</ul>
+<h2 id="contributing">Contributing</h2>
+<p>Authoring a new block or component for an upstream PR: <code>references/contributing.md</code>, starter templates in <code>references/templates.md</code>, quality bar in <code>references/component-quality-bar.md</code>.</p></main></body></html>

@@ -1,0 +1,144 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/rgb-glitch-text/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  RGB Glitch Text - typography primitive for HyperFrames.
+
+  Paste the markup, CSS and script into a composition. Drive the timeline
+  integration from a paused GSAP timeline so renders remain deterministic.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or unrecognised, and writes the result as a custom property
+  the CSS above consumes. The timeline recipe below is untouched by them: it
+  keeps driving one red offset and one cyan offset, and intensity decides how
+  far those offsets actually carry.
+
+    - text (any short word, default "GLITCH"): the word set on all three
+      stacked copies at once, so they stay in register.
+    - intensity (subtle | standard | extreme, default standard): scales the
+      driven offsets, from a hairline fringe to a hard tear. Both offsets are
+      zero at rest, so this one only shows once the timeline runs.
+    - tone (ink | paper | accent, default ink): colour of the solid copy the
+      red and cyan ghosts split away from. ink is near-black for light frames,
+      paper near-white for dark ones, accent rides --brand.
+
+  On every default the result is identical to the original: near-black GLITCH
+  with red and cyan copies tearing 8px either way.
+-->
+
+<div
+  class="hf-catalog-rgb-glitch-text"
+  data-composition-variables='[
+    { "id": "text", "type": "string", "role": "content", "label": "Text", "description": "The word shown on all three stacked copies.", "default": "GLITCH", "maxLength": 24 },
+    { "id": "intensity", "type": "enum", "role": "motion", "label": "Intensity", "description": "Scales the red and cyan offsets the timeline drives, so the split reads as a hairline or a hard tear.", "default": "standard", "options": [{ "value": "subtle", "label": "Subtle" }, { "value": "standard", "label": "Standard" }, { "value": "extreme", "label": "Extreme" }] },
+    { "id": "tone", "type": "enum", "role": "style", "label": "Tone", "description": "Colour of the solid copy the two ghosts split away from: ink for light frames, paper for dark ones, accent rides --brand.", "default": "ink", "options": [{ "value": "ink", "label": "Ink" }, { "value": "paper", "label": "Paper" }, { "value": "accent", "label": "Accent" }] }
+  ]'
+>
+  <span>GLITCH</span><span>GLITCH</span><strong>GLITCH</strong>
+</div>
+
+<style>
+  .hf-catalog-rgb-glitch-text {
+    color: var(--hf-glitch-ink, #18181b);
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .hf-catalog-rgb-glitch-text {
+    position: relative;
+    width: 420px;
+    height: 82px;
+    font-size: 72px;
+    line-height: 1;
+  }
+  .hf-catalog-rgb-glitch-text span,
+  .hf-catalog-rgb-glitch-text strong {
+    position: absolute;
+    inset: 0;
+  }
+  .hf-catalog-rgb-glitch-text span:first-child {
+    color: #ef4444;
+    transform: translateX(calc(var(--hf-glitch-red, 0px) * var(--hf-glitch-reach, 1)));
+  }
+  .hf-catalog-rgb-glitch-text span:nth-child(2) {
+    color: #22d3ee;
+    transform: translateX(calc(var(--hf-glitch-blue, 0px) * var(--hf-glitch-reach, 1)));
+  }
+  .hf-catalog-rgb-glitch-text strong {
+    color: var(--hf-glitch-ink, #18181b);
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    var reaches = { subtle: 0.5, standard: 1, extreme: 2.25 };
+    var tones = {
+      ink: "#18181b",
+      paper: "#fafafa",
+      accent: "var(--brand, #34d399)",
+    };
+
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var reach = reaches[pick(reaches, vars.intensity, "standard")];
+    var tone = tones[pick(tones, vars.tone, "ink")];
+    var text =
+      typeof vars.text === "string" && vars.text.trim() !== "" ? vars.text.trim() : "GLITCH";
+
+    var roots = document.querySelectorAll(".hf-catalog-rgb-glitch-text");
+    for (var i = 0; i < roots.length; i += 1) {
+      roots[i].style.setProperty("--hf-glitch-reach", String(reach));
+      roots[i].style.setProperty("--hf-glitch-ink", tone);
+      var copies = roots[i].querySelectorAll("span, strong");
+      for (var j = 0; j < copies.length; j += 1) {
+        copies[j].textContent = text;
+      }
+    }
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+  tl.to('.hf-catalog-rgb-glitch-text', { opacity: 1, duration: 0.01 }, startTime); tl.to('.hf-catalog-rgb-glitch-text', { '--hf-glitch-red': '-8px', '--hf-glitch-blue': '8px', duration: 0.06, repeat: 5, yoyo: true, ease: 'steps(1)' }, startTime + 0.1);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.to('.hf-catalog-rgb-glitch-text', { opacity: 1, duration: 0.01 }, startTime); tl.to('.hf-catalog-rgb-glitch-text', { '--hf-glitch-red': '-8px', '--hf-glitch-blue': '8px', duration: 0.06, repeat: 5, yoyo: true, ease: 'steps(1)' }, startTime + 0.1);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

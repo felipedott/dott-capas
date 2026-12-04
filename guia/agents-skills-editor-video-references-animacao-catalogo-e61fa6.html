@@ -1,0 +1,463 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo de animações · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><h1 id="catálogo-de-animações">Catálogo de animações</h1>
+<p>Cada tipo tem: quando usar, os campos no <code>projeto.json</code>, o que o <code>build.py</code> escreve (HTML, CSS e GSAP) e o som que pede. Os trechos saíram de uma composição real gerada pelo modelo (estilo <code>papelaria</code>, 1080x1920); os números mudam com o rosto e com a fala de cada vídeo. Se nenhuma peça servir, escreva uma cena sob medida à mão (<code>cenas_proprias</code> no <code>projeto.json</code>, contrato em <code>modelo-projeto/compositions/cenas/LEIA.md</code>) seguindo os mesmos padrões e as pegadinhas do fim.</p>
+<h2 id="o-esqueleto-que-todas-usam">O esqueleto que todas usam</h2>
+<p>O <code>index.html</code> tem o vídeo, a câmera, a legenda e um lugar (host) para cada peça. Cada peça do catálogo vira uma sub-composição própria em <code>compositions/&lt;id&gt;.html</code>, e por isso ganha uma faixa com nome na linha do tempo do estúdio (&quot;Rótulo · Produto digital&quot;, &quot;Texto atrás · O FIM&quot;). As cenas sob medida entram do mesmo jeito, de <code>compositions/cenas/</code>.</p>
+<pre><code>&lt;script src=&quot;assets/gsap.min.js&quot;&gt;&lt;/script&gt;   &lt;!-- ou o CDN do GSAP 3.14.2 --&gt;
+&lt;div id=&quot;root&quot; data-composition-id=&quot;main&quot; data-start=&quot;0&quot; data-duration=&quot;10.0&quot; data-width=&quot;1080&quot; data-height=&quot;1920&quot; data-fps=&quot;30&quot;&gt;
+  &lt;div id=&quot;palco&quot;&gt;                          &lt;!-- tudo que treme junto no carimbo --&gt;
+    &lt;div id=&quot;bg&quot;&gt;&lt;/div&gt;                     &lt;!-- papel quadriculado (moldura e tela verde) --&gt;
+    &lt;div id=&quot;borda&quot;&gt;&lt;/div&gt;                  &lt;!-- aro da moldura --&gt;
+    &lt;div id=&quot;frame&quot;&gt;                        &lt;!-- enquadramento: clip-path no frame, x/y/scale na .camera --&gt;
+      &lt;div id=&quot;inner&quot; class=&quot;camera&quot;&gt;
+        &lt;video id=&quot;cam&quot; src=&quot;assets/cut.mp4&quot; muted playsinline data-start=&quot;0&quot; data-duration=&quot;10.0&quot; data-media-start=&quot;17.9&quot;
+               data-track-index=&quot;0&quot; data-timeline-label=&quot;Vídeo do corte&quot;&gt;&lt;/video&gt;
+      &lt;/div&gt;
+      &lt;div id=&quot;atras&quot;&gt; ...hosts do texto atrás da pessoa... &lt;/div&gt;
+      &lt;div id=&quot;innerp&quot; class=&quot;camera&quot;&gt; ...pessoa recortada (webm com transparência)... &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div id=&quot;pecas&quot;&gt;
+      &lt;div id=&quot;faixa-tag&quot; class=&quot;faixa&quot; data-composition-id=&quot;peca-tag&quot; data-composition-src=&quot;compositions/tag.html&quot;
+           data-start=&quot;2.39&quot; data-duration=&quot;1.62&quot; data-track-index=&quot;10&quot; data-timeline-label=&quot;Rótulo · Produto digital&quot;
+           data-width=&quot;1080&quot; data-height=&quot;1920&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;cap caption-cue clip&quot; id=&quot;cap0&quot; data-start=&quot;0&quot; data-duration=&quot;1.34&quot; data-track-index=&quot;1&quot;
+           data-track-kind=&quot;captions&quot; data-timeline-label=&quot;Legenda · EU GRAVEI&quot;&gt;EU GRAVEI&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;audio id=&quot;voz&quot; src=&quot;assets/cut.mp4&quot; data-start=&quot;0&quot; data-duration=&quot;10.0&quot; data-media-start=&quot;17.9&quot; data-track-index=&quot;80&quot;&gt;&lt;/audio&gt;
+&lt;/div&gt;
+&lt;script&gt;
+const tl = gsap.timeline({ paused: true });   // câmera, moldura, legenda e a tremida do carimbo
+window.__timelines[&quot;main&quot;] = tl;
+&lt;/script&gt;</code></pre>
+<p>E cada peça, em <code>compositions/tag.html</code> (o build gera e apaga a cada vez; não edite à mão):</p>
+<pre><code>&lt;template id=&quot;peca-tag-template&quot;&gt;
+&lt;style&gt;
+@font-face{font-family:Montserrat;src:url(&quot;assets/fontes/Montserrat.ttf&quot;) format(&quot;truetype&quot;);font-weight:100 900;font-display:block}
+#root{position:absolute;inset:0;font-family:Montserrat}
+.rotulo{...}
+&lt;/style&gt;
+&lt;div id=&quot;root&quot; data-composition-id=&quot;peca-tag&quot; data-width=&quot;1080&quot; data-height=&quot;1920&quot; data-duration=&quot;1.72&quot;&gt;
+  &lt;div class=&quot;rotulo&quot; id=&quot;tag&quot; style=&quot;left:264px;top:444px;width:551px;height:100px;font-size:46px&quot;&gt;&lt;span&gt;Produto &lt;b&gt;digital&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(function () {
+const tl = gsap.timeline({ paused: true });
+tl.fromTo(&quot;#tag&quot;,{opacity:0,y:-44},{opacity:1,y:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},0);
+tl.to(&quot;#tag&quot;,{opacity:0,y:-28,duration:0.25,ease:&quot;power3.in&quot;,immediateRender:false},1.161);
+window.__timelines[&quot;peca-tag&quot;] = tl;
+})();
+&lt;/script&gt;
+&lt;/template&gt;</code></pre>
+<ul>
+<li>Os trechos de JS das seções abaixo mostram o tempo como se tudo estivesse numa timeline só (tempo do</li>
+</ul>
+<p>corte menos o início da amostra). No arquivo gerado, cada peça conta o tempo a partir do começo dela (0 = primeiro movimento da peça); o host no <code>index.html</code> põe esse 0 no lugar certo (<code>data-start</code>). Se a amostra começa no meio da peça, o host leva <code>data-playback-start</code> e a peça continua do ponto certo.</p>
+<ul>
+<li>Na linha do tempo do estúdio: vídeo, legenda (faixa 1, um clipe por legenda), peças (10 em diante), cenas</li>
+</ul>
+<p>sob medida (30 em diante), pessoa recortada (40), estrutura (câmera, moldura, papel: 60 em diante), voz (80) e sons (81 em diante). Faixa com mais de um clipe aparece como &quot;Track N&quot;.</p>
+<ul>
+<li>Tempo na timeline = tempo do corte menos o início da amostra (no <code>completo</code>, o próprio tempo do corte).</li>
+</ul>
+<p>Nunca negativo.</p>
+<ul>
+<li>Toda peça nasce com <code>opacity: 0</code> no CSS e entra por <code>fromTo</code>. Depois do primeiro tween de um elemento,</li>
+</ul>
+<p><code>immediateRender: false</code>.</p>
+<ul>
+<li>Posição fixa no <code>style</code> (left/top) é calculada uma vez pelo <code>build.py</code>; o movimento é só <code>x</code>, <code>y</code>,</li>
+</ul>
+<p><code>rotation</code>, <code>opacity</code> e <code>clip-path</code>, sem escala (pegadinha 25): dois renders do mesmo projeto saem iguais.</p>
+<ul>
+<li>Imagem de peça (polaroide, objeto na mão, frente, logo do cartão final) vai no tamanho em que aparece: o</li>
+</ul>
+<p>build reduz uma cópia para <code>assets/gerado/&lt;nome&gt;_&lt;largura&gt;x&lt;altura&gt;</code> (a original não muda; imagem que já cabe fica como está).</p>
+<ul>
+<li>Visual <code>papelaria</code>: cartão <code>#fffdfd</code> com base lilás (`box-shadow: 0 12px 0 -2px #c7b7ef, 0 22px 44px</li>
+</ul>
+<p>rgba(53,44,64,.35), inset 0 -8px 0 rgba(199,183,239,.35)<code>), texto </code>#352c40<code>, destaque </code>#665080<code>, verde </code>#2e9e5b<code>, vermelho </code>#e5484d<code>, Montserrat 900 e Caveat 700 (fontes em </code>assets/fontes/`).</p>
+<ul>
+<li>Visual <code>laranja</code> (<code>&quot;estilo&quot;: &quot;laranja&quot;</code>): cartão escuro <code>#15161d</code> com fio laranja (`box-shadow: 0 0 0 2px</li>
+</ul>
+<p>rgba(255,122,26,.6), ...<code>), texto claro </code>#f5f5f7<code>, destaque </code>#ff7a1a<code> (o texto e o ícone sobre o laranja saem </code>#140a02<code>), verde </code>#35d07f<code>, vermelho </code>#ff3b30<code>, fundo </code>#0c0d13<code> com grade e brilho laranja. A mesma peça, as cores vêm dos tokens do estilo (</code>ESTILOS<code> no </code>build.py`).</p>
+<p>Campos comuns a todos os tipos: <code>id</code> (sem espaço, único), <code>tipo</code>, <code>em</code> (segundos ou a palavra), <code>depois_de</code>, <code>sai</code> (segundos ou a palavra), <code>sai_depois_de</code>, <code>antecipa</code> (padrão 0,1 s), <code>onde</code> (<code>auto</code>, <code>acima</code>, <code>topo</code>, <code>baixo_esquerda</code> ou <code>[x, y]</code>), <code>esconde_legenda</code> (<code>true</code> quando a peça já escreve a fala). Peça com o <code>sai</code> no fim do corte (até 0,25 s antes) fica até o último quadro, sem saída (com <code>segura_fim</code>, até o fim do quadro parado).</p>
+<p><strong>Na moldura, o quadro vence.</strong> A moldura leva 0,7 s para fechar (a pessoa encolhe da tela cheia para o quadro). Peça cuja palavra cai nesse tempo (ou até 0,4 s antes da troca) entra quando o quadro termina de fechar, e o build avisa (<code>aviso: lista: entra em 7.79 s, quando o quadro da moldura terminou de fechar</code>). Os itens de lista, passo, notificação e foto que ficariam antes disso entram logo depois, em ordem. A peça chega uns 0,3 a 0,6 s depois da palavra: é melhor que cobrir o rosto ainda grande. Numa cena própria, faça igual com <code>window.__cenas[...].moldura.fechada_em</code> (o build avisa quando a cena começa antes).</p>
+<p><strong>Legenda não é peça.</strong> A legenda do modelo tem dois estilos (<code>&quot;legenda&quot;: {&quot;estilo&quot;: &quot;padrao&quot;}</code> ou <code>&quot;discreta&quot;</code>), no máximo 3 palavras por vez (<code>max_palavras</code>), e nenhuma palavra dita fica de fora (a frase se divide por sentido; a palavra que piscaria junta com a vizinha). Legenda &quot;papelaria&quot; (a frase se escrevendo à mão), &quot;Impacto&quot; ou &quot;Manchete&quot; é cena própria: <code>&quot;esconde_legenda&quot;: true</code> na cena e a fala escrita por ela, com as <code>palavras</code> do trecho (<code>modelo-projeto/compositions/cenas/LEIA.md</code>).</p>
+<p>---</p>
+<h2 id="1-rótulo-em-cima-da-cabeça-rotulo">1. Rótulo em cima da cabeça (<code>rotulo</code>)</h2>
+<p><strong>Quando:</strong> a pessoa diz o nome de uma coisa que a gente quer fixar (&quot;produto digital&quot;, &quot;Sistema de IA&quot;, &quot;um celular&quot;, &quot;30 min por dia&quot;). Peça pequena: cabe em tela cheia. Na prova, entra sozinho pelo campo <code>rotulo</code> do bloco, 0,62 s depois do corte (o whoosh da troca vem primeiro e o pop do rótulo não briga com ele).</p>
+<pre><code>{&quot;id&quot;: &quot;tag&quot;, &quot;tipo&quot;: &quot;rotulo&quot;, &quot;texto&quot;: &quot;Produto *digital*&quot;, &quot;em&quot;: &quot;produtos&quot;, &quot;depois_de&quot;: 20,
+ &quot;sai&quot;: &quot;Produtos&quot;, &quot;sai_depois_de&quot;: 21.5}</code></pre>
+<p>O <code>build.py</code> mede o topo da cabeça na tomada (rosto do <code>face_layout.json</code> mais 35% da altura do rosto, para o cabelo e o boné) e põe o rótulo 40 px acima. Sem espaço acima, vai para baixo do queixo.</p>
+<pre><code>&lt;div class=&quot;rotulo&quot; id=&quot;tag&quot; style=&quot;left:264px;top:444px;width:551px;height:100px;font-size:46px&quot;&gt;&lt;span&gt;Produto &lt;b&gt;digital&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;</code></pre>
+<pre><code>.rotulo{position:absolute;border-radius:999px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;color:#352c40;white-space:nowrap;opacity:0;background:#fffdfd;box-shadow:(cartão)}
+.rotulo b{color:#665080}</code></pre>
+<pre><code>tl.fromTo(&quot;#tag&quot;,{opacity:0,y:-44},{opacity:1,y:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},2.494);
+tl.to(&quot;#tag&quot;,{opacity:0,y:-28,duration:0.25,ease:&quot;power3.in&quot;,immediateRender:false},3.655);</code></pre>
+<p>Som: <code>pop</code> 0,05 s depois da entrada. Cuidado: o <code>&lt;span&gt;</code> em volta do texto é obrigatório (texto solto em caixa flex perde o espaço antes do <code>&lt;b&gt;</code>: sai &quot;Produtodigital&quot;).</p>
+<h2 id="2-carimbo-carimbo">2. Carimbo (<code>carimbo</code>)</h2>
+<p><strong>Quando:</strong> afirmação curta que fecha uma ideia (&quot;MIGALHAS&quot;, &quot;PRONTO!&quot;, &quot;EM SEGUNDOS&quot;). 1 ou 2 palavras. Vermelho para o que é ruim ou negado, <code>&quot;cor&quot;: &quot;verde&quot;</code> para o que deu certo. Use <code>esconde_legenda</code> se o carimbo escreve a mesma palavra da fala.</p>
+<pre><code>{&quot;id&quot;: &quot;mig&quot;, &quot;tipo&quot;: &quot;carimbo&quot;, &quot;texto&quot;: &quot;MIGALHAS&quot;, &quot;em&quot;: &quot;migalhas&quot;, &quot;sai&quot;: 9.9, &quot;esconde_legenda&quot;: true}</code></pre>
+<pre><code>&lt;div class=&quot;carimbo&quot; id=&quot;mig&quot; style=&quot;left:311px;top:427px;width:458px;height:114px;font-size:64px&quot;&gt;MIGALHAS&lt;/div&gt;</code></pre>
+<pre><code>.carimbo{position:absolute;display:flex;align-items:center;justify-content:center;border:7px solid #e5484d;
+  border-radius:16px;color:#e5484d;font-weight:900;letter-spacing:2px;white-space:nowrap;opacity:0;background:rgba(255,253,253,.94)}
+.carimbo.verde{border-color:#2e9e5b;color:#2e9e5b}</code></pre>
+<pre><code>// cai e bate: vem de cima (1,6 vezes a altura dele) acelerando até o impacto (power4.in) e girando, sem escala
+tl.fromTo(&quot;#mig&quot;,{opacity:0,y:-182,rotation:-18},{opacity:1,y:0,rotation:-8,duration:0.28,ease:&quot;power4.in&quot;,immediateRender:false},8.277);
+// no quadro do impacto a tela treme (o #palco inteiro, nunca o #root)
+tl.fromTo(&quot;#palco&quot;,{x:0},{keyframes:[{x:-8,duration:0.04},{x:7,duration:0.04},{x:0,duration:0.05}],immediateRender:false},8.557);
+tl.to(&quot;#mig&quot;,{opacity:0,y:-16,duration:0.2,ease:&quot;power2.in&quot;,immediateRender:false},9.7);</code></pre>
+<p>Som: <code>impacto</code> no pouso (entrada + 0,27 s), nível chave. <code>&quot;tremer&quot;: false</code> desliga a tremida.</p>
+<h2 id="3-lista-com-check-ou-riscada-lista_check">3. Lista com check ou riscada (<code>lista_check</code>)</h2>
+<p>Cada item da <code>lista_check</code> cabe em até uns 22 caracteres no 9:16. Texto maior estoura o cartão e a bolinha do X ou do check sai da borda, e o <code>hf check</code> não avisa. Divida em dois itens ou encurte.</p>
+<p><strong>Quando:</strong> a fala enumera (&quot;espaço, estoque, frete&quot;; &quot;não preciso aparecer, ter seguidores, criar do zero&quot;). Cada item entra na SUA palavra. <code>&quot;marca&quot;: &quot;check&quot;</code> (verde, o que tem) ou <code>&quot;marca&quot;: &quot;x&quot;</code> (risca o texto e bate um X vermelho, o que não precisa). Peça grande: moldura.</p>
+<pre><code>{&quot;id&quot;: &quot;sem&quot;, &quot;tipo&quot;: &quot;lista_check&quot;, &quot;titulo&quot;: &quot;Sem *custo* de&quot;, &quot;marca&quot;: &quot;check&quot;, &quot;depois_de&quot;: 22, &quot;sai&quot;: 27.9,
+ &quot;itens&quot;: [{&quot;texto&quot;: &quot;Espaço&quot;, &quot;em&quot;: &quot;espaço&quot;}, {&quot;texto&quot;: &quot;Estoque&quot;, &quot;em&quot;: &quot;estoque&quot;}, {&quot;texto&quot;: &quot;Frete&quot;, &quot;em&quot;: &quot;frete&quot;}]}</code></pre>
+<pre><code>&lt;div class=&quot;lista&quot; id=&quot;sem&quot; style=&quot;left:150px;top:326px;width:780px&quot;&gt;
+  &lt;div class=&quot;tit&quot; style=&quot;font-size:44px;margin-bottom:12px&quot;&gt;Sem &lt;b&gt;custo&lt;/b&gt; de&lt;/div&gt;
+  &lt;div class=&quot;linha&quot; id=&quot;sem-l0&quot; style=&quot;height:110px&quot;&gt;&lt;span class=&quot;txt&quot; style=&quot;font-size:44px&quot;&gt;Espaço&lt;/span&gt;
+    &lt;span class=&quot;marca ok&quot; id=&quot;sem-m0&quot;&gt;&lt;svg viewBox=&quot;0 0 40 40&quot;&gt;&lt;path pathLength=&quot;1&quot; d=&quot;M8 21 L17 30 L33 11&quot;/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;!-- ...uma .linha por item... --&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>.linha{position:relative;display:flex;align-items:center;gap:20px;border-top:3px dashed #e6ddf8;opacity:0}
+.marca{margin-left:auto;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:0;flex:none}
+.marca.ok{background:#2e9e5b} .marca.x{background:#e5484d}
+.marca path{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.risco{position:absolute;left:-8px;right:-8px;top:50%;height:8px;margin-top:-4px;border-radius:4px;background:#e5484d;opacity:0}</code></pre>
+<pre><code>tl.fromTo(&quot;#sem&quot;,{opacity:0,y:64},{opacity:1,y:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},23.625);
+// por item: linha desliza na palavra, a marca bate 0,25 s depois e o traço se desenha
+tl.fromTo(&quot;#sem-l0&quot;,{opacity:0,x:-40},{opacity:1,x:0,duration:0.3,ease:&quot;back.out(2)&quot;,immediateRender:false},23.975);
+// a bolinha bate: cai acelerando e se abre do meio para fora (clip-path circle), sem escala
+tl.fromTo(&quot;#sem-m0&quot;,{opacity:0,y:-26,clipPath:&quot;circle(20% at 50% 50%)&quot;},{opacity:1,y:0,clipPath:&quot;circle(71% at 50% 50%)&quot;,duration:0.18,ease:&quot;power4.in&quot;,immediateRender:false},24.225);
+tl.fromTo(&quot;#sem-m0 path&quot;,{strokeDashoffset:1},{strokeDashoffset:0,duration:0.25,ease:&quot;power2.out&quot;,immediateRender:false},24.275);
+// com &quot;marca&quot;: &quot;x&quot;, também o risco crescendo da esquerda:
+// tl.fromTo(&quot;#sem-r0&quot;,{opacity:1,clipPath:&quot;inset(0% 100% 0% 0%)&quot;},{clipPath:&quot;inset(0% 0% 0% 0%)&quot;,duration:0.22,ease:&quot;power2.out&quot;,immediateRender:false},24.275);
+tl.to(&quot;#sem&quot;,{opacity:0,y:-28,duration:0.25,ease:&quot;power3.in&quot;,immediateRender:false},27.65);</code></pre>
+<p>Som: <code>pop</code> no cartão; <code>tique</code> (ou <code>risco</code>) em cada marca. <code>pathLength=&quot;1&quot;</code> no path deixa o traço de 0 a 1 sem medir o comprimento. Item cuja palavra cai depois da saída sai da lista, com aviso.</p>
+<h2 id="4-passo-a-passo-passo_a_passo">4. Passo a passo (<code>passo_a_passo</code>)</h2>
+<p><strong>Quando:</strong> a pessoa descreve etapas em ordem (&quot;copiei, colei, ativei&quot;). Caixas numeradas uma embaixo da outra, seta se desenhando entre elas, e um carimbo final opcional (&quot;PRONTO!&quot;).</p>
+<pre><code>{&quot;id&quot;: &quot;passos&quot;, &quot;tipo&quot;: &quot;passo_a_passo&quot;, &quot;depois_de&quot;: 28,
+ &quot;passos&quot;: [{&quot;texto&quot;: &quot;Você posta&quot;, &quot;em&quot;: &quot;preocupar&quot;}, {&quot;texto&quot;: &quot;Cliente compra&quot;, &quot;em&quot;: &quot;entregar&quot;}, {&quot;texto&quot;: &quot;Recebe na hora&quot;, &quot;em&quot;: &quot;recebe&quot;}],
+ &quot;final&quot;: {&quot;texto&quot;: &quot;PRONTO!&quot;, &quot;em&quot;: &quot;automática&quot;}}</code></pre>
+<pre><code>&lt;div id=&quot;passos&quot;&gt;
+  &lt;div class=&quot;passo&quot; id=&quot;passos-p0&quot; style=&quot;left:240px;top:321px;width:600px;height:118px&quot;&gt;&lt;span class=&quot;n&quot;&gt;1&lt;/span&gt;&lt;b style=&quot;font-size:48px&quot;&gt;Você posta&lt;/b&gt;&lt;/div&gt;
+  &lt;svg class=&quot;seta&quot; id=&quot;passos-s1&quot; style=&quot;left:520px;top:439px;width:40px;height:52px&quot; viewBox=&quot;0 0 40 52&quot;&gt;&lt;path pathLength=&quot;1&quot; d=&quot;M20 4 L20 44 M9 33 L20 46 L31 33&quot;/&gt;&lt;/svg&gt;
+  &lt;div class=&quot;passo&quot; id=&quot;passos-p1&quot; ...&gt;...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>tl.fromTo(&quot;#passos-p0&quot;,{opacity:0,x:-60},{opacity:1,x:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},29.375);
+tl.fromTo(&quot;#passos-s1&quot;,{opacity:0},{opacity:1,duration:0.05,immediateRender:false},30.005);
+tl.fromTo(&quot;#passos-s1 path&quot;,{strokeDashoffset:1},{strokeDashoffset:0,duration:0.3,immediateRender:false},30.005);   // seta antes do passo
+tl.fromTo(&quot;#passos-p1&quot;,{opacity:0,x:-60},{opacity:1,x:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},30.355);
+tl.to(&quot;#passos &gt; *&quot;,{opacity:0,y:-20,duration:0.2,stagger:0.03,ease:&quot;power3.in&quot;,immediateRender:false},31.9);</code></pre>
+<p>Som: <code>clique</code> em cada passo, <code>impacto</code> no carimbo final.</p>
+<h2 id="5-número-contando-contador">5. Número contando (<code>contador</code>)</h2>
+<p><strong>Quando:</strong> a fala dá um número que importa: quantidade (&quot;3 formatos&quot;, &quot;40 produtos&quot;), tempo (&quot;30 dias&quot;), preço.</p>
+<pre><code>{&quot;id&quot;: &quot;cont&quot;, &quot;tipo&quot;: &quot;contador&quot;, &quot;valor_inicial&quot;: 0, &quot;valor_final&quot;: 3, &quot;sufixo&quot;: &quot; formatos&quot;,
+ &quot;rotulo&quot;: &quot;feitos pela IA&quot;, &quot;em&quot;: &quot;e-books&quot;, &quot;sai&quot;: 45.8, &quot;duracao&quot;: 0.9, &quot;casas&quot;: 0}</code></pre>
+<pre><code>&lt;div class=&quot;contador&quot; id=&quot;cont&quot; style=&quot;left:286px;top:394px;width:507px;height:250px&quot;&gt;
+  &lt;div class=&quot;num&quot; style=&quot;font-size:120px&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span id=&quot;cont-v&quot;&gt;&amp;#8203;0&lt;/span&gt;&lt;i&gt; formatos&lt;/i&gt;&lt;/div&gt;
+  &lt;div class=&quot;rot&quot;&gt;feitos pela IA&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>tl.fromTo(&quot;#cont&quot;,{opacity:0,y:60},{opacity:1,y:0,duration:0.35,ease:&quot;back.out(2)&quot;,immediateRender:false},43.395);
+// um valor por quadro (dados + laço): o seek em qualquer quadro mostra o número certo
+for (const [t, p] of [[43.6,{textContent:&quot;​0&quot;}],[43.633,{textContent:&quot;​0&quot;}],[43.666,{textContent:&quot;​1&quot;}] /* ... */]) tl.set(&quot;#cont-v&quot;, p, t);
+tl.fromTo(&quot;#cont&quot;,{y:0},{keyframes:[{y:-14,duration:0.12,ease:&quot;power2.out&quot;},{y:0,duration:0.25,ease:&quot;power2.in&quot;}],immediateRender:false},44.495);   // pousa: um pulinho</code></pre>
+<p>O valor sobe com <code>1 - (1 - u)^3</code> (rápido no começo, assenta no fim), formatado em pt-BR (1.250,5). Som: <code>contagem</code> no começo e <code>impacto</code> quando pousa. O texto nasce com o valor inicial no HTML e com o espaço de largura zero na frente (pegadinhas 2 e 3).</p>
+<h2 id="6-notificação-no-celular-notificacao">6. Notificação no celular (<code>notificacao</code>)</h2>
+<p><strong>Quando:</strong> a fala conta que vendas ou mensagens chegam (&quot;as vendas começam a cair&quot;). Um celular sobe e as notificações caem uma por palavra (&quot;Nova venda&quot;, &quot;Pedido aprovado&quot;). Peça grande (400 x 700): moldura.</p>
+<pre><code>{&quot;id&quot;: &quot;cel&quot;, &quot;tipo&quot;: &quot;notificacao&quot;, &quot;titulo&quot;: &quot;Hoje&quot;, &quot;depois_de&quot;: 33, &quot;sai&quot;: 40.3,
+ &quot;notas&quot;: [{&quot;texto&quot;: &quot;Nova venda&quot;, &quot;em&quot;: &quot;custo&quot;}, {&quot;texto&quot;: &quot;Nova venda&quot;, &quot;em&quot;: &quot;produção&quot;}]}</code></pre>
+<pre><code>&lt;div class=&quot;cel&quot; id=&quot;cel&quot; style=&quot;left:340px;top:237px;width:400px;height:700px&quot;&gt;&lt;div class=&quot;tela&quot;&gt;&lt;div class=&quot;hoje&quot;&gt;Hoje&lt;/div&gt;
+  &lt;div class=&quot;nt&quot; id=&quot;cel-n0&quot;&gt;&lt;span class=&quot;ic&quot;&gt;(sacola em svg)&lt;/span&gt;&lt;b&gt;Nova venda&lt;/b&gt;&lt;span class=&quot;ok&quot;&gt;(check em svg)&lt;/span&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>tl.fromTo(&quot;#cel&quot;,{opacity:0,y:120},{opacity:1,y:0,duration:0.5,ease:&quot;back.out(1.5)&quot;,immediateRender:false},33.925);
+tl.fromTo(&quot;#cel-n0&quot;,{opacity:0,y:-80},{opacity:1,y:0,duration:0.3,ease:&quot;back.out(2)&quot;,immediateRender:false},34.425);
+tl.to(&quot;#cel&quot;,{opacity:0,y:60,duration:0.3,ease:&quot;power3.in&quot;,immediateRender:false},40.0);</code></pre>
+<p>Som: <code>whoosh</code> quando o celular sobe, <code>ding</code> na primeira notificação (chave), <code>pop</code> nas outras.</p>
+<h2 id="7-foto-em-polaroide-polaroide">7. Foto em polaroide (<code>polaroide</code>)</h2>
+<p><strong>Quando:</strong> a pessoa cita algo real dela (&quot;meu carro&quot;, &quot;minhas viagens&quot;, &quot;meu produto&quot;). Só foto VERDADEIRA da pessoa, copiada para <code>assets/</code>. Nada de foto de banco fingindo ser dela. Uma ou duas fotos.</p>
+<pre><code>{&quot;id&quot;: &quot;fotos&quot;, &quot;tipo&quot;: &quot;polaroide&quot;, &quot;sai&quot;: 52.2,
+ &quot;fotos&quot;: [{&quot;arquivo&quot;: &quot;assets/carro.jpg&quot;, &quot;legenda&quot;: &quot;meu carro&quot;, &quot;em&quot;: &quot;carro&quot;, &quot;foco&quot;: &quot;50% 72%&quot;},
+           {&quot;arquivo&quot;: &quot;assets/viagem.jpg&quot;, &quot;legenda&quot;: &quot;minhas viagens&quot;, &quot;em&quot;: &quot;viagem&quot;}]}</code></pre>
+<p><code>foco</code> é o <code>object-position</code> da foto (onde fica o assunto dentro do quadrado).</p>
+<pre><code>&lt;div class=&quot;pola&quot; id=&quot;fotos-f0&quot; style=&quot;left:150px;top:335px;width:330px;height:420px;padding:16px 16px 0&quot;&gt;
+  &lt;img src=&quot;assets/carro.jpg&quot; alt=&quot;&quot; style=&quot;width:298px;height:330px;object-position:50% 72%&quot;/&gt;&lt;span style=&quot;font-size:46px;line-height:67px&quot;&gt;meu carro&lt;/span&gt;&lt;/div&gt;</code></pre>
+<pre><code>// cai girando e assenta torta: -6° a primeira, +5° a segunda
+tl.fromTo(&quot;#fotos-f0&quot;,{opacity:0,y:-120,rotation:-15.6},{opacity:1,y:0,rotation:-6,duration:0.4,ease:&quot;back.out(1.7)&quot;,immediateRender:false},47.095);
+tl.to(&quot;#fotos &gt; .pola&quot;,{opacity:0,y:-40,duration:0.25,stagger:0.05,ease:&quot;power3.in&quot;,immediateRender:false},51.9);</code></pre>
+<p>Som: <code>camera</code> 0,12 s depois de cada foto. Legenda na Caveat (letra de mão).</p>
+<h2 id="8-logo-ou-objeto-preso-na-mão-objeto_na_mao">8. Logo ou objeto preso na mão (<code>objeto_na_mao</code>)</h2>
+<p><strong>Quando:</strong> a pessoa fala de uma coisa e &quot;segura&quot; ela no ar (&quot;posso colocar aqui a logo e ela vai acompanhar&quot;). A imagem (PNG com fundo transparente) nasce na mão e segue a palma quadro a quadro, com um atraso curto de mola. Precisa do rastreio das mãos antes:</p>
+<p><code>uv run --python 3.12 --with mediapipe==0.10.21 --with numpy python ferramentas/rastrear_maos.py --edit &#x27;&lt;EDIT&gt;&#x27; --de 19 --ate 22</code></p>
+<p>Versão fixa: o mediapipe 1.x (que o uv pega sem versão, no Python 3.13) aborta com &quot;Service is unavailable&quot;. A primeira vez o uv baixa o Python 3.12 e o mediapipe, uns minutos: avise a pessoa antes. Depois fica guardado.</p>
+<pre><code>{&quot;id&quot;: &quot;logo&quot;, &quot;tipo&quot;: &quot;objeto_na_mao&quot;, &quot;imagem&quot;: &quot;assets/logo.png&quot;, &quot;mao&quot;: &quot;esquerda_da_imagem&quot;,
+ &quot;em&quot;: 19.2, &quot;sai&quot;: 21.6, &quot;tamanho&quot;: 170, &quot;folga&quot;: 30}</code></pre>
+<p><code>mao</code>: <code>esquerda_da_imagem</code>, <code>direita_da_imagem</code> ou <code>qualquer</code> (o lado é o da IMAGEM; o rótulo Left/Right do MediaPipe engana). O objeto fica <code>folga</code> px acima dos nós dos dedos (a palma costuma encostar na borda de baixo). Use em tela cheia, dentro de uma tomada só (o rastreio recomeça em cada corte).</p>
+<pre><code>&lt;div class=&quot;namao&quot; id=&quot;logo&quot;&gt;&lt;div class=&quot;pop&quot; id=&quot;logo-p&quot; style=&quot;left:-85px;top:-85px;width:170px;height:170px&quot;&gt;&lt;img src=&quot;assets/logo.png&quot; alt=&quot;&quot;/&gt;&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>// posição por quadro: mola (frequência 3,4 Hz, amortecimento 0,45) calculada no build a partir da palma; inclina com a velocidade
+for (const [t, p] of [[19.2,{x:622.7,y:930.5,rotation:0}],[19.233,{x:620.9,y:930.6,rotation:0.53}] /* ... */]) tl.set(&quot;#logo&quot;, p, t);
+// nasce da mão: um círculo que se abre do meio (a sombra cabe no círculo aberto) e sobe um pouco, sem escala
+tl.fromTo(&quot;#logo-p&quot;,{opacity:0,y:24,clipPath:&quot;circle(12% at 50% 50%)&quot;},{opacity:1,y:0,clipPath:&quot;circle(100% at 50% 50%)&quot;,duration:0.4,ease:&quot;back.out(2)&quot;,immediateRender:false},19.2);
+tl.to(&quot;#logo-p&quot;,{opacity:0,clipPath:&quot;circle(12% at 50% 50%)&quot;,duration:0.18,ease:&quot;power2.in&quot;,immediateRender:false},21.42);</code></pre>
+<p>A posição da tela considera o enquadramento da câmera naquele quadro (zoom e deslocamento do <code>#inner</code>). Quadro sem mão segura a última posição (nunca pisca). Som: <code>pop</code> na entrada (chave) e na saída. Só logo que a pessoa tem direito de usar (a dela, ou a de uma ferramenta citada, sem parecer anúncio da marca).</p>
+<h2 id="9-painel-editando-ao-vivo-com-timecode-hud">9. Painel &quot;editando ao vivo&quot; com timecode (<code>hud</code>)</h2>
+<p><strong>Quando:</strong> vídeo que mostra o próprio processo (a IA editando, um bastidor com etapas). Pílula escura à esquerda com bolinha vermelha piscando, &quot;EDITANDO AO VIVO&quot; e o timecode do quadro (MM:SS:QQ); pílula à direita com a etapa (&quot;01 CORTES&quot;). No fim pode virar &quot;EDIÇÃO CONCLUÍDA&quot; com a bolinha verde.</p>
+<pre><code>{&quot;id&quot;: &quot;hud&quot;, &quot;tipo&quot;: &quot;hud&quot;, &quot;em&quot;: 0.3, &quot;sai&quot;: 9.9, &quot;concluido_em&quot;: 9.3, &quot;tamanho&quot;: 1.4, &quot;topo&quot;: 240,
+ &quot;secoes&quot;: [{&quot;em&quot;: 0.4, &quot;nome&quot;: &quot;01 GANCHO&quot;}, {&quot;em&quot;: &quot;migalhas&quot;, &quot;nome&quot;: &quot;02 IMPACTO&quot;}]}</code></pre>
+<p><code>tamanho</code> multiplica a pílula inteira (1 = 52 px de altura com letra de 21 px; 1,4 lê bem no celular, onde o tamanho 1 é o menor texto do vídeo). <code>topo</code> é o y da pílula (padrão 160 no 9:16, 40 no 16:9).</p>
+<pre><code>&lt;div id=&quot;hud&quot;&gt;&lt;div class=&quot;pill l&quot;&gt;&lt;i id=&quot;hud-dot&quot;&gt;&lt;/i&gt;&lt;b id=&quot;hud-state&quot;&gt;Editando ao vivo&lt;/b&gt;&lt;span id=&quot;hud-tc&quot;&gt;00:00:00&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;pill r&quot; id=&quot;hud-r&quot;&gt;&lt;span id=&quot;hud-n&quot;&gt;&amp;#8203;01&lt;/span&gt;&lt;b id=&quot;hud-name&quot;&gt;GANCHO&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>#hud .pill{position:absolute;top:0;height:52px;border-radius:26px;background:rgba(11,8,25,.88);border:1.5px solid #49445d;
+  display:flex;align-items:center;font-family:Mono;font-weight:700;font-size:21px;letter-spacing:.13em;text-transform:uppercase;white-space:nowrap}</code></pre>
+<pre><code>tl.fromTo(&quot;#hud-dot&quot;,{opacity:1},{opacity:0.15,duration:0.55,ease:&quot;sine.inOut&quot;,yoyo:true,repeat:15,immediateRender:false},0.3);   // repeat ímpar: termina aceso
+for (const [t, p] of [[0.3,{textContent:&quot;00:00:09&quot;}],[0.333,{textContent:&quot;00:00:10&quot;}] /* ... um por quadro */]) tl.set(&quot;#hud-tc&quot;, p, t);
+tl.set(&quot;#hud-n&quot;,{textContent:&quot;​02&quot;},8.337);          // sem o ​ o GSAP escreve &quot;2&quot;
+tl.set(&quot;#hud-name&quot;,{textContent:&quot;IMPACTO&quot;},8.337);
+// a pílula abre da direita para a esquerda (recorte com a borda redonda)
+tl.fromTo(&quot;#hud-r&quot;,{opacity:0,clipPath:&quot;inset(0% 0% 0% 22% round 36.4px)&quot;},{opacity:1,clipPath:&quot;inset(0% 0% 0% 0% round 36.4px)&quot;,duration:0.16,ease:&quot;power2.out&quot;,immediateRender:false},8.357);
+tl.set(&quot;#hud-state&quot;,{textContent:&quot;Edição concluída&quot;},9.3);
+tl.set(&quot;#hud-dot&quot;,{backgroundColor:&quot;#3bc59d&quot;,boxShadow:&quot;0 0 12px #3bc59d&quot;,opacity:1},9.3);</code></pre>
+<p>Fonte mono em arquivo (<code>assets/fontes/JetBrainsMono.ttf</code>). O painel fica em y 160 de propósito (acima da zona segura, onde o Reels põe o nome do perfil): se a pessoa achar que some ou que está pequeno, use <code>&quot;topo&quot;: 240</code> e <code>&quot;tamanho&quot;: 1.4</code>. Som: <code>clique</code> a cada etapa, <code>sucesso</code> no concluído. Timecode sem <code>repeat: -1</code>: um valor por quadro; no fim parado (<code>segura_fim</code>) ele fica no último quadro do vídeo.</p>
+<h2 id="10-texto-atrás-da-pessoa-atras_da_pessoa-2-5d">10. Texto atrás da pessoa (<code>atras_da_pessoa</code>, 2,5D)</h2>
+<p><strong>Quando:</strong> uma palavra forte que merece presença em volta da pessoa, num momento de ênfase (&quot;O FIM&quot;, &quot;EDITOU&quot;, &quot;GRÁTIS&quot;): a palavra fica grande atrás dela, a cabeça passa na frente da parte de baixo das letras e a palavra desliza devagar de lado (paralaxe leve). É composição em planos, 2,5D (vídeo de fundo, texto, pessoa recortada na frente), não 3D. Uma palavra por vez, curta (até uns 10 letras), só em tela cheia, e o vídeo volta ao normal depois dela.</p>
+<p><strong>Antes:</strong> o recorte da pessoa daquele trecho, aprovado num teste de uns 5 s (cabelo, mãos, borda): <code>python3 ferramentas/pessoa_recortada.py --edit &#x27;&lt;EDIT&gt;&#x27; --de 5.5 --ate 9.5</code>. Sem recorte, ou com o recorte de outro trecho, o build para com o comando certo.</p>
+<pre><code>{&quot;id&quot;: &quot;editou&quot;, &quot;tipo&quot;: &quot;atras_da_pessoa&quot;, &quot;texto&quot;: &quot;EDITOU&quot;, &quot;em&quot;: &quot;editou&quot;, &quot;sai&quot;: &quot;foi&quot;, &quot;sai_depois_de&quot;: 7.5}</code></pre>
+<p>Campos: <code>texto</code> (<code>*parte*</code> sai na cor de destaque), <code>em</code>, <code>sai</code>, <code>altura</code> (<code>cabeca</code>, o padrão; <code>topo</code>; ou o topo do texto em pixels), <code>tamanho</code> (px; padrão: a maior que cabe na zona segura, até 16% do lado maior do quadro), <code>cor</code> (padrão: o papel do estilo), <code>paralaxe</code> (1; 0 desliga), <code>caixa_alta</code> (true), <code>recorte</code> (<code>assets/pessoa.webm</code>; use outro arquivo, com <code>--saida</code>, quando o vídeo tem tela verde em outro trecho), <code>esconde_legenda</code>, <code>nome</code>, <code>frente</code> e <code>fundo_anda</code> (os dois abaixo).</p>
+<p><strong>Terceiro plano (<code>&quot;frente&quot;</code>).</strong> Uma imagem do projeto na frente da pessoa, para o 2,5D ter os três planos: fundo, pessoa com a palavra atrás, objeto na frente.</p>
+<pre><code>{&quot;id&quot;: &quot;editou&quot;, &quot;tipo&quot;: &quot;atras_da_pessoa&quot;, &quot;texto&quot;: &quot;EDITOU&quot;, &quot;em&quot;: &quot;editou&quot;, &quot;sai&quot;: 7.0,
+ &quot;frente&quot;: {&quot;imagem&quot;: &quot;assets/tesoura.png&quot;, &quot;em&quot;: &quot;não&quot;}}</code></pre>
+<p><code>frente</code> aceita só o caminho (<code>&quot;assets/tesoura.png&quot;</code>) ou <code>{&quot;imagem&quot;, &quot;em&quot;, &quot;sai&quot;, &quot;lado&quot;, &quot;tamanho&quot;, &quot;onde&quot;}</code>. Ela entra depois da palavra (padrão 0,35 s depois; nunca antes de 0,2 s: um elemento por vez), num canto de baixo, do lado oposto ao rosto (<code>&quot;lado&quot;: &quot;esquerda&quot;</code> ou <code>&quot;direita&quot;</code> escolhe), com 26% do lado menor da tela de largura (<code>tamanho</code> em px), e sai com a palavra. PNG com fundo transparente; jpg aparece como retângulo e o build avisa. O build também avisa quando ela passa na frente do rosto, e a legenda desvia dela. Fica numa sub-composição própria por cima de tudo (faixa &quot;Frente · tesoura.png&quot;):</p>
+<pre><code>&lt;div class=&quot;frente&quot; id=&quot;editou-frente&quot; style=&quot;left:659px;top:1249px;width:281px;height:281px&quot;&gt;
+  &lt;div class=&quot;fr2&quot; id=&quot;editou-frente-in&quot;&gt;&lt;img src=&quot;assets/tesoura.png&quot; alt=&quot;&quot;/&gt;&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>// entra com um pulo; a caixa de fora anda mais que a palavra (±40 px contra ±18), sem escala
+tl.fromTo(&quot;#editou-frente-in&quot;,{opacity:0,y:110},{opacity:1,y:0,duration:0.4,ease:&quot;back.out(1.6)&quot;,immediateRender:false},0);
+tl.fromTo(&quot;#editou-frente&quot;,{x:-40,y:8},{x:40,y:-8,duration:0.717,ease:&quot;none&quot;,immediateRender:false},0);</code></pre>
+<p><strong>O fundo anda um pouco (<code>&quot;fundo_anda&quot;</code>, ligado por padrão).</strong> Cada plano tem o seu deslocamento: o fundo menos, a palavra mais, a frente mais ainda. O fundo é a gravação, e a pessoa recortada sai do mesmo vídeo: os dois andam juntos (se só um andasse, apareceria a borda dupla). O build põe o <code>#inner</code> e o <code>#innerp</code> cada um dentro de uma caixa <code>.plfundo</code> e mexe nas duas com o mesmo tween, na timeline principal:</p>
+<pre><code>tl.fromTo(&quot;.plfundo&quot;,{x:0,scale:1},{x:6,scale:1.015,duration:1.487,ease:&quot;sine.inOut&quot;,immediateRender:false},5.48);
+tl.set(&quot;.plfundo&quot;,{x:0,scale:1},7.067);   // volta ao normal: no corte, seco; sem corte perto, em 0,5 s</code></pre>
+<p>A aproximação de 1,5% nunca mostra borda (o vídeo cresce a partir do meio). <code>&quot;fundo_anda&quot;: false</code> deixa o fundo parado; dois textos atrás da pessoa ao mesmo tempo: só o primeiro mexe no fundo (o build avisa).</p>
+<p>O <code>build.py</code> põe o texto numa sub-composição entre o vídeo e a pessoa, e a pessoa recortada numa segunda câmera (<code>#innerp</code>) que recebe o mesmo enquadramento do vídeo (a classe <code>.camera</code> anda junto em todos os cortes):</p>
+<pre><code>&lt;div id=&quot;frame&quot;&gt;
+  &lt;div id=&quot;inner&quot; class=&quot;camera&quot;&gt;&lt;video id=&quot;cam&quot; ...&gt;&lt;/video&gt;&lt;/div&gt;
+  &lt;div id=&quot;atras&quot;&gt;
+    &lt;div id=&quot;faixa-editou&quot; class=&quot;faixa&quot; data-composition-id=&quot;peca-editou&quot; data-composition-src=&quot;compositions/editou.html&quot;
+         data-start=&quot;1.14&quot; data-duration=&quot;1.84&quot; data-track-index=&quot;10&quot; data-timeline-label=&quot;Texto atrás · EDITOU&quot; ...&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div id=&quot;innerp&quot; class=&quot;camera&quot;&gt;
+    &lt;video id=&quot;pa-editou&quot; class=&quot;pessoa-atras&quot; src=&quot;assets/pessoa.webm&quot; muted playsinline data-start=&quot;1.04&quot; data-duration=&quot;2.04&quot;
+           data-media-start=&quot;0.54&quot; data-track-index=&quot;40&quot; data-timeline-label=&quot;Pessoa recortada · EDITOU&quot;&gt;&lt;/video&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>&lt;!-- compositions/editou.html: uma letra por span, o acento junto da letra --&gt;
+&lt;div class=&quot;atras-txt&quot; id=&quot;editou&quot; style=&quot;left:140px;top:324px;width:800px;height:171px;font-size:171px;color:#fffdfd&quot;&gt;
+  &lt;span class=&quot;atl&quot; id=&quot;editou-l0&quot;&gt;E&lt;/span&gt;&lt;span class=&quot;atl&quot; id=&quot;editou-l1&quot;&gt;D&lt;/span&gt;...&lt;/div&gt;</code></pre>
+<pre><code>.atras-txt{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:900;line-height:1;
+  white-space:nowrap;letter-spacing:-.01em;text-shadow:0 14px 40px rgba(0,0,0,.28)}
+.atras-txt .atl{display:inline-block;opacity:0}
+.atras-txt .atl.d{color:#665080}</code></pre>
+<pre><code>// letras sobem uma a uma na palavra falada
+tl.fromTo(&quot;#editou .atl&quot;,{opacity:0,yPercent:70},{opacity:1,yPercent:0,duration:0.45,ease:&quot;power3.out&quot;,stagger:0.05,immediateRender:false},0);
+// paralaxe: a palavra desliza de lado enquanto a pessoa fica parada na frente (sem escala)
+tl.fromTo(&quot;#editou&quot;,{x:-18,y:6},{x:18,y:-6,duration:1.74,ease:&quot;none&quot;,immediateRender:false},0);
+tl.to(&quot;#editou .atl&quot;,{opacity:0,yPercent:-35,duration:0.28,ease:&quot;power2.in&quot;,stagger:0.02,immediateRender:false},1.36);</code></pre>
+<ul>
+<li><strong>Onde:</strong> centrado na cabeça e com o meio das letras no topo da cabeça, medido no próprio recorte</li>
+</ul>
+<p>(<code>top_median</code> e <code>head_cx</code> do <code>pessoa.json</code>, por tomada). A cabeça esconde só a parte de baixo do miolo da palavra; a metade de cima continua à vista.</p>
+<ul>
+<li><strong>Legível:</strong> o build avisa quando o rosto medido (ou o corpo, abaixo do queixo) cobre mais de uns 40% da</li>
+</ul>
+<p>largura das letras, contando só a letra que fica mais da metade atrás da pessoa. Suba o texto (<code>&quot;altura&quot;: &quot;topo&quot;</code>), use uma palavra mais comprida ou outro trecho.</p>
+<ul>
+<li><strong>Tempo:</strong> a pessoa recortada entra 0,1 s antes da primeira letra e sai 0,1 s depois da última, sempre dentro</li>
+</ul>
+<p>do trecho que o recorte cobre.</p>
+<ul>
+<li><strong>Conferir:</strong> amostra de uns 5 s com a palavra chegando, a pessoa se mexendo e a palavra saindo; olhe a borda</li>
+</ul>
+<p>do cabelo e a palavra no arquivo renderizado.</p>
+<p>Som: <code>whoosh</code> na entrada; <code>pop</code> na frente.</p>
+<h2 id="11-cartão-final-com-botão-cartao_final">11. Cartão final com botão (<code>cartao_final</code>)</h2>
+<p><strong>Quando:</strong> sempre que o vídeo termina com chamada (anúncio). Entra no último quadro da fala e fica 1,8 s depois dela: papel do estilo, logo (opcional), título, frase à mão e o botão, que pulsa uma vez. Vai no topo do <code>projeto.json</code>, fora de <code>animacoes</code>, e só aparece no <code>completo</code> (ou numa amostra que chega ao fim).</p>
+<p>Sem chamada, mas com o fim precisando de tempo de leitura (a síntese é a última palavra, o diagrama tem que ficar inteiro uns 2 s, o carimbo acabou de bater): <code>&quot;segura_fim&quot;: 1.2</code> no topo do <code>projeto.json</code>. O último quadro fica parado, a voz já terminou e as peças e cenas continuam até o <code>sai</code> delas. Não deixe silêncio no corte para isso (o corte continua seco). Com os dois ligados, o cartão entra depois do fim parado.</p>
+<pre><code>&quot;cartao_final&quot;: {&quot;ligado&quot;: true, &quot;segundos&quot;: 1.8, &quot;titulo&quot;: &quot;Conheça o Jarvis&quot;, &quot;sub&quot;: &quot;aula gratuita&quot;,
+                 &quot;botao&quot;: &quot;Toque em Saiba Mais&quot;, &quot;logo&quot;: &quot;assets/logo.png&quot;}</code></pre>
+<pre><code>&lt;div id=&quot;fim&quot;&gt;&lt;div class=&quot;logo&quot; id=&quot;fim-logo&quot; style=&quot;background-image:url(assets/logo.png);left:260px;top:523px;width:560px;height:300px&quot;&gt;&lt;/div&gt;
+  &lt;div class=&quot;tit&quot; id=&quot;fim-tit&quot; style=&quot;top:883px;font-size:66px&quot;&gt;Conheça o Jarvis&lt;/div&gt;
+  &lt;div class=&quot;sub&quot; id=&quot;fim-sub&quot; style=&quot;top:973px;font-size:64px&quot;&gt;aula gratuita&lt;/div&gt;
+  &lt;div class=&quot;bt&quot; id=&quot;fim-bt&quot; style=&quot;left:190px;top:1093px;width:700px;height:140px;font-size:52px&quot;&gt;Toque em Saiba Mais&lt;/div&gt;&lt;/div&gt;</code></pre>
+<pre><code>tl.fromTo(&quot;#fim&quot;,{opacity:0},{opacity:1,duration:0.25,immediateRender:false},53.733);          // 0,1 s antes do fim da fala
+tl.fromTo(&quot;#fim-bt&quot;,{opacity:0,y:30},{opacity:1,y:0,duration:0.4,ease:&quot;back.out(2)&quot;,immediateRender:false},54.183);
+tl.fromTo(&quot;#fim-bt&quot;,{y:0},{keyframes:[{y:-12,duration:0.3,ease:&quot;power2.out&quot;},{y:0,duration:0.4,ease:&quot;power2.in&quot;}],immediateRender:false},54.733);   // pulsa: um pulinho</code></pre>
+<p>A logo vai como fundo de uma <code>div</code> (a mesma imagem em dois <code>&lt;img&gt;</code> sem tempo faz o lint avisar de mídia duplicada). O botão diz o mesmo que o botão do anúncio. Som: <code>whoosh</code> na entrada, <code>pop</code> no botão.</p>
+<h2 id="12-lettering-com-ordem-de-leitura-lettering">12. Lettering com ordem de leitura (<code>lettering</code>)</h2>
+<p><strong>Quando:</strong> a fala tem uma a quatro expressões que mudam o jeito de entender o vídeo e merecem ficar grandes na tela, com um peso para cada papel (<code>references/lettering.md</code>: o que escrever, os três papéis, o estilo aprovado). A peça cuida da ordem, do tempo, do encaixe e da animação; quem escolhe o texto e o momento é você.</p>
+<pre><code>{&quot;id&quot;: &quot;melhor&quot;, &quot;tipo&quot;: &quot;lettering&quot;, &quot;principal&quot;: &quot;Ficou com a *melhor*&quot;, &quot;apoio&quot;: &quot;sem regravar nada&quot;,
+ &quot;chamada&quot;: &quot;Veja o resultado&quot;, &quot;em&quot;: &quot;ficou&quot;, &quot;sai&quot;: 21.2, &quot;posicao&quot;: &quot;topo&quot;, &quot;estilo&quot;: &quot;bloco&quot;}</code></pre>
+<table><tbody>
+<tr><td>campo</td><td>o que é</td></tr>
+<tr><td><code>principal</code></td><td>o texto que manda (obrigatório). <code>*parte*</code> sai na cor de destaque. Até 3 palavras grandes por vez; de 4 a 6 viram dois momentos; mais de 6 é erro</td></tr>
+<tr><td><code>apoio</code></td><td>opcional: o complemento curto, com metade do tamanho, peso 800, palavra por palavra</td></tr>
+<tr><td><code>chamada</code></td><td>opcional: a pílula do convite, por último</td></tr>
+<tr><td><code>em</code>, <code>sai</code></td><td>palavra ou segundo, como nas outras peças (<code>depois_de</code>, <code>sai_depois_de</code>). <code>sai</code> no fim do corte: fica até o último quadro</td></tr>
+<tr><td><code>antecipa</code></td><td>quanto cada palavra pode aparecer antes de ser dita: padrão 0,05 s, no máximo 0,15</td></tr>
+<tr><td><code>posicao</code></td><td><code>topo</code>, <code>meio</code> ou <code>base</code>. Sem ela, o build tenta topo, base e meio, nessa ordem, e fica com a primeira que não cobre o rosto. Na moldura vai na área livre</td></tr>
+<tr><td><code>estilo</code></td><td><code>bloco</code> (Montserrat 900 em caixa alta, branca com contorno forte e o destaque na cor base do estilo) ou <code>manuscrito</code> (Caveat 700 à mão, destaque amarelo)</td></tr>
+<tr><td><code>apoio_em</code>, <code>chamada_em</code></td><td>opcionais: a palavra de cada um. Nunca antes do elemento de cima terminar de chegar (o build empurra e avisa)</td></tr>
+<tr><td><code>tamanho</code></td><td>teto da letra do principal em px (padrão 13% do lado menor no bloco, 16% no manuscrito)</td></tr>
+<tr><td><code>caixa_alta</code>, <code>esconde_legenda</code></td><td>padrão: caixa alta no bloco; a legenda some no trecho (<code>false</code> mantém tudo)</td></tr>
+<tr><td><code>legenda_junto</code></td><td>a legenda continua, mas sem as palavras que a peça escreve grande naquele instante. Padrão: <code>true</code> com a legenda <code>discreta</code>, <code>false</code> com a <code>padrao</code> (letra grande em cima e legenda grande embaixo brigam)</td></tr>
+</tbody></table>
+<p>O que o build faz, sem você escrever nada:</p>
+<ul>
+<li><strong>Ordem de leitura.</strong> O principal chega primeiro e é o maior, o mais pesado e o de mais contraste. O apoio só</li>
+</ul>
+<p>começa 0,12 s depois de o principal terminar de chegar; a chamada, por último. No <code>bloco</code>, a batida (a linha dá um pulinho para cima, 7% da letra, e volta) marca o fim da chegada do principal.</p>
+<ul>
+<li><strong>Tempo da fala, palavra por palavra.</strong> Cada palavra do principal é procurada na fala, em ordem, a partir do</li>
+</ul>
+<p><code>em</code> (a muleta que o texto cortou pode ficar no meio), e entra na hora em que é dita, antecipando no máximo o <code>antecipa</code> (0,15 s): o começo medido na onda quando existe o <code>palavras_onda.json</code> (o Whisper adianta até 0,3 s; sem o arquivo, o build avisa). As letras dela aparecem dentro do tempo em que ela é dita (0,1 a 0,3 s). O apoio também, palavra por palavra, nunca antes de o principal terminar de chegar. Palavra que não está na fala (texto encurtado) vem logo depois da anterior. O que precisa aparecer junto (número com a unidade, a negação com a palavra de antes) aparece na hora da última delas: nada antes de ser dito.</p>
+<ul>
+<li><strong>Letra por letra montada no lugar.</strong> Cada letra é um grafema (o acento junto: &quot;NÃO&quot; são três letras, N, Ã e O).</li>
+</ul>
+<p>A linha inteira já está no HTML, com as letras invisíveis, na posição final: nada se recentraliza enquanto aparece. O espaço entre palavras é margem em px (o HyperFrames joga fora o texto que é só espaço).</p>
+<ul>
+<li><strong>Nenhum quadro muda o sentido.</strong> Número aparece inteiro, junto com &quot;R$&quot;, &quot;mil&quot;, &quot;%&quot; (nunca &quot;R$ 1&quot; antes de</li>
+</ul>
+<p>&quot;R$ 1.000&quot;). A negação que não tem outra antes dela aparece junto com a palavra de antes (&quot;PRECISA NÃO&quot; nunca mostra &quot;PRECISA&quot; sozinho); depois de um &quot;não&quot;, a frase já é negativa e o resto vem letra por letra.</p>
+<ul>
+<li><strong>Encaixe por procedimento.</strong> A largura é medida com a fonte de verdade, no peso usado</li>
+</ul>
+<p>(<code>assets/fontes/larguras.json</code>). A ordem: 1 a 3 linhas quebrando por sentido (nunca artigo ou preposição longe do nome, número longe da unidade, &quot;não&quot; longe do verbo); mais de 3 palavras viram dois momentos (duas telas: o primeiro sai inteiro antes de o segundo entrar, na palavra dele); a letra só diminui por último, até caber numa área livre sem cobrir o rosto. Abaixo da legenda mais 12 px (72 px no 9:16) não é lettering: erro com o que encurtar.</p>
+<ul>
+<li><strong>Fonte carregada antes de medir.</strong> Na página, a timeline da peça é montada depois do <code>document.fonts.ready</code> e</li>
+</ul>
+<p>registrada no fim; antes disso, cada linha é medida no navegador e, se passar da largura, a letra desce o que falta.</p>
+<ul>
+<li><strong>Legenda fora, ou junto.</strong> A legenda some do <code>em</code> ao <code>sai</code>. Com <code>legenda_junto</code> (o padrão com a legenda</li>
+</ul>
+<p><code>discreta</code>), só as palavras que a peça escreve grande saem da legenda; o resto da fala continua legendado ali (sem isso, uns 30% da fala ficavam sem texto na tela). Se a peça não acha nem metade do principal na fala, a legenda sai do trecho inteiro, com aviso.</p>
+<ul>
+<li><strong>Tempo de leitura.</strong> Depois de tudo completo, pelo menos 1 s até 4 palavras e mais 0,3 s por palavra: menos</li>
+</ul>
+<p>que isso vira aviso. Quando a próxima expressão entra logo depois (fala rápida), atrasar o <code>sai</code> não resolve e o aviso diz para tirar uma expressão ou juntar esta com a próxima numa peça só (a segunda vira o apoio). Cada expressão ocupa uns 2 s (chegar, 1 s de leitura e sair): em 10 s de fala rápida cabem 3.</p>
+<ul>
+<li><strong>Até o último quadro.</strong> Com o <code>sai</code> no fim do corte (até 0,25 s antes), a peça não tem saída: fica legível até o</li>
+</ul>
+<p>último quadro do vídeo, também no quadro parado do <code>segura_fim</code>.</p>
+<ul>
+<li><strong>Tamanho da letra.</strong> A linha <code>nota:</code> do build diz a letra usada e por que não foi maior (a largura da área ou o</li>
+</ul>
+<p>rosto). O <code>tamanho</code> é só o teto.</p>
+<pre><code>&lt;!-- compositions/errei.html: uma linha por div, uma palavra por .lt-w, uma letra por .lt-u (invisível até a vez dela) --&gt;
+&lt;div class=&quot;lt-m&quot; id=&quot;errei-m0&quot;&gt;
+  &lt;div class=&quot;lt-l lt-p&quot; id=&quot;errei-m0l0&quot; style=&quot;left:164px;top:1115px;width:752px;height:109px;line-height:109px;
+       font-size:92px;-webkit-text-stroke:8px #352c40&quot;&gt;&lt;span class=&quot;lt-w&quot;&gt;&lt;span class=&quot;lt-u&quot; id=&quot;errei-m0u0&quot;&gt;E&lt;/span&gt;...&lt;/span&gt;&lt;/div&gt;
+  &lt;div class=&quot;lt-l lt-a&quot; id=&quot;errei-al0&quot; ...&gt;&lt;span class=&quot;lt-w&quot;&gt;&lt;span class=&quot;lt-u&quot; id=&quot;errei-a0&quot;&gt;e&lt;/span&gt;&lt;/span&gt;...&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<pre><code>const montar = () =&gt; {
+  ajustar();                                   // mede cada linha com a fonte carregada; passou da largura, a letra desce
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo(&quot;#errei-m0u0&quot;,{opacity:0,yPercent:55},{opacity:1,yPercent:0,duration:0.24,ease:&quot;power3.out&quot;,immediateRender:false},0);
+  // ... uma letra a cada 18 a 50 ms; letras que aparecem juntas (número, negação) vão no mesmo tween: &quot;#x-u3,#x-u4&quot;
+  window.__timelines[&quot;peca-errei&quot;] = tl;       // registrada só no fim
+};
+document.fonts.ready.then(montar);</code></pre>
+<p>Som: <code>pop</code> na batida do principal (pequeno, -18; na última peça lettering do vídeo, a conclusão, médio, -15), <code>whoosh</code> na entrada do manuscrito, <code>pop</code> baixo (-20) no pouso do apoio e <code>pop</code> pequeno na chamada. O <code>plano_sfx.py --projeto</code> usa esses níveis.</p>
+<p>---</p>
+<h2 id="pegadinhas-do-hyperframes-e-do-gsap">Pegadinhas do HyperFrames e do GSAP</h2>
+<p>Todas já custaram um render refeito. O <code>build.py</code> já segue; se escrever peça à mão, siga também.</p>
+<ol>
+<li><strong>Nada em tempo negativo.</strong> Uma legenda que começava 0,05 s antes da amostra entrou em -0,05 e o GSAP</li>
+</ol>
+<p>empurrou a timeline INTEIRA 0,05 s para frente: a logo presa na mão ficou 1,5 quadro atrás da mão. Toda posição passa por <code>max(0, t - inicio)</code>.</p>
+<ol>
+<li><strong>Texto que muda nunca nasce vazio.</strong> Um <code>tl.set(el, {textContent: &quot;A&quot;}, 1)</code> sobre um elemento vazio</li>
+</ol>
+<p>não volta a ficar vazio quando o seek vai para antes de 1 s (testado no GSAP 3.14.2). Escreva o primeiro valor no HTML.</p>
+<ol>
+<li><strong>&#x27;01&#x27; vira 1.</strong> O GSAP lê texto numérico como número. Prefixe com o espaço de largura zero:</li>
+</ol>
+<p><code>{textContent: &quot;​01&quot;}</code>.</p>
+<ol>
+<li><strong>Estado do quadro 0 com fromTo curto.</strong> <code>tl.fromTo(sel, P, {...P, duration: 0.04, ease: &quot;none&quot;}, 0)</code></li>
+</ol>
+<p>em vez de <code>tl.set(sel, P, 0)</code>: o set em 0 pode sumir quando o seek volta ao começo.</p>
+<ol>
+<li><strong><code>immediateRender: false</code> depois do primeiro tween</strong> do elemento. Sem isso o <code>fromTo</code> de uma saída</li>
+</ol>
+<p>aplica o estado inicial na hora da montagem e a peça some antes de entrar.</p>
+<ol>
+<li><strong>Anime transform, opacity e clip-path.</strong> Nada de tween em <code>left</code>, <code>top</code>, <code>width</code>, <code>height</code>: o lint</li>
+</ol>
+<p>reclama e o movimento trava no pixel inteiro. A moldura é <code>clip-path: inset(...)</code> no <code>#frame</code>.</p>
+<ol>
+<li><strong>Nada de <code>transform</code> no CSS de um elemento que o GSAP vai mover</strong> (<code>gsap_css_transform_conflict</code>).</li>
+</ol>
+<p>O estado inicial vai no <code>from</code> do <code>fromTo</code> (o risco começa com <code>{opacity: 1, clipPath: &quot;inset(0% 100% 0% 0%)&quot;}</code>).</p>
+<ol>
+<li><strong>Fonte em arquivo, sempre.</strong> <code>local(&quot;SF Mono&quot;)</code> não carrega no navegador do render: o painel saiu com</li>
+</ol>
+<p>outra fonte. Toda <code>font-family</code> tem <code>@font-face</code> para um arquivo em <code>assets/fontes/</code>.</p>
+<ol>
+<li><strong>Texto solto em caixa <code>flex</code> perde o espaço</strong> antes de um <code>&lt;b&gt;</code>. Envolva num <code>&lt;span&gt;</code>.</li>
+<li><strong>Por quadro, só com dados.</strong> Timecode, contador e objeto na mão têm um valor por quadro; o tempo de</li>
+</ol>
+<p>cada <code>set</code> arredonda PARA BAIXO em milissegundos (nunca cai um quadro depois) e entra como lista + laço. Nada de <code>repeat: -1</code>, <code>Date.now()</code> ou <code>Math.random()</code>.</p>
+<ol>
+<li><strong>Corte dentro da transição da moldura usa o enquadramento da moldura</strong>, e o tempo do corte com 3</li>
+</ol>
+<p>casas pega o rosto da tomada nova com 2 ms de folga (detalhes em <code>references/enquadramento.md</code>).</p>
+<ol>
+<li><strong>Vídeo e áudio:</strong> <code>&lt;video&gt;</code> sempre <code>muted playsinline</code> e com <code>id</code>; a voz vai num <code>&lt;audio id&gt;</code> à parte</li>
+</ol>
+<p>com o mesmo <code>data-media-start</code>. Nunca <code>crossorigin</code>. Nunca <code>data-start</code> numa caixa que tem um <code>&lt;video data-start&gt;</code> dentro. Não anime o <code>&lt;video&gt;</code>: anime a caixa em volta.</p>
+<ol>
+<li><strong>Sons:</strong> vão no campo <code>sons</code> do <code>projeto.json</code>, que o <code>helpers/plano_sfx.py --projeto</code> escreve (nunca</li>
+</ol>
+<p>cole <code>&lt;audio&gt;</code> no <code>index.html</code>: o build reescreve). Cada <code>&lt;audio&gt;</code> com <code>id</code> e <code>data-track-index</code> próprios. O início é <code>pico_na_tela - pico_no_arquivo + inicio_no_arquivo</code> (o pico do som cai no quadro do movimento; <code>data-media-start</code> pula o começo do arquivo); volume <code>10^((nível - pico_do_trecho)/20)</code>, no máximo 3,98; a descida é <code>data-fade-out</code>. Som que começaria antes do 0 perde só a cabeça. Com <code>data-automation</code> de volume, o <code>data-volume</code> é ignorado: o ganho vai nos pontos da curva.</p>
+<ol>
+<li><strong>A peça sai antes da cena trocar.</strong> Tudo o que está na moldura some antes dela abrir; item cuja</li>
+</ol>
+<p>palavra cai depois da saída fica de fora (senão fica na tela para sempre por cima da cena seguinte).</p>
+<ol>
+<li><strong>Palavra repetida pelo Whisper numa pausa</strong> (&quot;aqui aqui&quot; a menos de 0,6 s) vira uma só na legenda.</li>
+<li><strong>Caminho de arquivo a partir da pasta do projeto, também dentro de <code>compositions/</code>.</strong> O estúdio serve</li>
+</ol>
+<p>tudo a partir da raiz: <code>assets/fontes/Montserrat.ttf</code> funciona, <code>../assets/...</code> é erro no lint (e some na prévia). Toda sub-composição traz o <code>@font-face</code> das fontes que usa.</p>
+<ol>
+<li><strong>Sub-composição não alcança o <code>index.html</code>.</strong> A timeline de uma peça só mexe no que está dentro dela: a</li>
+</ol>
+<p>tremida do carimbo (que mexe no <code>#palco</code>) vai na timeline principal. Raiz da peça estilizada por <code>#root</code>, nunca por uma classe dela.</p>
+<ol>
+<li><strong>O lint só confere <code>index.html</code> e <code>compositions/</code>.</strong> Cena sob medida fora de <code>compositions/cenas/</code></li>
+</ol>
+<p>passaria sem lint.</p>
+<ol>
+<li><strong>Pessoa recortada no estúdio:</strong> o webm com transparência (VP9) toca direito no Chrome. No Safari a</li>
+</ol>
+<p>transparência pode não aparecer (fundo preto por cima do texto). E, na prévia, vídeo e pessoa tocam como dois vídeos separados: numa emenda a pessoa pode ficar um quadro atrás. O render junta quadro a quadro e não tem isso; o arquivo renderizado é a referência.</p>
+<ol>
+<li><strong>Espaço entre elementos some.</strong> O HyperFrames descarta o texto que é só espaço entre dois elementos:</li>
+</ol>
+<p><code>&lt;span&gt;Não&lt;/span&gt; &lt;span&gt;fui&lt;/span&gt;</code> sai &quot;NÃOFUI&quot; no snapshot e no render. Espaço entre palavras em spans separados vai como <code>margin-left</code> em px (em <code>em</code>, um span sem <code>font-size</code> mede pelos 16 px da raiz).</p>
+<ol>
+<li><strong>Risco em cima de texto reprova o <code>check</code></strong> (<code>text_occluded</code>, erro), e o <code>data-layout-allow-occlusion</code></li>
+</ol>
+<p>não resolve. O risco vai por baixo das letras: filho do item, com o texto em <code>position:relative; z-index:1</code> (ou o item com <code>z-index:0</code> e o risco com <code>z-index:-1</code>). Continua parecendo riscado.</p>
+<ol>
+<li><strong>Troca de estado com os dois textos cruzando</strong> (&quot;Animações.&quot; virando &quot;Efeitos sonoros.&quot; no mesmo lugar)</li>
+</ol>
+<p>reprova o <code>check</code> (<code>content_overlap</code>). O velho sai inteiro antes do novo entrar, ou saem por lados opostos sem se cruzar.</p>
+<ol>
+<li><strong>O estúdio escreve nas cenas próprias.</strong> Ao abrir, ele carimba <code>data-hf-id</code> em cada elemento de</li>
+</ol>
+<p><code>compositions/cenas/</code>. Troca de texto exata feita depois disso falha calada; leia o arquivo de novo e edite ignorando o <code>data-hf-id</code>.</p>
+<ol>
+<li><strong>As <code>palavras</code> da cena mudam</strong> quando o corte é conferido de novo (o Whisper junta ou separa palavras).</li>
+</ol>
+<p>Procure pela palavra e deixe o desenho aguentar uma a mais; nada de uma linha fixa por palavra.</p>
+<ol>
+<li><strong>Peça sem escala, imagem no tamanho.</strong> Tween de <code>scale</code> (ou <code>scaleX</code>) deixa o Chrome com o desenho de uma</li>
+</ol>
+<p>escala antiga, que depende do que a página já tocou e de quantos workers o render usou: dois renders do mesmo projeto saíam diferentes (medido com todas as peças do catálogo: o texto da pílula do hud, o carimbo, o celular; 243 quadros com diferença real entre um render com 1 worker e outro com 5). As peças entram por deslocamento, opacidade, giro e <code>clip-path</code> (o &quot;cresce&quot; virou recorte que abre ou um pulinho em <code>y</code>), sem escala; depois disso, os dois renders saem iguais, com diferença só de ruído (1 ou 2 níveis de cor, no recorte da pessoa e na borda da moldura). Imagem maior que a caixa, reduzida pelo navegador, também mudava a borda (o logo na mão): o build reduz uma cópia para <code>assets/gerado</code>, no tamanho em que ela aparece. Só a câmera e o fundo do 2,5D (o próprio vídeo) continuam com <code>scale</code>.</p></main></body></html>

@@ -1,0 +1,37 @@
+{
+  "aprovado_em": "2026-11-22",
+  "autorizacao": "Gostei. Vamos usar. Salva isso na pasta geral que usamos pra skill. todas as informacoes.",
+  "estilo": "Painel 2 + Mista 3",
+  "sequencia": [
+    "card fade-in",
+    "filete esquerda para direita",
+    "nome fade-in",
+    "apoio fade-in"
+  ],
+  "tempos_segundos": {
+    "card": [
+      0,
+      0.4
+    ],
+    "filete": [
+      0.45,
+      0.95
+    ],
+    "nome": [
+      1.02,
+      1.37
+    ],
+    "apoio": [
+      1.42,
+      1.72
+    ],
+    "saida": [
+      4.9,
+      5.3
+    ]
+  },
+  "escopo": "Lower thirds do canal quando utilizados. Não aplicar automaticamente a specs, legendas ou transições.",
+  "cli_referencia": "0.8.79",
+  "som": "nenhum; sem SFX automático",
+  "comparacao": "O comparativo começa em 1s e repete em 9s com tempos multiplicados por 2. Isso é revisão, não parte do modelo de produção."
+}

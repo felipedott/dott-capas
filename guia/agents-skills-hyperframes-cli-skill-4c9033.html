@@ -1,0 +1,77 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HyperFrames CLI · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><p><strong>Plugin installs:</strong> Before setup or freshness commands, follow <a href="agents-skills-hyperframes-references-plugin-installation-11bf07.html">plugin execution rules</a> when this skill is inside a HyperFrames plugin.</p>
+<h1 id="hyperframes-cli">HyperFrames CLI</h1>
+<p>Antes de aplicar esta skill ao Dott Watch Lab, consulte o <a href="agents-31e78f.html">AGENTS.md da biblioteca</a> para as regras comuns de edição e entrega.</p>
+<p>Run <code>npx hyperframes &lt;command&gt;</code> unless the project gives a wrapper; then use the wrapper. It needs Node.js 22+ and FFmpeg. Every command has <code>--help</code>; most take <code>--json</code>, and a failure prints <code>✗ …</code>, a <code>Fix:</code> line and exits non-zero.</p>
+<h2 id="commands-by-job">Commands by job</h2>
+<table><tbody>
+<tr><td>Job</td><td>Commands</td></tr>
+<tr><td>Start</td><td><code>init &lt;dir&gt;</code> (blank; <code>--example &lt;name&gt;</code> only when asked), <code>capture &lt;url&gt;</code></td></tr>
+<tr><td>Read a project</td><td><code>info</code>, <code>compositions</code>, <code>timeline --json</code>, <code>docs &lt;topic&gt;</code></td></tr>
+<tr><td>Check it</td><td><code>lint</code> while writing; <code>check --json</code> as the gate (lint, runtime, layout, contrast)</td></tr>
+<tr><td>Look at it</td><td><code>snapshot</code> (<code>--at &lt;t,…&gt;</code>, <code>--range START,END</code>, <code>--composition &lt;id&gt;</code>, <code>--zoom</code>, <code>--angle</code>, <code>--against &lt;video&gt;</code>), <code>keyframes</code>, <code>compare</code>, <code>audio</code></td></tr>
+<tr><td>Edit the timeline</td><td><code>timeline</code> with <code>move</code>, <code>trim</code>, <code>split</code>, <code>set</code>, <code>duplicate</code>, <code>delete</code>, <code>apply</code>, <code>undo</code>, <code>ids</code></td></tr>
+<tr><td>Reuse</td><td><code>catalog</code>, <code>add</code> (<code>/hyperframes-registry</code>)</td></tr>
+<tr><td>Media and sound</td><td><code>media-treatment</code>, <code>grade-compare</code>, <code>remove-background</code>, <code>tts</code>, <code>transcribe</code>, <code>beats</code>, <code>normalize-audio</code> (<code>/media-use</code>)</td></tr>
+<tr><td>Show and ship</td><td><code>preview</code>, <code>present</code> (<code>/slideshow</code>), <code>render</code>, <code>publish</code>, <code>cloud</code>, <code>lambda</code>, <code>cloudrun</code></td></tr>
+<tr><td>Desktop app</td><td><code>open</code>, <code>catch-up</code></td></tr>
+<tr><td>Upkeep</td><td><code>doctor</code>, <code>browser</code>, <code>upgrade</code>, <code>skills</code>, <code>usage</code>, <code>clean</code>, <code>feedback</code></td></tr>
+</tbody></table>
+<p><code>validate</code>, <code>inspect</code> and <code>layout</code> are deprecated aliases of <code>check</code>; <code>events</code> is telemetry for skills&#x27; own scripts. Don&#x27;t run them.</p>
+<h2 id="the-loop">The loop</h2>
+<ol>
+<li>Write, then <code>npx hyperframes lint</code> after the first pass and after structural changes.</li>
+<li><code>npx hyperframes check --json</code> and fix every error. While a lint error remains the layout and contrast audits don&#x27;t run; &quot;0 samples&quot; means nothing was checked. Contrast failures carry a <code>suggestedColor</code>. A finding at a single sample (an entrance in flight) is info; a 3 s+ video with no visible change fails <code>sweep_static</code>.</li>
+<li><code>npx hyperframes snapshot</code> and read the PNGs (under <code>.hyperframes/artifacts/snapshots/</code>): that is how you see the video. With sub-compositions, snapshot a midpoint of every scene; tiny unstyled content or a missing hero is a mount defect (<code>../hyperframes/references/format.md</code>).</li>
+<li><code>npx hyperframes preview --background</code>, check the URL answers 200, give the person the project URL and wait, unless they asked for the file or for no stops. Passing checks alone is not a reason to render.</li>
+<li>Time to render (step 4): <code>npx hyperframes render --quality looks -o out.mp4</code> (<code>draft</code> while iterating, <code>delivery</code> for the final; paid plan: <code>cloud render --fps &lt;data-fps&gt; --quality high -o out.mp4</code>). Confirm the file is non-empty and its <code>ffprobe</code> duration matches the root <code>data-duration</code>, then look at decoded frames.</li>
+</ol>
+<p>&quot;This element&quot; or the current selection: <code>npx hyperframes preview --context --json --context-fields selection</code>; <code>no-selection</code> means ask them to click it.</p>
+<h2 id="edit-the-timeline">Edit the timeline</h2>
+<p>These are the edits Studio itself makes, so the result stays in Studio&#x27;s shape.</p>
+<ul>
+<li><code>timeline --json</code> lists clips with absolute <code>absStart</code>/<code>absEnd</code>, owning <code>file</code> and the <code>#id</code> ref the edit commands take (<code>timeline ids</code> stamps missing ids).</li>
+<li><code>timeline move|trim|split|set|duplicate|delete &lt;ref&gt; … --plan --json</code> previews one edit; run it again without <code>--plan</code>. <code>--start</code>, <code>--end</code>, <code>--duration</code> set one edge or the length.</li>
+<li>An edit is refused when the clip would overlap a neighbour (<code>--overwrite</code>, or move the neighbour first) or end past its composition: raise the root&#x27;s <code>data-duration</code> first. No command changes <code>data-duration</code>.</li>
+<li>Several edits at once: a JSON file such as <code>[{&quot;verb&quot;: &quot;move&quot;, &quot;ref&quot;: &quot;#outro&quot;, &quot;time&quot;: &quot;9&quot;}]</code>, then <code>timeline apply plan.json --json</code>. Each run prints a <code>receipt</code>; save it and <code>timeline undo receipt.json</code> reverts it.</li>
+</ul>
+<p>&lt;!-- history (trial): remove this block together with the command --&gt;</p>
+<h2 id="project-history">Project history</h2>
+<p>Every write is kept and can be undone. At the start of a turn, <code>npx hyperframes history begin --who &lt;you&gt; --label &quot;&lt;plan&gt;&quot;</code>, then <code>history --since mine --who &lt;you&gt;</code> to see what the person changed; build on their edits. A check failed or they say it got worse: <code>history undo --who &lt;you&gt;</code>, never hand-edit back. End the turn with <code>history end</code>.</p>
+<p>&lt;!-- /history (trial) --&gt;</p>
+<h2 id="render-where">Render where</h2>
+<table><tbody>
+<tr><td>Need</td><td>Command</td></tr>
+<tr><td>Local</td><td><code>render --quality looks -o out.mp4</code> (<code>draft</code>, <code>delivery</code>)</td></tr>
+<tr><td>Reproducible container</td><td><code>render --docker --strict -o out.mp4</code></td></tr>
+<tr><td>Batch from variables</td><td><code>render --batch rows.json -o &quot;renders/{name}.mp4&quot;</code></td></tr>
+<tr><td>Hosted, no local Chrome or FFmpeg</td><td><code>cloud render</code> (<code>references/cloud.md</code>)</td></tr>
+<tr><td>Your own AWS or GCP</td><td><code>lambda render</code>, <code>cloudrun render</code> (<code>references/lambda.md</code>, <code>references/cloudrun.md</code>)</td></tr>
+</tbody></table>
+<p>A 30 s film renders in a minute or two: run it in the foreground. Detach only a render longer than your tool&#x27;s timeout (<code>HYPERFRAMES_RENDER_DETACHED=1</code>, its own group, output to a log) and wait with <code>until grep -qE &#x27;Render (complete|failed)&#x27; render.log; do sleep 5; done</code>, never <code>pgrep -f</code>, which matches its own loop and waits until the tool times out.</p>
+<p>After a verified render, send one <code>feedback --rating</code>, plus a report for anything the person asked for that HyperFrames can&#x27;t do, unless telemetry is off: <code>references/feedback.md</code>.</p>
+<h2 id="when-a-command-fails">When a command fails</h2>
+<table><tbody>
+<tr><td>Symptom</td><td>Fix</td></tr>
+<tr><td>Chrome missing or won&#x27;t start</td><td><code>npx hyperframes browser ensure</code>; <code>doctor --json</code> always exits 0, gate on <code>.ok</code></td></tr>
+<tr><td>A heavy page isn&#x27;t ready in time</td><td>Raise <code>--timeout</code> on <code>check</code> or <code>snapshot</code></td></tr>
+<tr><td>Unusual codec looks blank</td><td>Keep <code>--proxy</code> on (the default)</td></tr>
+<tr><td>Render slow on Linux</td><td>The summary&#x27;s second line says <code>screenshot</code> + <code>software gpu</code>: the slow path</td></tr>
+<tr><td><code>capture</code> fails or writes <code>BLOCKED.md</code></td><td>Take nothing from its partial files; retry into a new <code>-o</code> folder</td></tr>
+<tr><td>Disk tight</td><td><code>clean --dry-run</code>, then <code>clean</code>; never delete <code>.hyperframes</code> (it holds history)</td></tr>
+</tbody></table>
+<h2 id="references">References</h2>
+<p>Read the row before running its command.</p>
+<table><tbody>
+<tr><td>Commands</td><td>Read</td></tr>
+<tr><td><code>init</code>, <code>capture</code>, <code>skills</code></td><td><code>references/init-and-scaffold.md</code></td></tr>
+<tr><td><code>lint</code>, <code>check</code>, motion sidecars, <code>snapshot</code></td><td><code>references/lint-validate-inspect.md</code></td></tr>
+<tr><td><code>compare</code>, <code>grade-compare</code>, <code>render --batch</code></td><td><code>references/compare-and-batch.md</code></td></tr>
+<tr><td><code>beats</code></td><td><code>references/beats.md</code></td></tr>
+<tr><td><code>preview</code>, <code>play</code>, <code>render</code>, <code>publish</code>, Studio context</td><td><code>references/preview-render.md</code></td></tr>
+<tr><td><code>doctor</code>, <code>browser</code></td><td><code>references/doctor-browser.md</code></td></tr>
+<tr><td><code>auth</code>, <code>cloud</code>, template variables</td><td><code>references/cloud.md</code></td></tr>
+<tr><td><code>lambda</code>, <code>cloudrun</code></td><td><code>references/lambda.md</code>, <code>references/cloudrun.md</code></td></tr>
+<tr><td><code>info</code>, <code>upgrade</code>, <code>compositions</code>, <code>timeline</code>, <code>docs</code>, <code>usage</code>, telemetry</td><td><code>references/upgrade-info-misc.md</code></td></tr>
+<tr><td><code>--strict</code> flags, run ids, <code>clean</code>, shader lint, JSON paths</td><td><code>references/conventions.md</code></td></tr>
+<tr><td><code>keyframes</code></td><td><code>../hyperframes/references/motion.md</code> (Seeing motion)</td></tr>
+</tbody></table></main></body></html>

@@ -1,0 +1,170 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/perspective-marquee/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Perspective Marquee - typography primitive for HyperFrames.
+
+  Paste the markup and CSS into a composition. Drive the timeline integration
+  from a paused GSAP timeline so renders remain deterministic.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or unrecognised, and writes the result as a custom property
+  the CSS above consumes. The timeline recipe below is untouched by them: it
+  keeps driving one horizontal offset, and these decide how far that offset
+  carries and what the strip looks like while it rolls.
+
+    - tilt (flat | standard | steep, default standard): how far the marquee
+      plane leans back toward the horizon. flat is almost head-on, steep sends
+      the strip deep into the frame.
+    - travel (short | standard | long, default standard): scales the offset the
+      timeline drives, so the strip covers a shorter or longer run in the same
+      time. short reads as a slow drift, long as a fast roll.
+    - tone (ink | paper | accent, default ink): pill colour. ink is near-black
+      with white type for light frames, paper near-white with dark type for
+      dark ones, accent rides the brand token.
+    - words (string, default COMPONENTS, PRIMITIVES, TRANSITIONS, AGENTS): the
+      comma separated list of pill labels. The list is laid down twice so the
+      strip still reads as a continuous loop.
+
+  On every default the result is identical to the original: four near-black
+  pills, laid down twice, rolling 360px left across an 18 degree tilt.
+-->
+
+<div
+  class="hf-catalog-perspective-marquee"
+  data-composition-variables='[
+    { "id": "tilt", "type": "enum", "role": "style", "label": "Tilt", "description": "How far the marquee plane leans back toward the horizon.", "default": "standard", "options": [{ "value": "flat", "label": "Flat" }, { "value": "standard", "label": "Standard" }, { "value": "steep", "label": "Steep" }] },
+    { "id": "travel", "type": "enum", "role": "motion", "label": "Travel", "description": "Scales the offset the timeline drives, so the strip covers a shorter or longer run in the same time.", "default": "standard", "options": [{ "value": "short", "label": "Short" }, { "value": "standard", "label": "Standard" }, { "value": "long", "label": "Long" }] },
+    { "id": "tone", "type": "enum", "role": "style", "label": "Tone", "description": "Pill colour: ink for light frames, paper for dark ones, accent rides the brand token.", "default": "ink", "options": [{ "value": "ink", "label": "Ink" }, { "value": "paper", "label": "Paper" }, { "value": "accent", "label": "Accent" }] },
+    { "id": "words", "type": "string", "role": "content", "label": "Words", "description": "Comma separated pill labels. The list is laid down twice so the strip still reads as a continuous loop.", "default": "COMPONENTS, PRIMITIVES, TRANSITIONS, AGENTS" }
+  ]'
+>
+  <div>
+    <span>COMPONENTS</span><span>PRIMITIVES</span><span>TRANSITIONS</span><span>AGENTS</span
+    ><span>COMPONENTS</span><span>PRIMITIVES</span><span>TRANSITIONS</span><span>AGENTS</span>
+  </div>
+</div>
+
+<style>
+  .hf-catalog-perspective-marquee {
+    color: #18181b;
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .hf-catalog-perspective-marquee {
+    width: 720px;
+    perspective: 900px;
+    overflow: hidden;
+    transform: rotateX(var(--hf-marquee-tilt, 18deg));
+  }
+  .hf-catalog-perspective-marquee div {
+    display: inline-flex;
+    gap: 22px;
+    white-space: nowrap;
+    transform: translateX(calc(var(--hf-marquee-x, 0px) * var(--hf-marquee-reach, 1)));
+  }
+  .hf-catalog-perspective-marquee span {
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--hf-marquee-pill-bg, #18181b);
+    color: var(--hf-marquee-pill-fg, #fff);
+    font-size: 28px;
+    box-shadow: 0 18px 44px rgba(24, 24, 27, 0.18);
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    var tilts = { flat: "6deg", standard: "18deg", steep: "34deg" };
+    var reaches = { short: 0.55, standard: 1, long: 1.8 };
+    var tones = {
+      ink: { bg: "#18181b", fg: "#fff" },
+      paper: { bg: "#fafafa", fg: "#18181b" },
+      accent: { bg: "var(--brand, #34d399)", fg: "#fff" },
+    };
+    var defaultWords = "COMPONENTS, PRIMITIVES, TRANSITIONS, AGENTS";
+
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    function parseWords(value) {
+      var source = typeof value === "string" ? value : "";
+      var parts = source.split(",");
+      var words = [];
+      for (var i = 0; i < parts.length; i += 1) {
+        var word = parts[i].trim();
+        if (word) words.push(word);
+      }
+      return words.length ? words : parseWords(defaultWords);
+    }
+
+    var tilt = tilts[pick(tilts, vars.tilt, "standard")];
+    var reach = reaches[pick(reaches, vars.travel, "standard")];
+    var tone = tones[pick(tones, vars.tone, "ink")];
+    var words = parseWords(vars.words);
+
+    var roots = document.querySelectorAll(".hf-catalog-perspective-marquee");
+    for (var i = 0; i < roots.length; i += 1) {
+      roots[i].style.setProperty("--hf-marquee-tilt", tilt);
+      roots[i].style.setProperty("--hf-marquee-reach", String(reach));
+      roots[i].style.setProperty("--hf-marquee-pill-bg", tone.bg);
+      roots[i].style.setProperty("--hf-marquee-pill-fg", tone.fg);
+
+      var strip = roots[i].querySelector("div");
+      if (!strip) continue;
+      var markup = "";
+      for (var pass = 0; pass < 2; pass += 1) {
+        for (var w = 0; w < words.length; w += 1) {
+          markup += "<span>" + words[w].replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>";
+        }
+      }
+      strip.innerHTML = markup;
+    }
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+  tl.fromTo('.hf-catalog-perspective-marquee div', { '--hf-marquee-x': '0px' }, { '--hf-marquee-x': '-360px', duration: 4.5, ease: 'none' }, startTime);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.fromTo('.hf-catalog-perspective-marquee div', { '--hf-marquee-x': '0px' }, { '--hf-marquee-x': '-360px', duration: 4.5, ease: 'none' }, startTime);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

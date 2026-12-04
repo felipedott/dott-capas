@@ -1,0 +1,276 @@
+<!doctype html><html lang="en" data-composition-id="physical-exit" data-composition-duration="3" data-composition-variables="[
+    { &quot;id&quot;: &quot;mode&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;motion&quot;, &quot;label&quot;: &quot;Exit mode&quot;, &quot;description&quot;: &quot;Physical behavior used to carry the card offscreen.&quot;, &quot;default&quot;: &quot;toss&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;toss&quot;, &quot;label&quot;: &quot;Toss&quot; }, { &quot;value&quot;: &quot;drop&quot;, &quot;label&quot;: &quot;Drop&quot; }, { &quot;value&quot;: &quot;slide&quot;, &quot;label&quot;: &quot;Slide&quot; }] },
+    { &quot;id&quot;: &quot;text&quot;, &quot;type&quot;: &quot;string&quot;, &quot;role&quot;: &quot;content&quot;, &quot;label&quot;: &quot;Card text&quot;, &quot;description&quot;: &quot;Word displayed on the exiting card.&quot;, &quot;default&quot;: &quot;Later&quot; },
+    { &quot;id&quot;: &quot;accent&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent&quot;, &quot;description&quot;: &quot;Color applied to the card edge.&quot;, &quot;default&quot;: &quot;green&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Green&quot; }, { &quot;value&quot;: &quot;blue&quot;, &quot;label&quot;: &quot;Blue&quot; }, { &quot;value&quot;: &quot;violet&quot;, &quot;label&quot;: &quot;Violet&quot; }] }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/physical-exit/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  physical-exit: HyperFrames video primitive (motion / exit / physical)
+
+  Concept: one card leaves the frame with visible momentum. The mode variable
+  owns the exit behavior: toss follows an arc, drop accelerates under gravity,
+  and slide stretches at peak lateral speed. Every mode carries rotation into
+  its final offscreen pose. The card never fades during its exit.
+
+  Variables:
+    - mode (toss | drop | slide, default toss): the physical exit behavior.
+    - text (string, default "Later"): the word displayed on the card.
+    - accent (green | blue | violet, default green): the card edge color.
+
+  Envelope (fixed IN and OUT, elastic HOLD only, never timeScale):
+    IN_BASE  = 0.45s  the card settles into its resting pose
+    HOLD     = elastic = max(0, D - (IN_BASE + OUT_BASE)); subtle drift
+    OUT_BASE = 0.85s  the selected physical exit carries the card offscreen
+    If D is shorter than IN_BASE + OUT_BASE, IN and OUT compress together and
+    HOLD becomes zero.
+
+  Mount contract: this file is a template-wrapped sub-composition. The runtime
+  clones only the template contents. #root fills the host box, establishes the
+  container query basis, has no data-width or data-height, and registers one
+  paused timeline under the hardcoded physical-exit id.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Physical Exit</title>
+  
+  
+    
+      <div id="root" data-composition-id="physical-exit" data-duration="3" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            color: var(--fg, #f8fafc);
+            font-family: var(--font-body, Inter, system-ui, sans-serif);
+            pointer-events: none;
+          }
+
+          .pe-clip {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+          }
+
+          .pe-card {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 58cqw;
+            min-height: 32cqh;
+            padding: 5cqh 6cqw;
+            overflow: hidden;
+            border: 0.22cqmin solid color-mix(in srgb, var(--pe-accent) 62%, #ffffff);
+            border-radius: 4cqmin;
+            background: #f8fafc;
+            box-shadow:
+              0 2.4cqh 7cqh color-mix(in srgb, #020617 48%, transparent),
+              inset 1.2cqw 0 0 var(--pe-accent);
+            color: #0b0c0e;
+            transform-origin: 50% 50%;
+            will-change: transform;
+          }
+
+          .pe-label {
+            display: block;
+            max-width: 48cqw;
+            overflow: hidden;
+            font-family: var(--font-display, Inter, system-ui, sans-serif);
+            font-size: 11cqmin;
+            font-weight: 760;
+            line-height: 1;
+            letter-spacing: -0.045em;
+            text-align: center;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        </style>
+
+        <div
+          id="physical-exit-clip"
+          class="pe-clip clip"
+          data-start="0"
+          data-duration="3"
+          data-track-index="0"
+        >
+          <div class="pe-card">
+            <span class="pe-label"></span>
+          </div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var card = root.querySelector(".pe-card");
+            var label = root.querySelector(".pe-label");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            var mode = vars.mode === "drop" || vars.mode === "slide" ? vars.mode : "toss";
+            var text = vars.text == null ? "Later" : String(vars.text);
+            var accent = vars.accent === "blue" || vars.accent === "violet" ? vars.accent : "green";
+            var accentColors = {
+              green: "var(--brand, #34d399)",
+              blue: "var(--accent, #60a5fa)",
+              violet: "var(--accent-2, #a78bfa)",
+            };
+
+            label.textContent = text;
+            card.style.setProperty("--pe-accent", accentColors[accent]);
+
+            var IN_BASE = 0.45;
+            var OUT_BASE = 0.85;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "3"));
+            var baseDuration = IN_BASE + OUT_BASE;
+            var envelopeScale = duration < baseDuration ? duration / baseDuration : 1;
+            var IN = IN_BASE * envelopeScale;
+            var OUT = OUT_BASE * envelopeScale;
+            var HOLD = Math.max(0, duration - IN - OUT);
+            var HOLD_START = IN;
+            var OUT_START = IN + HOLD;
+
+            var tl = gsap.timeline({ paused: true });
+
+            tl.fromTo(
+              card,
+              { y: "4cqh", scale: 0.98, rotation: -1 },
+              { y: 0, scale: 1, rotation: 0, duration: IN, ease: "power2.out" },
+              0,
+            );
+
+            if (HOLD > 0) {
+              tl.to(
+                card,
+                {
+                  y: "-0.7cqh",
+                  rotation: 0.5,
+                  duration: HOLD / 2,
+                  ease: "sine.inOut",
+                  yoyo: true,
+                  repeat: 1,
+                },
+                HOLD_START,
+              );
+            }
+
+            if (mode === "drop") {
+              tl.to(
+                card,
+                {
+                  y: "108cqh",
+                  rotation: 9,
+                  duration: OUT,
+                  ease: "power2.in",
+                },
+                OUT_START,
+              );
+            } else if (mode === "slide") {
+              var slidePeak = OUT * 0.72;
+              tl.to(
+                card,
+                {
+                  x: "90cqw",
+                  skewX: -12,
+                  scaleX: 1.08,
+                  rotation: -2,
+                  duration: slidePeak,
+                  ease: "power4.in",
+                },
+                OUT_START,
+              );
+              tl.to(
+                card,
+                {
+                  x: "125cqw",
+                  skewX: -3,
+                  scaleX: 1,
+                  rotation: -5,
+                  duration: OUT - slidePeak,
+                  ease: "power4.out",
+                },
+                OUT_START + slidePeak,
+              );
+            } else {
+              var tossApex = OUT * 0.42;
+              tl.to(
+                card,
+                {
+                  x: "34cqw",
+                  y: "-36cqh",
+                  rotation: 8,
+                  duration: tossApex,
+                  ease: "power3.out",
+                },
+                OUT_START,
+              );
+              tl.to(
+                card,
+                {
+                  x: "118cqw",
+                  y: "86cqh",
+                  rotation: 18,
+                  duration: OUT - tossApex,
+                  ease: "power2.in",
+                },
+                OUT_START + tossApex,
+              );
+            }
+
+            tl.seek(0);
+            window.__timelines = window.__timelines || {};
+            window.__timelines["physical-exit"] = tl;
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=3.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||3.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||3.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||3.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

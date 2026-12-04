@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de capas · Dott Watch Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Fjalla+One&family=League+Gothic&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0f1512; --card:#18211c; --line:#26352d; --text:#e9efe9; --muted:#8fa196; --green:#4caf7d; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); padding:24px; }
+h1 { font-size:20px; font-weight:600; margin-bottom:4px; }
+.sub { color:var(--muted); font-size:13px; margin-bottom:16px; }
+button, select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; cursor:pointer; }
+button:hover { border-color:var(--green); }
+button.pri { background:var(--green); color:#0b1a12; border-color:var(--green); font-weight:600; }
+button.danger:hover { border-color:#e5634d; color:#e5634d; }
+input[type=text] { background:#0f1512; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 9px; font:inherit; font-size:13px; width:100%; }
+input[type=text]:focus { outline:none; border-color:var(--green); }
+
+.video { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:12px; align-items:end; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:6px; }
+.video label, .f { display:flex; flex-direction:column; gap:4px; font-size:11px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.hint { color:var(--muted); font-size:12px; margin:6px 2px 16px; }
+.hint code { color:var(--green); }
+.tools { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px; font-size:13px; color:var(--muted); }
+.status { min-height:20px; font-size:12px; color:var(--green); margin-bottom:12px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
+.cover { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+.cover h2 { font-size:15px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cover h2 select { max-width:44%; }
+.hbtns { display:flex; gap:6px; }
+.hbtns button { padding:3px 8px; font-size:12px; }
+button:disabled { opacity:.4; cursor:default; border-color:var(--line); }
+.chkcell { display:flex; gap:8px; align-items:center; }
+.chkcell input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; border-radius:6px; }
+canvas.main { width:100%; height:auto; aspect-ratio:16/9; border-radius:8px; background:#161616; display:block; }
+.drop { border:1px dashed var(--line); border-radius:8px; padding:8px; margin:10px 0 6px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.row { display:grid; grid-template-columns:110px 1fr 42px; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin:4px 0; }
+.row input[type=range] { width:100%; }
+.txt { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:8px 0; }
+.f { margin:6px 0; }
+.pv { display:flex; gap:12px; align-items:flex-end; margin-top:10px; font-size:11px; color:var(--muted); }
+.pv canvas { border-radius:3px; display:block; }
+.size { font-size:11px; color:var(--muted); margin-top:6px; min-height:14px; }
+
+dialog { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:0; width:min(900px,94vw); margin:auto; }
+dialog::backdrop { background:rgba(0,0,0,.6); }
+.mhead { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid var(--line); }
+.mhead h2 { font-size:16px; }
+.mbody { display:grid; grid-template-columns:260px 1fr; min-height:380px; }
+.mlist { border-right:1px solid var(--line); max-height:60vh; overflow:auto; padding:8px; }
+.mlist button { display:block; width:100%; text-align:left; margin-bottom:4px; background:transparent; border-color:transparent; }
+.mlist button.on { background:#0f1512; border-color:var(--green); }
+.medit { padding:14px; display:flex; flex-direction:column; gap:6px; }
+.mfoot { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 16px; border-top:1px solid var(--line); }
+.mmsg { font-size:12px; color:var(--green); }
+canvas.main { outline:none; touch-action:none; }
+details.els { margin:10px 0 0; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+details.els summary { cursor:pointer; font-size:12px; color:var(--green); text-transform:uppercase; letter-spacing:.08em; }
+.pal { display:grid; grid-template-columns:repeat(auto-fill,minmax(66px,1fr)); gap:6px; margin:10px 0 8px; }
+.pal button { padding:3px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); background:#0f1512; }
+.pal img { width:64px; height:44px; display:block; }
+.ll { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; font-size:12px; color:var(--muted); }
+.ll button { padding:4px 9px; font-size:12px; }
+.ll button.on { border-color:var(--green); color:var(--green); }
+.lact { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+.lact button { padding:4px 9px; font-size:12px; }
+.lprops.off { opacity:.4; pointer-events:none; }
+.sw { display:flex; gap:6px; align-items:center; margin:4px 0 6px; }
+.sw button { width:22px; height:22px; padding:0; border-radius:50%; border:2px solid var(--line); }
+.sw input[type=color] { width:30px; height:24px; padding:0; border:1px solid var(--line); background:none; border-radius:6px; }
+.row.chk { grid-template-columns:110px 1fr; }
+.help { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.5; }
+[hidden] { display:none !important; }
+.stkbar { margin:4px 0 6px; }
+.stkbar button { font-size:12px; padding:4px 9px; }
+.stk { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0; }
+.stk .it { position:relative; }
+.stk .it .add { padding:3px; background:#0f1512; }
+.stk img { width:64px; height:44px; object-fit:contain; display:block; }
+.stk .x { position:absolute; top:-7px; right:-7px; width:18px; height:18px; padding:0; border-radius:50%; font-size:11px; line-height:1; }
+.ll button.warn { border-color:#ff8a65; color:#ff8a65; }
+.lw { color:#ff8a65; margin:2px 0 6px; }
+#grid .tl { display:flex; flex-direction:column; gap:4px; }
+.lc { display:flex; gap:4px; align-items:center; }
+.lc button { width:16px; height:16px; padding:0; border-radius:50%; border:1px solid var(--line); }
+.lc input[type=color] { width:24px; height:20px; padding:0; border:1px solid var(--line); background:none; border-radius:5px; margin-left:auto; }
+body.nobody { overflow:hidden; }
+.cover.big { position:fixed; inset:0; z-index:40; border-radius:0; overflow:auto; display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:0 18px; align-content:start; background:var(--card); padding:16px; }
+.cover.big > * { grid-column:2; }
+.cover.big > canvas.main { grid-column:1; grid-row:1 / span 80; position:sticky; top:0; align-self:start; }
+.dup { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--muted); margin:8px 0 2px; }
+.dup button { padding:3px 9px; font-size:12px; }
+#recover { display:none; background:#1d2c24; border:1px solid var(--green); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:13px; gap:10px; align-items:center; flex-wrap:wrap; }
+#recover.on { display:flex; }
+#cmp { width:min(1500px,96vw); }
+#cmp.light { background:#f4f4f4; color:#111; }
+#cmp.light .mhead { border-color:#ccc; }
+.cmpgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:16px; }
+.cmpcol { display:flex; flex-direction:column; gap:10px; align-items:flex-start; font-size:12px; }
+.cmpcol canvas { display:block; border-radius:6px; max-width:100%; }
+.cmpcol canvas.cbig { width:100%; height:auto; }
+.cmpbtns { display:flex; gap:8px; }
+.lt { display:flex; gap:3px; margin-top:3px; flex-wrap:wrap; }
+.lt button { padding:0 6px; font-size:12px; min-width:22px; height:22px; line-height:20px; }
+.lc button.on { border-color:var(--green); box-shadow:0 0 0 2px var(--green); }
+.lt button.on { background:var(--green); color:#0b1a12; border-color:var(--green); }
+.lt button b, .lt button i, .lt button u, .lt button s { pointer-events:none; }
+@media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body><!-- DOTT HUB START --><style>.dott-hub{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#0F2318;color:#F0F7F2;padding:14px max(4vw,20px);font:600 14px/1.4 Arial,sans-serif;border-bottom:1px solid #adc8b838}.dott-hub *{box-sizing:border-box}.dott-hub .dott-hub-brand{letter-spacing:1.5px;font-size:13px;font-weight:800}.dott-hub .dott-hub-links{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.dott-hub a{display:inline-block;color:#ADC8B8!important;text-decoration:none!important;padding:8px 12px;border:1px solid transparent;border-radius:6px;font-size:13px!important;line-height:1.4}.dott-hub a[aria-current=page]{color:#0F2318!important;background:#7DCBA0;border-color:#7DCBA0}.dott-hub a:hover{color:#fff!important;border-color:#7DCBA070}.dott-hub a[aria-current=page]:hover{color:#0F2318!important}.dott-hub a:focus-visible{outline:3px solid #7DCBA0;outline-offset:3px}.dott-hub .dott-hub-brand{padding-left:0;border:0}@media(max-width:600px){.dott-hub{gap:8px;padding:12px 16px}.dott-hub .dott-hub-links{width:100%;gap:4px}.dott-hub a{padding:8px 9px;font-size:12px!important}}</style><nav class="dott-hub" aria-label="Navegação principal"><a class="dott-hub-brand" href="../index.html">DOTT WATCH LAB</a><div class="dott-hub-links"><a href="../capas/index.html" aria-current="page">Capas</a><a href="../index.html">Kit Dott</a><a href="../biblioteca/index.html">Biblioteca completa</a></div></nav><!-- DOTT HUB END -->
+<h1>Gerador de capas · Dott Watch Lab</h1>
+<p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto), texto grande com a barra verde e, se precisar, setas, linhas, lupa e adesivos. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
+
+<div class="video">
+  <label>Marca e modelo<input type="text" id="vModelo" placeholder="ex.: Seiko SSB481"></label>
+  <label>Preço no Brasil (R$)<input type="text" id="vBr" placeholder="ex.: 2.499"></label>
+  <label>Preço fora (US$)<input type="text" id="vUs" placeholder="ex.: 299"></label>
+  <button id="newBtn">Novo vídeo</button>
+</div>
+<p class="hint">Use <code>{modelo}</code>, <code>{preco_br}</code> e <code>{preco_us}</code> dentro dos textos da capa. Variável sem valor continua aparecendo entre chaves, para você notar que falta preencher.</p>
+
+<div class="tools">
+  <label><input type="checkbox" id="guides" checked> mostrar zonas proibidas (duração e capítulos)</label>
+  <label><input type="checkbox" id="thirds"> mostrar grade de terços</label>
+  <button id="sameBtn">Usar a foto da capa A nas 3</button>
+  <button id="cmpBtn">Comparar A/B/C</button>
+  <button id="mgrBtn">Gerenciar conceitos</button>
+  <button id="saveBtn">Salvar projeto (JSON)</button>
+  <label title="Guarda no projeto o arquivo exato da foto, sem converter nem comprimir de novo. O arquivo do projeto fica maior."><input type="checkbox" id="origPhotos"> fotos originais no projeto</label>
+  <button id="openBtn">Abrir projeto (JSON)</button>
+  <input type="file" id="openFile" accept=".json,application/json" hidden>
+  <button class="pri" id="allBtn">Baixar as 3 capas</button>
+</div>
+<div class="status" id="status" aria-live="polite"></div>
+<div id="recover"><span id="recMsg"></span><button class="pri" id="recYes">Recuperar</button><button id="recNo">Descartar</button></div>
+
+<div class="grid" id="grid"></div>
+
+<dialog id="cmp">
+  <div class="mhead"><h2>Comparar capas</h2><span class="cmpbtns"><button id="cmpTheme">Fundo: escuro</button><button id="cmpRef">Atualizar</button><button id="cmpClose">Fechar</button></span></div>
+  <div class="cmpgrid" id="cmpGrid"></div>
+</dialog>
+
+<dialog id="mgr">
+  <div class="mhead"><h2>Gerenciar conceitos</h2><button id="mClose">Fechar</button></div>
+  <div class="mbody">
+    <div class="mlist" id="mList"></div>
+    <div class="medit" id="mEdit">
+      <label class="f">Nome interno<input type="text" id="mName"></label>
+      <label class="f">Texto da capa, linha 1<input type="text" id="mL0"></label>
+      <label class="f">Linha 2<input type="text" id="mL1"></label>
+      <label class="f">Linha 3<input type="text" id="mL2"></label>
+      <div><button class="danger" id="mDel">Apagar este conceito</button></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button id="mAdd">Novo conceito</button>
+    <button id="mExp">Exportar JSON</button>
+    <button id="mImp">Importar JSON</button>
+    <button id="mReset">Restaurar padrão</button>
+    <input type="file" id="mFile" accept=".json,application/json" hidden>
+    <span class="mmsg" id="mMsg"></span>
+  </div>
+</dialog>
+
+<script>
+const W = 1920, H = 1080;
+const FONT = '"Anton","Impact","Arial Black",sans-serif';
+const GREEN = '#3daa78';
+const FONTS = [
+  { id:'anton', name:'Anton', fam:'"Anton"', w:400 },
+  { id:'bebas', name:'Bebas Neue', fam:'"Bebas Neue"', w:400 },
+  { id:'oswald', name:'Oswald Bold', fam:'"Oswald"', w:700 },
+  { id:'archivo', name:'Archivo Black', fam:'"Archivo Black"', w:400 },
+  { id:'league', name:'League Gothic', fam:'"League Gothic"', w:400 },
+  { id:'barlow', name:'Barlow Condensed', fam:'"Barlow Condensed"', w:800 },
+  { id:'fjalla', name:'Fjalla One', fam:'"Fjalla One"', w:400 },
+  { id:'impact', name:'Impact (do sistema)', fam:'Impact', w:400 }
+];
+const FONT_FALLBACK = ', Impact, "Arial Black", sans-serif';
+const fontSpec = id => FONTS.find(f => f.id === id) || FONTS[0];
+const fontStr = (id, px) => { const f = fontSpec(id); return `${f.w} ${px}px ${f.fam}${FONT_FALLBACK}`; };
+function ensureFont(id) { const f = fontSpec(id); return document.fonts && document.fonts.load ? document.fonts.load(`${f.w} 100px ${f.fam}`).catch(() => {}) : Promise.resolve(); }
+const TXT_SW = [['#ffffff', 'Branco'], ['#3daa78', 'Verde'], ['#ffd400', 'Amarelo'], ['#ff3b30', 'Vermelho'], ['#111111', 'Preto']];
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+const SLOTS = ['A','B','C'];
+const ADJ_KEYS = ['aEx', 'aCo', 'aHi', 'aSh', 'aTe', 'aSa'];
+const FOC_NUM = ['frot', 'fsoft', 'fdim', 'fblur'];
+const FOC_GEO = ['fx', 'fy', 'fw', 'fh'];   // em pixels da FOTO (nao da tela): a area focal acompanha zoom e deslocamento
+const NUM_KEYS = ['z','ox','oy','dim','ts','tx','ty','tilt','lg','to', ...ADJ_KEYS, ...FOC_NUM];
+const numOr = (v, d) => { if (v === null || v === undefined || v === '' || typeof v === 'boolean') return d; const n = Number(v); return Number.isFinite(n) ? n : d; };   // 0 e um valor valido (nao usar ||)
+const PHOTO_FX_DEFAULT = { aEx: 0, aCo: 0, aHi: 0, aSh: 0, aTe: 0, aSa: 0, fOn: false, fKeep: false, fx: 1380, fy: 540, fw: 760, fh: 600, frot: 0, fsoft: 50, fdim: 40, fblur: 0 };
+const ALIGNS = ['left', 'center', 'right'];
+const CUSTOM = '__custom';
+const LS_KEY = 'dottwatch.capas.biblioteca.v1';
+const $ = id => document.getElementById(id);
+
+/* ---------- biblioteca de conceitos ---------- */
+const DEFAULT_LIB = [
+  { id:'injusticiado', name:'Injustiçado', lines:['INJUSTIÇADO','',''] },
+  { id:'podia', name:'Podia ser melhor', lines:['PODIA','SER','MELHOR'] },
+  { id:'preco_br', name:'Preço no Brasil', lines:['{preco_br}','',''] },
+  { id:'preco_us', name:'Preço lá fora', lines:['{preco_us}','LÁ FORA',''] },
+  { id:'vale', name:'Vale a pena?', lines:['VALE A','PENA?',''] },
+  { id:'errei', name:'Errei?', lines:['ERREI?','',''] },
+  { id:'incomoda', name:'O que me incomoda', lines:['O QUE ME','INCOMODA',''] },
+  { id:'custo', name:'Melhor custo-benefício', lines:['MELHOR','CUSTO','BENEFÍCIO'] },
+  { id:'arrependi', name:'Comprei e me arrependi?', lines:['COMPREI E','ME ARREPENDI?',''] },
+  { id:'ninguem', name:'Ninguém lembra', lines:['O RELÓGIO','QUE NINGUÉM','LEMBRA'] },
+  { id:'honesto', name:'Sem filtro', lines:['SEM','FILTRO',''] },
+  { id:'superestimado', name:'Superestimado?', lines:['SUPER','ESTIMADO?',''] }
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => 'c' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function cleanLib(a) {
+  if (!Array.isArray(a)) return null;
+  return a.filter(o => o && typeof o === 'object').map(o => ({
+    id: String(o.id || uid()),
+    name: String(o.name || 'Sem nome').slice(0, 60),
+    lines: [0,1,2].map(i => String((Array.isArray(o.lines) && o.lines[i]) || ''))
+  }));
+}
+function loadLib() {
+  const raw = lsGet(LS_KEY);
+  if (raw) { try { const c = cleanLib(JSON.parse(raw)); if (c) return c; } catch (e) {} }
+  return clone(DEFAULT_LIB);
+}
+let lib = loadLib();
+function saveLib() { return lsSet(LS_KEY, JSON.stringify(lib)); }
+
+/* ---------- variáveis ---------- */
+function vars() {
+  const money = (v, p) => { v = v.trim().replace(/^(R\$|US\$|\$)\s*/i, ''); return v ? p + ' ' + v : ''; };
+  return { modelo: $('vModelo').value.trim(), preco_br: money($('vBr').value, 'R$'), preco_us: money($('vUs').value, 'US$') };
+}
+function fill(t) { const v = vars(); return String(t || '').replace(/\{(modelo|preco_br|preco_us)\}/g, (m, k) => v[k] || m); }
+
+/* ---------- estado ---------- */
+const state = {};
+const defFmt = () => ({ b: false, i: false, u: false, k: false, caps: true, font: '', sc: 100, tr: 0, hl: '', oc: '', on: true, al: '', kc: '', kt: 100 });   // formatacao de uma linha (kc/kt: cor e espessura do risco e do sublinhado)
+const FMT0 = defFmt();
+const FMT_BTNS = [['b', '<b>B</b>', 'Negrito'], ['i', '<i>I</i>', 'Itálico'], ['u', '<u>U</u>', 'Sublinhado'], ['k', '<s>S</s>', 'Tachado'], ['caps', 'Aa', 'Maiúsculas (desligue para manter o texto como digitado)']];
+function sanitizeFmt(o) {
+  if (!o || typeof o !== 'object') return defFmt();
+  return { b: o.b === true, i: o.i === true, u: o.u === true, k: o.k === true, caps: o.caps !== false, font: FONTS.some(f => f.id === o.font) ? o.font : '',
+    sc: Math.min(200, Math.max(40, numOr(o.sc, 100))), tr: Math.min(40, Math.max(-10, numOr(o.tr, 0))), hl: HEX_RE.test(String(o.hl)) ? o.hl : '', oc: HEX_RE.test(String(o.oc)) ? o.oc : '', on: o.on !== false, al: ALIGNS.includes(o.al) ? o.al : '', kc: HEX_RE.test(String(o.kc)) ? o.kc : '', kt: Math.min(300, Math.max(40, numOr(o.kt, 100))) };
+}
+const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
+for (const id of SLOTS) state[id] = blankCard();
+const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
+let showGuides = true, showThirds = false, lastCard = 'A';
+let statusTimer = null;
+function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
+
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function slug(t, fallback) {
+  const s = String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9$-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  return s || fallback;
+}
+
+/* ---------- UI dos cartões ---------- */
+function fillSelects() {
+  for (const id of SLOTS) {
+    const sel = $('sel' + id); sel.innerHTML = '';
+    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+    add(CUSTOM, 'Personalizado (em branco)');
+    for (const c of lib) add(c.id, c.name);
+    sel.value = lib.some(c => c.id === state[id].cid) ? state[id].cid : CUSTOM;
+  }
+}
+function syncUI(id) {
+  const s = state[id];
+  $('sel' + id).value = lib.some(c => c.id === s.cid) ? s.cid : CUSTOM;
+  $('side' + id).value = s.side; $('font' + id).value = s.font; $('align' + id).value = s.align;
+  $('bar' + id).checked = s.bar; $('barc' + id).value = s.barc;
+  $('fOn' + id).checked = s.fOn; $('fKeep' + id).checked = s.fKeep; $('fMask' + id).checked = s.fMaskShow;
+  $('fedit' + id).textContent = s.fEdit ? 'Concluir edição' : (s.fOn ? 'Editar área' : 'Definir ponto focal');
+  for (const k of NUM_KEYS) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
+  for (let i = 0; i < 3; i++) { $('l' + i + id).value = s.lines[i]; $('lcc' + i + id).value = s.colors[i]; }
+  syncFocusSliders(id); syncFmt(id); syncLayerUI(id);
+}
+function syncFocusSliders(id) {
+  const s = state[id], sc = photoMap(s).sc;
+  const set = (k, v) => { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = v; $('v' + id + k).textContent = v; };
+  set('fw', Math.round(s.fw * sc)); set('fh', Math.round(s.fh * sc)); set('frot', Math.round(s.frot));
+}
+function syncFmt(id) {   // botoes B I U S Aa de cada linha e o painel da linha ativa
+  const s = state[id], f = s.fmt[s.fmtLine], q = sel => document.querySelector(`[data-id="${id}"]${sel}`);
+  document.querySelectorAll(`[data-act="fmt"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', !!s.fmt[+b.dataset.line][b.dataset.fk]));
+  document.querySelectorAll(`[data-act="ftab"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', +b.dataset.line === s.fmtLine));
+  q('[data-fk="font"]').value = f.font;
+  for (const k of ['sc', 'tr']) { q(`[data-fk="${k}"]`).value = f[k]; $('fv' + id + k).textContent = f[k]; }
+  q('[data-fk="hlon"]').checked = !!f.hl; if (f.hl) q('[data-fk="hl"]').value = f.hl;
+  q('[data-fk="kc"]').value = f.kc || '#ff3b30'; q('[data-fk="kt"]').value = f.kt; $('fv' + id + 'kt').textContent = f.kt;
+  document.querySelectorAll(`[data-act="kcsw"][data-id="${id}"]`).forEach(b => b.classList.toggle('on', b.dataset.color === f.kc));
+  q('[data-fk="on"]').checked = f.on; q('[data-fk="oc"]').value = f.oc || '#000000'; q('[data-fk="al"]').value = f.al;
+}
+function setFmtProp(id, t) {
+  const s = state[id], f = s.fmt[s.fmtLine], k = t.dataset.fk;
+  if (k === 'hlon') f.hl = t.checked ? document.querySelector(`[data-id="${id}"][data-fk="hl"]`).value : '';
+  else if (k === 'hl' || k === 'oc' || k === 'font' || k === 'al' || k === 'kc') f[k] = t.value;
+  else if (k === 'on') f.on = t.checked;
+  else if (k === 'sc' || k === 'tr' || k === 'kt') f[k] = +t.value;
+  if (k === 'font') ensureFont(f.font || s.font).then(() => render(id));
+  syncFmt(id); render(id);
+}
+function syncTextSliders(id) {
+  const s = state[id];
+  for (const k of ['tx', 'ty', 'tilt']) { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = s[k]; $('v' + id + k).textContent = s[k]; }
+}
+function applyConcept(id, cid) {
+  const s = state[id], c = lib.find(x => x.id === cid);
+  s.cid = c ? cid : CUSTOM;
+  s.lines = c ? c.lines.slice() : ['','',''];
+  syncUI(id); render(id);
+}
+function textItems(s) { return s.lines.map((t, i) => ({ t: fill(t).trim(), c: s.colors[i] || '#ffffff', i, f: (s.fmt && s.fmt[i]) || FMT0 })).filter(o => o.t); }
+const refresh = id => render(id);
+const refreshAll = () => renderAll();
+
+function build() {
+  const grid = $('grid');
+  const fontOpts = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  for (const id of SLOTS) {
+    const el = document.createElement('div');
+    el.className = 'cover';
+    const lineCells = [0, 1, 2].map(i => `
+        <div class="tl"><input type="text" id="l${i}${id}" data-id="${id}" data-line="${i}" placeholder="Linha ${i + 1}">
+          <div class="lc">${TXT_SW.map(([c, n]) => `<button data-act="lcsw" data-id="${id}" data-line="${i}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
+            <input type="color" id="lcc${i}${id}" value="#ffffff" data-id="${id}" data-lcolor="${i}" title="Outra cor da linha ${i + 1}"></div>
+          <div class="lt">${FMT_BTNS.map(([k, h, t]) => `<button data-act="fmt" data-id="${id}" data-line="${i}" data-fk="${k}" title="${t}">${h}</button>`).join('')}</div></div>`).join('');
+    el.innerHTML = `
+      <h2><span>Capa ${id}</span><span class="hbtns"><button id="un${id}" data-act="undo" data-id="${id}" title="Desfazer (Ctrl+Z)" disabled>Desfazer</button><button id="re${id}" data-act="redo" data-id="${id}" title="Refazer (Ctrl+Y)" disabled>Refazer</button><button data-act="big" data-id="${id}" id="bg${id}" title="Abrir esta capa em tamanho grande">Ampliar</button></span><select id="sel${id}" data-id="${id}" data-k="concept"></select></h2>
+      <canvas class="main" id="cv${id}" width="${W}" height="${H}"></canvas>
+      <div class="dup"><span>Duplicar tudo desta capa para:</span>${SLOTS.filter(q => q !== id).map(q => `<button data-act="dup" data-id="${id}" data-to="${q}">${q}</button>`).join('')}</div>
+      <div class="drop"><span>Foto do relógio (sem texto)</span><input type="file" accept="image/*" id="file${id}"></div>
+      <div class="row"><span>Zoom</span><input type="range" min="80" max="300" value="100" data-id="${id}" data-k="z"><b id="v${id}z">100</b></div>
+      <div class="row"><span>Foto X</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="ox"><b id="v${id}ox">0</b></div>
+      <div class="row"><span>Foto Y</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="oy"><b id="v${id}oy">0</b></div>
+      <div class="row"><span>Escurecer fundo</span><input type="range" min="0" max="60" value="0" data-id="${id}" data-k="dim"><b id="v${id}dim">0</b></div>
+      <div class="help lw" id="pw${id}"></div>
+      <details class="els">
+        <summary>Ajustes da foto</summary>
+        <div class="row"><span>Exposição</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aEx"><b id="v${id}aEx">0</b></div>
+        <div class="row"><span>Contraste</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aCo"><b id="v${id}aCo">0</b></div>
+        <div class="row"><span>Realces</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aHi"><b id="v${id}aHi">0</b></div>
+        <div class="row"><span>Sombras</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aSh"><b id="v${id}aSh">0</b></div>
+        <div class="row"><span>Temperatura</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aTe"><b id="v${id}aTe">0</b></div>
+        <div class="row"><span>Saturação</span><input type="range" min="-100" max="100" value="0" data-id="${id}" data-k="aSa"><b id="v${id}aSa">0</b></div>
+        <div class="lact"><button data-act="adjrst" data-id="${id}">Zerar ajustes</button></div>
+      </details>
+      <details class="els">
+        <summary>Destaque do relógio (ponto focal)</summary>
+        <div class="lact">
+          <button id="fedit${id}" data-act="fedit" data-id="${id}">Definir ponto focal</button>
+          <button data-act="frst" data-id="${id}">Resetar área</button>
+        </div>
+        <div class="row chk"><span>Ativar efeitos</span><input type="checkbox" id="fOn${id}" data-id="${id}" data-k="fOn"></div>
+        <div class="row chk"><span title="O escurecimento geral (Escurecer fundo) não escurece a área focal">Proteger área</span><input type="checkbox" id="fKeep${id}" data-id="${id}" data-k="fKeep"></div>
+        <div class="row chk"><span>Ver máscara</span><input type="checkbox" id="fMask${id}" data-id="${id}" data-k="fMaskShow"></div>
+        <div class="row"><span>Largura</span><input type="range" min="80" max="1800" value="760" data-id="${id}" data-k="fw"><b id="v${id}fw">760</b></div>
+        <div class="row"><span>Altura</span><input type="range" min="80" max="1400" value="600" data-id="${id}" data-k="fh"><b id="v${id}fh">600</b></div>
+        <div class="row"><span>Rotação</span><input type="range" min="-90" max="90" value="0" data-id="${id}" data-k="frot"><b id="v${id}frot">0</b></div>
+        <div class="row"><span>Suavidade</span><input type="range" min="0" max="100" value="50" data-id="${id}" data-k="fsoft"><b id="v${id}fsoft">50</b></div>
+        <div class="row"><span>Escurecer fora</span><input type="range" min="0" max="80" value="40" data-id="${id}" data-k="fdim"><b id="v${id}fdim">40</b></div>
+        <div class="row"><span>Desfocar fora</span><input type="range" min="0" max="40" value="0" data-id="${id}" data-k="fblur"><b id="v${id}fblur">0</b></div>
+        <p class="help">A área fica presa à foto: acompanha o zoom e o deslocamento. "Proteger área" faz o "Escurecer fundo" (escurecimento geral) também poupar a área focal. Clique em "Definir ponto focal" e depois clique no relógio na imagem. Arraste dentro da oval para mover, nas bolinhas laterais para mudar largura e altura, e na bolinha de cima para girar (Shift trava em 15 graus). O texto, as setas e os adesivos não são afetados.</p>
+      </details>
+      <div class="row"><span>Tamanho texto</span><input type="range" min="50" max="200" value="100" data-id="${id}" data-k="ts"><b id="v${id}ts">100</b></div>
+      <div class="row"><span>Fonte</span><select id="font${id}" data-id="${id}" data-k="font">${fontOpts}</select><span></span></div>
+      <div class="row"><span>Texto à</span>
+        <select id="side${id}" data-id="${id}" data-k="side"><option value="left">esquerda</option><option value="right">direita</option></select><span></span></div>
+      <div class="txt">${lineCells}
+      </div>
+      <div class="help lw" id="tw${id}"></div>
+      <details class="els" open>
+        <summary>Formatação da linha (cada linha é independente)</summary>
+        <div class="lt tabs">${[0, 1, 2].map(i => `<button data-act="ftab" data-id="${id}" data-line="${i}">Linha ${i + 1}</button>`).join('')}</div>
+        <div class="row"><span>Fonte</span><select data-id="${id}" data-fk="font"><option value="">igual à capa</option>${fontOpts}</select><span></span></div>
+        <div class="row"><span>Tamanho %</span><input type="range" min="40" max="200" value="100" data-id="${id}" data-fk="sc"><b id="fv${id}sc">100</b></div>
+        <div class="row"><span>Espaçamento</span><input type="range" min="-10" max="40" value="0" data-id="${id}" data-fk="tr"><b id="fv${id}tr">0</b></div>
+        <div class="row chk"><span>Marca-texto</span><span class="chkcell"><input type="checkbox" data-id="${id}" data-fk="hlon"><input type="color" value="#ffd400" data-id="${id}" data-fk="hl" title="Cor do marca-texto"></span></div>
+        <div class="row chk"><span>Contorno</span><span class="chkcell"><input type="checkbox" checked data-id="${id}" data-fk="on"><input type="color" value="#000000" data-id="${id}" data-fk="oc" title="Cor do contorno desta linha"><button data-act="fmtoc0" data-id="${id}" title="Volta a cor automática (preto, ou branco se o texto for escuro)">Auto</button></span></div>
+        <div class="row"><span>Alinhar</span><select data-id="${id}" data-fk="al"><option value="">igual ao bloco</option><option value="left">à esquerda</option><option value="center">ao centro</option><option value="right">à direita</option></select><span></span></div>
+        <div class="row chk"><span title="Vale para o tachado e para o sublinhado">Cor do risco</span><span class="chkcell lc">
+          <button data-act="kcsw" data-id="${id}" data-color="" title="Igual à cor do texto" style="font-size:10px;line-height:14px;color:var(--muted)">=</button>
+          ${[['#000000', 'Preto'], ['#ff0000', 'Vermelho'], ['#ffffff', 'Branco'], ['#ffd400', 'Amarelo'], ['#3daa78', 'Verde']].map(([c, n]) => `<button data-act="kcsw" data-id="${id}" data-color="${c}" style="background:${c}" title="${n}"></button>`).join('')}
+          <input type="color" value="#ff3b30" data-id="${id}" data-fk="kc" title="Outra cor do risco"></span></div>
+        <div class="row"><span title="Vale para o tachado e para o sublinhado">Espessura do risco</span><input type="range" min="40" max="300" value="100" data-id="${id}" data-fk="kt"><b id="fv${id}kt">100</b></div>
+        <div class="lact"><button data-act="fmtall" data-id="${id}">Aplicar a todas as linhas</button><button data-act="fmtclr" data-id="${id}">Limpar esta linha</button></div>
+      </details>
+      <details class="els" open>
+        <summary>Posição e estilo do texto</summary>
+        <div class="row"><span>Texto X</span><input type="range" min="-960" max="960" value="0" data-id="${id}" data-k="tx"><b id="v${id}tx">0</b></div>
+        <div class="row"><span>Texto Y</span><input type="range" min="-540" max="540" value="0" data-id="${id}" data-k="ty"><b id="v${id}ty">0</b></div>
+        <div class="lact">
+          <button data-act="tc_h" data-id="${id}">Centralizar na horizontal</button>
+          <button data-act="tc_v" data-id="${id}">Centralizar na vertical</button>
+          <button data-act="tc_r" data-id="${id}">Resetar posição</button>
+          <button data-act="tr0" data-id="${id}">Texto reto (0°)</button>
+        </div>
+        <div class="row"><span>Alinhar linhas</span><select id="align${id}" data-id="${id}" data-k="align"><option value="left">à esquerda</option><option value="center">ao centro</option><option value="right">à direita</option></select><span></span></div>
+        <div class="row"><span>Ângulo</span><input type="range" min="-180" max="180" value="0" data-id="${id}" data-k="tilt"><b id="v${id}tilt">0</b></div>
+        <div class="row"><span>Entrelinhas</span><input type="range" min="10" max="60" value="26" data-id="${id}" data-k="lg"><b id="v${id}lg">26</b></div>
+        <div class="row"><span>Contorno</span><input type="range" min="0" max="20" value="11" data-id="${id}" data-k="to"><b id="v${id}to">11</b></div>
+        <div class="row chk"><span>Barra lateral</span><span class="chkcell"><input type="checkbox" id="bar${id}" checked data-id="${id}" data-k="bar"><input type="color" id="barc${id}" value="#3daa78" data-id="${id}" data-k="barc" title="Cor da barra"></span></div>
+        <div class="lact"><button data-act="tcopy" data-id="${id}">Copiar posição e estilo para as outras capas</button></div>
+        <p class="help">Arraste o texto direto no canvas. Com ele selecionado, a bolinha acima do bloco gira o texto para qualquer ângulo (Shift trava em 15 graus), ou use o slider Ângulo. Ele encaixa no centro e nas margens, e Alt desliga esse ímã. Com o texto selecionado, as setas do teclado movem 4 px (20 com Shift). Ctrl+Z desfaz e Ctrl+Y refaz.</p>
+      </details>
+      <details class="els" open>
+        <summary>Elementos (setas, linhas, círculos)</summary>
+        <div class="pal" id="pal${id}"></div>
+        <div class="stkbar"><button data-act="stimp" data-id="${id}">Importar adesivo (SVG ou PNG)</button><input type="file" id="stf${id}" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" multiple hidden></div>
+        <div class="stk" id="stk${id}"></div>
+        <div class="ll" id="ll${id}"></div>
+        <div class="help lw" id="lw${id}"></div>
+        <div class="lact">
+          <button data-act="lup" data-id="${id}">Subir</button>
+          <button data-act="ldn" data-id="${id}">Descer</button>
+          <button data-act="lflh" data-id="${id}" title="Espelha na horizontal (inverte esquerda e direita)">Espelhar ↔</button>
+          <button data-act="lflv" data-id="${id}" title="Espelha na vertical (inverte cima e baixo)">Espelhar ↕</button>
+          <button data-act="ldup" data-id="${id}">Duplicar</button>
+          <button data-act="ldel" data-id="${id}" class="danger">Apagar</button>
+          <button data-act="lcopy" data-id="${id}">Copiar para as outras capas</button>
+        </div>
+        <div class="lprops" id="lp${id}">
+          <div class="sw" id="sw${id}" data-r="color">
+            <button data-act="sw" data-id="${id}" data-color="#3daa78" style="background:#3daa78" title="Verde da marca"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffffff" style="background:#ffffff" title="Branco"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ffd400" style="background:#ffd400" title="Amarelo"></button>
+            <button data-act="sw" data-id="${id}" data-color="#ff3b30" style="background:#ff3b30" title="Vermelho"></button>
+            <button data-act="sw" data-id="${id}" data-color="#111111" style="background:#111111" title="Preto"></button>
+            <input type="color" value="#3daa78" data-id="${id}" data-lp="color" title="Outra cor">
+          </div>
+          <div class="row" data-r="th"><span>Espessura</span><input type="range" min="4" max="80" value="26" data-id="${id}" data-lp="th"><b id="lpv${id}th">26</b></div>
+          <div class="row" data-r="ow"><span>Contorno preto</span><input type="range" min="0" max="24" value="8" data-id="${id}" data-lp="ow"><b id="lpv${id}ow">8</b></div>
+          <div class="row" data-r="op"><span>Opacidade</span><input type="range" min="20" max="100" value="100" data-id="${id}" data-lp="op"><b id="lpv${id}op">100</b></div>
+          <div class="row" data-r="rot"><span>Rotação</span><input type="range" min="-180" max="180" value="0" data-id="${id}" data-lp="rot"><b id="lpv${id}rot">0</b></div>
+          <div class="row" data-r="zoom"><span>Ampliação</span><input type="range" min="120" max="600" step="10" value="250" data-id="${id}" data-lp="zoom"><b id="lpv${id}zoom">2.5x</b></div>
+          <div class="row chk" data-r="org"><span>Mostrar origem</span><input type="checkbox" checked data-id="${id}" data-lp="org"></div>
+          <div class="row chk" data-r="shadow"><span>Sombra</span><input type="checkbox" checked data-id="${id}" data-lp="shadow"></div>
+        </div>
+        <p class="help">Clique no elemento para selecionar e arraste para mover. Os cantos redimensionam (Shift mantém a proporção) e a bolinha acima gira (Shift trava em 15 graus). Espelhar inverte o desenho, útil para setas que precisam apontar para o outro lado. Na lupa, arraste o losango azul para escolher o trecho da foto que será ampliado. Delete apaga e as setas do teclado movem, com o canvas selecionado.</p>
+      </details>
+      <div class="pv">
+        <div><canvas id="p120${id}" width="120" height="68"></canvas>120 px (celular)</div>
+        <div><canvas id="p240${id}" width="240" height="135"></canvas>240 px (lateral)</div>
+        <button data-dl="${id}">Baixar JPG</button>
+      </div>
+      <div class="size" id="size${id}"></div>`;
+    grid.appendChild(el);
+  }
+  fillSelects();
+  grid.addEventListener('input', e => {
+    const t = e.target, id = t.dataset.id; if (!id) return;
+    if (t.dataset.k === 'concept') { applyConcept(id, t.value); return; }
+    if (t.dataset.lp) { setLayerProp(id, t); return; }
+    if (t.dataset.fk) { setFmtProp(id, t); return; }
+    const s = state[id];
+    if (t.dataset.lcolor !== undefined) { s.colors[+t.dataset.lcolor] = t.value; render(id); return; }
+    if (t.dataset.k === 'fw' || t.dataset.k === 'fh') { s[t.dataset.k] = +t.value / photoMap(s).sc; $('v' + id + t.dataset.k).textContent = t.value; render(id); return; }
+    if (t.dataset.k) {
+      const k = t.dataset.k;
+      s[k] = t.type === 'checkbox' ? t.checked : (k === 'side' || k === 'font' || k === 'align' || k === 'barc') ? t.value : +t.value;
+      const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
+      if (k === 'font') ensureFont(s.font).then(() => render(id));
+      if (k === 'side') { s.tx = 0; syncTextSliders(id); }
+      if (k === 'z' || k === 'ox' || k === 'oy') syncFocusSliders(id);   // largura e altura da area focal sao mostradas em pixels da tela
+    }
+    if (t.dataset.line !== undefined) s.lines[+t.dataset.line] = t.value;
+    render(id);
+  });
+  grid.addEventListener('focusin', e => {   // o painel de formatacao segue a linha em que voce esta mexendo
+    const t = e.target, i = t.dataset && t.dataset.line;
+    if (i !== undefined && t.dataset.id) { state[t.dataset.id].fmtLine = +i; syncFmt(t.dataset.id); }
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dl) exportOne(b.dataset.dl);
+    if (b.dataset.act) layerAction(b);
+  });
+  for (const id of SLOTS) {
+    buildPalette(id); setupCanvasEdit(id);
+    $('stf' + id).addEventListener('change', e => { importStickers([...e.target.files]); e.target.value = ''; });
+    $('file' + id).addEventListener('change', e => loadFile(id, e.target.files[0]));
+    const cv = $('cv' + id);
+    cv.addEventListener('dragover', e => e.preventDefault());
+    cv.addEventListener('drop', e => { e.preventDefault(); loadFile(id, e.dataTransfer.files[0]); });
+  }
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', renderAll);
+  $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
+  $('thirds').addEventListener('change', e => { showThirds = e.target.checked; renderAll(); });
+  $('sameBtn').addEventListener('click', () => {
+    if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
+    for (const id of ['B', 'C']) { state[id].img = state.A.img; syncFocusSliders(id); }
+    renderAll();
+  });
+  $('allBtn').addEventListener('click', async () => {
+    for (const id of SLOTS) { await exportOne(id); await new Promise(r => setTimeout(r, 400)); }
+  });
+  $('newBtn').addEventListener('click', newVideo);
+  $('saveBtn').addEventListener('click', saveProject);
+  $('openBtn').addEventListener('click', () => $('openFile').click());
+  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
+  for (const id of SLOTS) applyConcept(id, DEFAULT_PICK[id]);
+}
+
+function loadFile(id, f) {
+  if (!f) return;
+  const img = new Image();
+  img._file = f;
+  img.onload = () => { registerImg(img); state[id].img = img; syncFocusSliders(id); render(id); checkpoint(id); scheduleAutosave(); };
+  img.onerror = () => setStatus('Não consegui abrir essa imagem.');
+  img.src = URL.createObjectURL(f);
+}
+
+/* ---------- desenho ---------- */
+/* ---------- fundo: foto, ajustes, ponto focal e desfoque ---------- */
+let imgCounter = 0; const imgReg = new Map();
+function registerImg(img) { img._id = ++imgCounter; imgReg.set(img._id, img); return img; }
+function mkCanvas(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; c._x = c.getContext('2d', { willReadFrequently: true }); return c; }
+const smooth = t => t * t * (3 - 2 * t);
+const tmpA = mkCanvas(), tmpB = mkCanvas(), tmpC = mkCanvas(), blurCv = mkCanvas();
+const padCv = document.createElement('canvas');
+const HAS_FILTER = 'filter' in blurCv._x;
+function photoRect(s) {
+  const sc = Math.max(W / s.img.width, H / s.img.height) * s.z / 100;
+  const w = s.img.width * sc, h = s.img.height * sc;
+  let dx = (W - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
+  if (w >= W) dx = Math.min(0, Math.max(W - w, dx));
+  if (h >= H) dy = Math.min(0, Math.max(H - h, dy));
+  return { dx, dy, w, h, sc };
+}
+function applyAdjust(x, s) {
+  if (!ADJ_KEYS.some(k => s[k])) return;
+  const im = x.getImageData(0, 0, W, H), d = im.data;
+  const gain = Math.pow(2, 1.5 * s.aEx / 100), kc = s.aCo >= 0 ? 1 + s.aCo / 100 * 1.2 : 1 + s.aCo / 100;
+  const tr = 1 + 0.25 * s.aTe / 100, tb = 1 - 0.25 * s.aTe / 100, hi = s.aHi / 100 * 0.4, sh = s.aSh / 100 * 0.8, sat = 1 + s.aSa / 100;
+  const c01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] / 255 * gain * tr, g = d[i + 1] / 255 * gain, b = d[i + 2] / 255 * gain * tb;
+    if (hi || sh) {
+      const l = c01(0.2126 * r + 0.7152 * g + 0.0722 * b), k = 1 + hi * smooth(c01((l - 0.5) / 0.5)) + sh * (1 - smooth(c01(l / 0.5)));
+      r *= k; g *= k; b *= k;
+    }
+    if (kc !== 1) { r = (r - 0.5) * kc + 0.5; g = (g - 0.5) * kc + 0.5; b = (b - 0.5) * kc + 0.5; }
+    if (sat !== 1) { const y = 0.2126 * r + 0.7152 * g + 0.0722 * b; r = y + (r - y) * sat; g = y + (g - y) * sat; b = y + (b - y) * sat; }
+    d[i] = c01(r) * 255; d[i + 1] = c01(g) * 255; d[i + 2] = c01(b) * 255;
+  }
+  x.putImageData(im, 0, 0);
+}
+// etapa 1: foto no enquadramento escolhido, ja com os ajustes de exposicao, cor etc. (usada tambem pela lupa)
+function getBase(s) {
+  const k = [s.img ? s.img._id : 0, s.z, s.ox, s.oy, ...ADJ_KEYS.map(a => s[a])].join('|');
+  if (s._base && s._baseKey === k) return s._base;
+  const c = s._base || (s._base = mkCanvas()), x = c._x;
+  x.clearRect(0, 0, W, H); x.fillStyle = '#161616'; x.fillRect(0, 0, W, H);
+  if (s.img) { const r = photoRect(s); x.drawImage(s.img, r.dx, r.dy, r.w, r.h); applyAdjust(x, s); }
+  else { x.save(); x.fillStyle = '#26352d'; x.font = `60px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SOLTE A FOTO DO RELÓGIO AQUI', W / 2, H / 2); x.restore(); }
+  s._baseKey = k; return c;
+}
+function photoMap(s) { if (s.img) { const r = photoRect(s); return { dx: r.dx, dy: r.dy, sc: r.sc }; } return { dx: 0, dy: 0, sc: 1 }; }
+function focusC(s) { const m = photoMap(s); return { x: m.dx + s.fx * m.sc, y: m.dy + s.fy * m.sc, w: s.fw * m.sc, h: s.fh * m.sc }; }   // area focal em pixels da tela, no enquadramento atual
+function setFocusC(s, o) { const m = photoMap(s); if (o.x !== undefined) s.fx = (o.x - m.dx) / m.sc; if (o.y !== undefined) s.fy = (o.y - m.dy) / m.sc; if (o.w !== undefined) s.fw = o.w / m.sc; if (o.h !== undefined) s.fh = o.h / m.sc; }
+function placeFocus(s, cx, cy) { const m = photoMap(s); s.fx = (cx - m.dx) / m.sc; s.fy = (cy - m.dy) / m.sc; s.fw = 760 / m.sc; s.fh = 600 / m.sc; }
+function getMask(s) {
+  const f = focusC(s), k = [f.x, f.y, f.w, f.h, s.frot, s.fsoft].join(',');
+  if (s._mask && s._maskKey === k) return s._mask;
+  const c = s._mask || (s._mask = mkCanvas()), x = c._x;
+  x.clearRect(0, 0, W, H); x.save();
+  x.translate(f.x, f.y); x.rotate(s.frot * Math.PI / 180); x.scale(f.w / 2, f.h / 2);
+  const fw = s.fsoft / 100 * 0.9, outer = 1 + fw, inner = Math.max(0, 1 - fw), g = x.createRadialGradient(0, 0, 0, 0, 0, outer);
+  if (fw < 0.005) { g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.995, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); }
+  else {
+    const a = inner / outer; g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(a, 'rgba(255,255,255,1)');
+    for (let i = 1; i <= 10; i++) { const t = i / 10; g.addColorStop(a + (1 - a) * t, `rgba(255,255,255,${1 - smooth(t)})`); }
+  }
+  x.fillStyle = g; x.fillRect(-4, -4, 8, 8); x.restore();
+  s._maskKey = k; return c;
+}
+function blurredCopy(src, px) {
+  const p = Math.ceil(px * 3); padCv.width = W + 2 * p; padCv.height = H + 2 * p;
+  const q = padCv.getContext('2d');
+  q.drawImage(src, p, p);   // as bordas sao esticadas para o desfoque nao escurecer os cantos
+  q.drawImage(src, 0, 0, 1, H, 0, p, p, H); q.drawImage(src, W - 1, 0, 1, H, W + p, p, p, H);
+  q.drawImage(src, 0, 0, W, 1, p, 0, W, p); q.drawImage(src, 0, H - 1, W, 1, p, H + p, W, p);
+  q.drawImage(src, 0, 0, 1, 1, 0, 0, p, p); q.drawImage(src, W - 1, 0, 1, 1, W + p, 0, p, p);
+  q.drawImage(src, 0, H - 1, 1, 1, 0, H + p, p, p); q.drawImage(src, W - 1, H - 1, 1, 1, W + p, H + p, p, p);
+  const x = blurCv._x; x.clearRect(0, 0, W, H);
+  if (HAS_FILTER) { x.filter = `blur(${px}px)`; x.drawImage(padCv, -p, -p); x.filter = 'none'; }
+  else {   // navegadores sem ctx.filter: reduz e amplia com suavizacao
+    const f = Math.max(2, Math.round(px / 1.5)), sw = Math.ceil((W + 2 * p) / f), sh = Math.ceil((H + 2 * p) / f);
+    tmpB.width = sw; tmpB.height = sh; const t = tmpB.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(padCv, 0, 0, sw, sh);
+    x.imageSmoothingQuality = 'high'; x.drawImage(tmpB, 0, 0, sw, sh, -p, -p, sw * f, sh * f);
+    tmpB.width = W; tmpB.height = H;
+  }
+  return blurCv;
+}
+// etapa 2: base + (desfoque e escurecimento fora da area focal) + escurecimento geral (que pode poupar a area focal)
+function getBg(s) {
+  const base = getBase(s), eff = !!(s.img && s.fOn && (s.fdim > 0 || s.fblur > 0)), keep = !!(s.img && s.fOn && s.fKeep);
+  const f = focusC(s), fk = [f.x, f.y, f.w, f.h, s.frot, s.fsoft].join(',');
+  const k = [s._baseKey, (eff || keep) ? fk : 0, eff ? s.fdim + ',' + s.fblur : 0, keep ? 1 : 0, s.dim].join('|');
+  if (s._bg && s._bgKey === k) return s._bg;
+  const c = s._bg || (s._bg = mkCanvas()), x = c._x;
+  x.globalAlpha = 1; x.clearRect(0, 0, W, H);
+  if (!s.img) { x.drawImage(base, 0, 0); s._bgKey = k; return c; }
+  if (eff) {
+    const m = getMask(s);
+    if (s.fblur > 0) {
+      x.drawImage(blurredCopy(base, s.fblur), 0, 0);
+      const t = tmpA._x; t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(base, 0, 0);
+      t.globalCompositeOperation = 'destination-in'; t.drawImage(m, 0, 0); t.globalCompositeOperation = 'source-over';
+      x.drawImage(tmpA, 0, 0);   // nitido por dentro, desfocado por fora, com a mesma transicao suave da mascara
+    } else x.drawImage(base, 0, 0);
+    if (s.fdim > 0) {
+      const o = tmpA._x; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H); o.fillStyle = '#000'; o.fillRect(0, 0, W, H);
+      o.globalCompositeOperation = 'destination-out'; o.drawImage(m, 0, 0); o.globalCompositeOperation = 'source-over';
+      x.globalAlpha = s.fdim / 100; x.drawImage(tmpA, 0, 0); x.globalAlpha = 1;
+    }
+  } else x.drawImage(base, 0, 0);
+  if (s.dim > 0) {   // escurecimento geral; se "Proteger area", a area focal e apagada dessa camada
+    const o = tmpC._x; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H);
+    o.fillStyle = `rgba(0,0,0,${s.dim / 100})`; o.fillRect(0, 0, W, H);
+    if (keep) { o.globalCompositeOperation = 'destination-out'; o.drawImage(getMask(s), 0, 0); o.globalCompositeOperation = 'source-over'; }
+    x.drawImage(tmpC, 0, 0);
+  }
+  s._bgKey = k; return c;
+}
+function drawMaskPreview(x, s) {
+  const o = tmpA._x; o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, W, H);
+  o.fillStyle = 'rgba(255,40,40,0.6)'; o.fillRect(0, 0, W, H);
+  o.globalCompositeOperation = 'destination-out'; o.drawImage(getMask(s), 0, 0); o.globalCompositeOperation = 'source-over';
+  x.drawImage(tmpA, 0, 0);
+}
+const FOC_ROT_D = 70;
+function drawFocusEdit(x, s) {
+  const f = focusC(s), rx = f.w / 2, ry = f.h / 2;
+  x.save(); x.translate(f.x, f.y); x.rotate(s.frot * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]);
+  x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]);
+  x.beginPath(); x.moveTo(0, -ry); x.lineTo(0, -ry - FOC_ROT_D); x.stroke();
+  x.fillStyle = '#fff';
+  for (const [hx, hy] of [[rx, 0], [-rx, 0], [0, ry], [0, -ry]]) { x.fillRect(hx - 13, hy - 13, 26, 26); x.strokeRect(hx - 13, hy - 13, 26, 26); }
+  x.beginPath(); x.arc(0, -ry - FOC_ROT_D, 17, 0, Math.PI * 2); x.fillStyle = '#00e5ff'; x.fill();
+  x.beginPath(); x.moveTo(-20, 0); x.lineTo(20, 0); x.moveTo(0, -20); x.lineTo(0, 20); x.stroke();
+  x.restore();
+}
+function toLocalF(s, p) { const f = focusC(s), a = -s.frot * Math.PI / 180, dx = p.x - f.x, dy = p.y - f.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
+function photoWarn(s) {
+  if (!s.img) return 'Sem foto: solte a imagem do relógio sobre o canvas.';
+  const sc = photoRect(s).sc;
+  return sc > 1.15 ? `Foto de ${s.img.width}x${s.img.height} ampliada ${sc.toFixed(1)}x: pode ficar borrada. Use uma foto maior ou reduza o zoom.` : '';
+}
+
+const lumOf = c => { const n = parseInt(c.slice(1), 16); return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255; };
+const clampN = (v, a, b) => Math.min(Math.max(v, a), Math.max(a, b));
+function measureLine(x, text, trPx) {   // largura da linha; com espacamento entre letras mede caractere a caractere
+  if (!trPx) return x.measureText(text).width;
+  let w = 0, n = 0; for (const ch of text) { w += x.measureText(ch).width; n++; }
+  return w + trPx * (n - 1);
+}
+function paintLine(x, text, px, py, trPx, stroke) {
+  if (!trPx) { if (stroke) x.strokeText(text, px, py); else x.fillText(text, px, py); return; }
+  let cx = px; for (const ch of text) { if (stroke) x.strokeText(ch, cx, py); else x.fillText(ch, cx, py); cx += x.measureText(ch).width + trPx; }
+}
+function roundRectPath(x, rx, ry, w, h, r) { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + w, ry, rx + w, ry + h, r); x.arcTo(rx + w, ry + h, rx, ry + h, r); x.arcTo(rx, ry + h, rx, ry, r); x.arcTo(rx, ry, rx + w, ry, r); x.closePath(); }
+function drawText(x, s, opt = {}) {
+  const items = textItems(s).map(o => ({ ...o, t: o.f.caps ? o.t.toLocaleUpperCase('pt-BR') : o.t }));
+  if (!items.length) return { over: false, box: null, base: null };
+  const n = items.length, shadowOn = opt.shadow !== false, bar = s.bar !== false, to = s.to / 100, gk = s.lg / 100;
+  x.textBaseline = 'alphabetic'; x.textAlign = 'left';   // o aviso 'solte a foto' deixa a base em 'middle'; medir assim encolheria a altura das letras
+  // limite padrao: o bloco inteiro (barra + respiro + texto + contorno), a partir da margem de 100 px
+  const maxW = n === 1 ? W * 0.53 : W * 0.44;
+  x.font = fontStr(s.font, 100);
+  const capRc = x.measureText('H').actualBoundingBoxAscent / 100;
+  const extra = (bar ? capRc * 0.36 : 0) + to;
+  for (const o of items) {   // medidas por unidade de corpo (fs), considerando a formatacao propria de cada linha
+    const f = o.f; o.sc = f.sc / 100;
+    x.font = fontStr(f.font || s.font, 100);
+    o.capR = x.measureText('H').actualBoundingBoxAscent / 100;
+    o.wu = (measureLine(x, o.t, f.tr) / 100 + (f.i ? o.capR * 0.22 : 0) + (f.hl ? 0.24 : 0) + (f.b ? 0.05 : 0)) * o.sc;
+  }
+  const wuMax = Math.max(...items.map(o => o.wu));
+  // 100% = maior tamanho que cabe no limite padrao; acima de 100% o texto pode passar do limite
+  let fsAuto = 330;
+  for (const o of items) if (o.wu > 0) fsAuto = Math.min(fsAuto, maxW / (o.wu + extra));
+  let fs = fsAuto * s.ts / 100;
+  fs = Math.min(fs, (H * 0.92) / (items.reduce((a, o) => a + o.capR * o.sc, 0) + gk * capRc * (n - 1)));   // nunca maior que a altura da capa
+  fs = Math.min(fs, (W - 200) / (wuMax + extra));                                                        // nem maior que a largura entre as margens
+  const over = fs * (wuMax + extra) > maxW + 1;
+  x.font = fontStr(s.font, fs);
+  const capBase = x.measureText('H').actualBoundingBoxAscent, gap = capBase * gk;   // o respiro entre linhas usa a fonte e o tamanho da capa
+  for (const o of items) {
+    const f = o.f; o.fsL = fs * o.sc; x.font = fontStr(f.font || s.font, o.fsL);
+    o.cap = x.measureText('H').actualBoundingBoxAscent; o.trPx = f.tr / 100 * o.fsL;
+    o.tw = measureLine(x, o.t, o.trPx); o.padPx = f.hl ? 0.12 * o.fsL : 0;
+    o.full = o.tw + (f.i ? o.cap * 0.22 : 0) + o.padPx * 2 + (f.b ? 0.05 * o.fsL : 0);
+  }
+  const total = items.reduce((a, o) => a + o.cap, 0) + (n - 1) * gap;
+  const lineW = Math.max(...items.map(o => o.full));
+  const barW = bar ? capBase * 0.16 : 0, pad = bar ? capBase * 0.2 : 0, sh = fs * to / 2;
+  const blockW = barW + pad + lineW + sh;
+  // posicao padrao (lado + centro vertical) mais o deslocamento livre tx, ty; o bloco girado nunca sai da capa
+  const base = { x: s.side === 'left' ? 100 : W - 100 - blockW, y: H / 2 - total / 2 };
+  const ang = s.tilt * Math.PI / 180, ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang));
+  const hw = (blockW * ca + total * sa) / 2, hh = (blockW * sa + total * ca) / 2 + sh;   // meia-largura e meia-altura do bloco ja girado
+  const cx = clampN(base.x + blockW / 2 + s.tx, hw, W - hw), cy = clampN(base.y + total / 2 + s.ty, hh, H - hh);
+  const bx = cx - blockW / 2, top = cy - total / 2;
+  let yy = top; for (const o of items) { o.base = yy + o.cap; yy += o.cap + gap; }
+  const barRight = s.align === 'right', tx0 = barRight ? bx + sh : bx + barW + pad;
+  for (const o of items) {
+    const al = o.f.al || s.align;
+    o.x0 = al === 'center' ? tx0 + (lineW - o.full) / 2 : al === 'right' ? tx0 + lineW - o.full : tx0;
+    o.tx = o.x0 + o.padPx;
+  }
+  x.save();
+  if (s.tilt) { x.translate(cx, cy); x.rotate(s.tilt * Math.PI / 180); x.translate(-cx, -cy); }
+  if (bar) { x.fillStyle = s.barc; x.fillRect(barRight ? bx + sh + lineW + pad : bx, top, barW, total); }
+  x.lineJoin = 'round';
+  const glyphs = (o, stroke) => {   // italico sintetico por inclinacao (nao depende de a fonte ter versao italica)
+    x.save(); x.translate(o.tx, o.base); if (o.f.i) x.transform(1, 0, -0.22, 1, 0, 0);
+    x.font = fontStr(o.f.font || s.font, o.fsL); paintLine(x, o.t, 0, 0, o.trPx, stroke); x.restore();
+  };
+  const deco = o => {   // sublinhado e tachado
+    const th = Math.max(2, o.fsL * 0.06 * o.f.kt / 100), r = [];
+    if (o.f.u) r.push([o.tx, o.base + o.fsL * 0.07, o.tw, th]);
+    if (o.f.k) r.push([o.tx, o.base - o.cap * 0.5 - th / 2, o.tw, th]);
+    return r;
+  };
+  const shOn = () => { if (shadowOn) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const shOff = () => { x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; };
+  for (const o of items) if (o.f.hl) {   // marca-texto atras de tudo
+    x.fillStyle = o.f.hl; roundRectPath(x, o.x0, o.base - o.cap * 1.1, o.full, o.cap * 1.2 + (o.f.caps ? 0 : o.cap * 0.18), o.fsL * 0.08); x.fill();
+  }
+  // primeiro todos os contornos (com sombra), depois todos os preenchimentos
+  for (const o of items) {
+    if (!o.f.on || to <= 0) continue;
+    shOn(); x.strokeStyle = o.f.oc || (lumOf(o.c) < 0.3 ? '#fff' : '#000'); x.lineWidth = o.fsL * to + (o.f.b ? 0.05 * o.fsL : 0);
+    glyphs(o, true); for (const r of deco(o)) x.strokeRect(...r);
+  }
+  shOff();
+  for (const o of items) {
+    if (!(o.f.on && to > 0)) shOn();   // linha sem contorno: a sombra vai no proprio preenchimento
+    if (o.f.b) { x.strokeStyle = o.c; x.lineWidth = 0.05 * o.fsL; glyphs(o, true); }   // negrito sintetico: engrossa a letra com um traco da mesma cor
+    x.fillStyle = o.c; glyphs(o, false); x.fillStyle = o.f.kc || o.c; for (const r of deco(o)) x.fillRect(...r);
+    shOff();
+  }
+  x.restore();
+  return { over, box: { x: bx, y: top, w: blockW, h: total, cx, cy, tilt: s.tilt, hw, hh }, base, lines: items.map(o => ({ i: o.i, t: o.t, font: o.f.font || s.font, fsL: o.fsL, cap: o.cap, base: o.base, tx: o.tx, tw: o.tw, full: o.full, x0: o.x0 })) };
+}
+function hitText(s, p) {
+  const b = s.info && s.info.box; if (!b) return false;
+  const a = -b.tilt * Math.PI / 180, dx = p.x - b.cx, dy = p.y - b.cy;
+  const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+  return Math.abs(lx) <= b.w / 2 + 16 && Math.abs(ly) <= b.h / 2 + 16;
+}
+const TROT_D = 70;
+function drawTextSel(x, b) {
+  x.save(); x.translate(b.cx, b.cy); x.rotate(b.tilt * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]); x.strokeRect(-b.w / 2 - 14, -b.h / 2 - 14, b.w + 28, b.h + 28); x.setLineDash([]);
+  x.beginPath(); x.moveTo(0, -b.h / 2 - 14); x.lineTo(0, -b.h / 2 - 14 - TROT_D); x.stroke();
+  x.beginPath(); x.arc(0, -b.h / 2 - 14 - TROT_D, 17, 0, Math.PI * 2); x.fillStyle = '#00e5ff'; x.fill();
+  x.restore();
+}
+function drawSnap(x, sn) {
+  x.save(); x.strokeStyle = '#00e5ff'; x.lineWidth = 3; x.setLineDash([16, 10]);
+  for (const v of sn.vx) { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, H); x.stroke(); }
+  for (const h of sn.hy) { x.beginPath(); x.moveTo(0, h); x.lineTo(W, h); x.stroke(); }
+  x.restore();
+}
+function drawThirds(x) {
+  x.save(); x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2; x.setLineDash([10, 8]);
+  for (const f of [1 / 3, 2 / 3]) { x.beginPath(); x.moveTo(W * f, 0); x.lineTo(W * f, H); x.stroke(); x.beginPath(); x.moveTo(0, H * f); x.lineTo(W, H * f); x.stroke(); }
+  x.setLineDash([]); x.beginPath(); x.moveTo(W / 2 - 24, H / 2); x.lineTo(W / 2 + 24, H / 2); x.moveTo(W / 2, H / 2 - 24); x.lineTo(W / 2, H / 2 + 24); x.stroke();
+  x.restore();
+}
+
+function drawGuides(x) {
+  x.save();
+  x.fillStyle = 'rgba(255,60,60,0.28)'; x.strokeStyle = 'rgba(255,60,60,0.9)'; x.lineWidth = 3;
+  x.fillRect(W - 300, H - 110, 300, 110); x.strokeRect(W - 300, H - 110, 300, 110);
+  x.fillRect(0, H - 60, 360, 60); x.strokeRect(0, H - 60, 360, 60);
+  x.restore();
+}
+
+function render(id, ui = true) {
+  const s = state[id];
+  const cv = $('cv' + id), x = cv.getContext('2d');
+  x.save();
+  x.clearRect(0, 0, W, H);
+  x.drawImage(getBg(s), 0, 0);
+  if (ui && s.fOn && s.img && s.fMaskShow) drawMaskPreview(x, s);   // so na tela, atras do texto
+  const info = drawText(x, s); s.info = info;
+  for (const L of s.layers) drawLayer(x, L, s);
+  x.restore();
+  $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
+  $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
+  const msgs = [];
+  if (info.over) msgs.push('Texto acima do limite de largura (53% ou 44% da tela): pode invadir o relógio.');
+  const zt = textZoneHits(s); if (zt.length) msgs.push(`Atenção: o texto toca a zona proibida (${zt.join(' e ')}).`);
+  $('tw' + id).textContent = msgs.join(' ');
+  $('pw' + id).textContent = photoWarn(s);
+  if (ui && s.fEdit) drawFocusEdit(x, s);
+  if (ui && showThirds) drawThirds(x);
+  if (ui && showGuides) drawGuides(x);
+  if (ui && s.textSel && info.box) drawTextSel(x, info.box);
+  if (ui && s.snap) drawSnap(x, s.snap);
+  if (ui && s.layers[s.sel]) drawSelection(x, s.layers[s.sel]);
+}
+function renderAll() { for (const id of SLOTS) render(id); }
+
+/* ---------- elementos: formas vetoriais ---------- */
+const GREEN_DEF = '#3daa78', HS = 28, ROT_D = 70;
+function starPath(w, h, points, inner) {
+  const p = new Path2D(), n = points * 2;
+  for (let i = 0; i < n; i++) {
+    const r = i % 2 ? inner : 1, a = -Math.PI / 2 + i * Math.PI / points;
+    const x = Math.cos(a) * r * w / 2, y = Math.sin(a) * r * h / 2;
+    i ? p.lineTo(x, y) : p.moveTo(x, y);
+  }
+  p.closePath(); return p;
+}
+function headAt(p, bx, by, dx, dy, len, hw) {
+  p.moveTo(bx - dy * hw, by + dx * hw); p.lineTo(bx + dx * len, by + dy * len); p.lineTo(bx + dy * hw, by - dx * hw); p.closePath();
+}
+function lineP(pts) { const p = new Path2D(); pts.forEach((q, i) => i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])); return p; }
+function arrowPoly(w, h, both) {
+  const a = -w / 2, b = w / 2, sh = h * 0.34, hl = Math.min(h, w * 0.45), p = new Path2D();
+  if (both) {
+    p.moveTo(a, 0); p.lineTo(a + hl, -h / 2); p.lineTo(a + hl, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2);
+    p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a + hl, sh / 2); p.lineTo(a + hl, h / 2);
+  } else {
+    p.moveTo(a, -sh / 2); p.lineTo(b - hl, -sh / 2); p.lineTo(b - hl, -h / 2); p.lineTo(b, 0); p.lineTo(b - hl, h / 2); p.lineTo(b - hl, sh / 2); p.lineTo(a, sh / 2);
+  }
+  p.closePath(); return { fill: p };
+}
+const SHAPES = {
+  seta: { name: 'Seta', w: 420, h: 150, make: (w, h) => arrowPoly(w, h, false) },
+  setaDupla: { name: 'Seta dupla', w: 460, h: 150, make: (w, h) => arrowPoly(w, h, true) },
+  setaCurva: { name: 'Seta curva', w: 380, h: 260, th: 26, make(w, h, th) {
+    const hl = Math.max(th * 2.2, Math.min(w, h) * 0.28), hw = hl * 0.7;
+    const S = { x: -w / 2 + th / 2, y: h / 2 - th / 2 }, C = { x: -w / 2 + th / 2, y: -h / 2 + hw }, E = { x: w / 2 - hl, y: -h / 2 + hw };
+    let dx = E.x - C.x, dy = E.y - C.y; const m = Math.hypot(dx, dy) || 1; dx /= m; dy /= m;
+    const line = new Path2D(); line.moveTo(S.x, S.y); line.quadraticCurveTo(C.x, C.y, E.x, E.y);
+    const fill = new Path2D(); headAt(fill, E.x, E.y, dx, dy, hl, hw);
+    return { line, fill };
+  } },
+  linha: { name: 'Linha', w: 520, h: 60, th: 26, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]) }) },
+  tracejada: { name: 'Tracejada', w: 520, h: 60, th: 24, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, 0], [w / 2 - th / 2, 0]]), dash: [th * 0.9, th * 1.9] }) },
+  circulo: { name: 'Círculo', w: 220, h: 220, make(w, h) { const p = new Path2D(); p.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2); return { fill: p }; } },
+  anel: { name: 'Anel', w: 300, h: 300, th: 24, make(w, h, th) { const p = new Path2D(); p.ellipse(0, 0, Math.max(1, w / 2 - th / 2), Math.max(1, h / 2 - th / 2), 0, 0, Math.PI * 2); return { line: p }; } },
+  maoLivre: { name: 'À mão', w: 340, h: 260, th: 22, make(w, h, th) {
+    const rx = Math.max(1, w / 2 - th / 2) * 0.96, ry = Math.max(1, h / 2 - th / 2) * 0.96, pts = [], N = 90;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, a = -Math.PI * 0.55 + t * Math.PI * 2.14, k = 1 + 0.05 * Math.sin(a * 2 + 0.6) - 0.07 * t;
+      pts.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]);
+    }
+    return { line: lineP(pts) };
+  } },
+  retangulo: { name: 'Retângulo', w: 380, h: 240, th: 22, make(w, h, th) { const p = new Path2D(); p.rect(-w / 2 + th / 2, -h / 2 + th / 2, Math.max(1, w - th), Math.max(1, h - th)); return { line: p }; } },
+  sublinhado: { name: 'Sublinhado', w: 480, h: 70, th: 20, make(w, h, th) {
+    const p = new Path2D(); p.moveTo(-w / 2 + th / 2, h * 0.25); p.quadraticCurveTo(0, -h * 0.45, w / 2 - th / 2, -h * 0.05); return { line: p };
+  } },
+  colchete: { name: 'Colchete', w: 110, h: 320, th: 22, make: (w, h, th) => ({ line: lineP([[w / 2 - th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, -h / 2 + th / 2], [-w / 2 + th / 2, h / 2 - th / 2], [w / 2 - th / 2, h / 2 - th / 2]]) }) },
+  x: { name: 'X', w: 220, h: 220, th: 30, make(w, h, th) {
+    const p = new Path2D(), a = -w / 2 + th / 2, b = w / 2 - th / 2, c = -h / 2 + th / 2, d = h / 2 - th / 2;
+    p.moveTo(a, c); p.lineTo(b, d); p.moveTo(b, c); p.lineTo(a, d); return { line: p };
+  } },
+  visto: { name: 'Visto', w: 240, h: 200, th: 34, make: (w, h, th) => ({ line: lineP([[-w / 2 + th / 2, h * 0.05], [-w * 0.12, h / 2 - th / 2], [w / 2 - th / 2, -h / 2 + th / 2]]) }) },
+  exclamacao: { name: 'Exclamação', w: 130, h: 300, make(w, h) {
+    const p = new Path2D(), bw = w * 0.4, r = w * 0.22, top = -h / 2, bot = h * 0.16;
+    p.moveTo(-bw / 2, top + bw / 2); p.arc(0, top + bw / 2, bw / 2, Math.PI, 0); p.lineTo(bw * 0.3, bot); p.lineTo(-bw * 0.3, bot); p.closePath();
+    p.moveTo(r, h / 2 - r); p.arc(0, h / 2 - r, r, 0, Math.PI * 2);
+    return { fill: p };
+  } },
+  estrela: { name: 'Estrela', w: 260, h: 250, make: (w, h) => ({ fill: starPath(w, h, 5, 0.42) }) },
+  explosao: { name: 'Explosão', w: 360, h: 300, make: (w, h) => ({ fill: starPath(w, h, 14, 0.74) }) }
+};
+const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H;
+const sctx = scratch.getContext('2d');
+const hctx = document.createElement('canvas').getContext('2d');
+const zcan = document.createElement('canvas'); zcan.width = W; zcan.height = H;
+const zctx = zcan.getContext('2d', { willReadFrequently: true });
+const ZONES = [[W - 300, H - 110, 300, 110, 'duração do vídeo'], [0, H - 60, 360, 60, 'capítulos']];
+
+SHAPES.lupa = { name: 'Lupa', w: 420, h: 420, th: 22, make(w, h, th) {
+  const ring = new Path2D(); ring.ellipse(0, 0, Math.max(1, w / 2 - th / 2), Math.max(1, h / 2 - th / 2), 0, 0, Math.PI * 2);
+  const hit = new Path2D(); hit.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
+  return { line: ring, hit };
+} };
+SHAPES.adesivo = { name: 'Adesivo', w: 360, h: 360, hidden: true, make(w, h) { const hit = new Path2D(); hit.rect(-w / 2, -h / 2, w, h); return { hit }; } };
+
+const imgCache = new Map();
+function stickerImg(src) {
+  let im = imgCache.get(src);
+  if (!im) { im = new Image(); im.onload = () => renderAll(); im.src = src; imgCache.set(src, im); }
+  return im;
+}
+function paintSticker(x, L) {
+  const im = stickerImg(L.src); if (!im.complete || !im.naturalWidth) return;
+  x.save(); x.translate(L.x, L.y); x.rotate(L.rot * Math.PI / 180); x.scale(L.flipH ? -1 : 1, L.flipV ? -1 : 1);
+  if (L.shadow) { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; }
+  x.drawImage(im, -L.w / 2, -L.h / 2, L.w, L.h); x.restore();
+}
+function paintLens(x, L, g, s) {
+  if (s && L.org) {
+    const r = Math.max(12, Math.min(L.w, L.h) / 2 / L.zoom), t = Math.max(5, L.th * 0.4);
+    const p = new Path2D(); p.ellipse(L.sx, L.sy, r, r, 0, 0, Math.PI * 2);
+    x.save();
+    if (L.ow > 0) { x.strokeStyle = '#000'; x.lineWidth = t + 2 * Math.min(L.ow, 6); x.stroke(p); }
+    x.strokeStyle = L.color; x.lineWidth = t; x.stroke(p); x.restore();
+  }
+  x.save(); x.translate(L.x, L.y);
+  if (L.shadow) { x.save(); x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; x.fillStyle = '#000'; x.fill(g.hit); x.restore(); }
+  x.clip(g.hit);
+  if (s) { x.scale(L.zoom, L.zoom); x.translate(-L.sx, -L.sy); x.drawImage(getBase(s), 0, 0); }
+  else { x.fillStyle = '#4b5d52'; x.fillRect(-L.w, -L.h, L.w * 2, L.h * 2); }
+  x.restore();
+}
+function paintLayer(x, L, s) {
+  const def = SHAPES[L.shape]; if (!def) return;
+  if (L.shape === 'adesivo') return paintSticker(x, L);
+  const g = def.make(L.w, L.h, L.th);
+  if (L.shape === 'lupa') paintLens(x, L, g, s);
+  x.save(); x.translate(L.x, L.y); x.rotate((L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180);
+  if (L.shape !== 'lupa') x.scale(L.flipH ? -1 : 1, L.flipV ? -1 : 1);
+  x.lineJoin = 'round'; x.lineCap = 'round';
+  const shOn = () => { if (L.shadow && L.shape !== 'lupa') { x.shadowColor = 'rgba(0,0,0,0.5)'; x.shadowBlur = 26; x.shadowOffsetY = 8; } };
+  const shOff = () => { x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0; };
+  if (L.ow > 0) {
+    shOn(); x.strokeStyle = '#000';
+    if (g.line) { x.lineWidth = L.th + 2 * L.ow; x.setLineDash(g.dash || []); x.stroke(g.line); }
+    if (g.fill) { x.lineWidth = 2 * L.ow; x.setLineDash([]); x.stroke(g.fill); }
+    shOff();
+  } else shOn();
+  x.fillStyle = L.color; x.strokeStyle = L.color;
+  if (g.fill) x.fill(g.fill);
+  if (g.line) { x.lineWidth = L.th; x.setLineDash(g.dash || []); x.stroke(g.line); }
+  x.restore();
+}
+function drawLayer(x, L, s) {
+  if (L.op >= 100) { paintLayer(x, L, s); return; }
+  sctx.clearRect(0, 0, W, H); paintLayer(sctx, L, s);
+  x.save(); x.globalAlpha = L.op / 100; x.drawImage(scratch, 0, 0); x.restore();
+}
+function drawSelection(x, L) {
+  x.save(); x.translate(L.x, L.y); x.rotate((L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180);
+  x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([14, 10]); x.strokeRect(-L.w / 2, -L.h / 2, L.w, L.h); x.setLineDash([]);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+    x.fillStyle = '#fff'; x.fillRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS); x.strokeRect(sx * L.w / 2 - HS / 2, sy * L.h / 2 - HS / 2, HS, HS);
+  }
+  if (L.shape !== 'lupa') {
+    x.beginPath(); x.moveTo(0, -L.h / 2); x.lineTo(0, -L.h / 2 - ROT_D); x.stroke();
+    x.beginPath(); x.arc(0, -L.h / 2 - ROT_D, HS * 0.6, 0, Math.PI * 2); x.fillStyle = '#00e5ff'; x.fill();
+  }
+  x.restore();
+  if (L.shape === 'lupa') {
+    const r = Math.max(12, Math.min(L.w, L.h) / 2 / L.zoom);
+    x.save(); x.strokeStyle = '#00e5ff'; x.lineWidth = 4; x.setLineDash([10, 8]);
+    x.beginPath(); x.arc(L.sx, L.sy, r, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.moveTo(L.x, L.y); x.lineTo(L.sx, L.sy); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#00e5ff'; x.beginPath(); x.moveTo(L.sx, L.sy - 16); x.lineTo(L.sx + 16, L.sy); x.lineTo(L.sx, L.sy + 16); x.lineTo(L.sx - 16, L.sy); x.closePath(); x.fill();
+    x.restore();
+  }
+}
+function shapeThumb(key) {
+  const def = SHAPES[key], c = document.createElement('canvas'); c.width = 64; c.height = 44;
+  const f = Math.min(52 / def.w, 34 / def.h);
+  paintLayer(c.getContext('2d'), { shape: key, x: 32, y: 22, w: def.w * f, h: def.h * f, rot: 0, color: '#ffffff', th: (def.th || 26) * f, ow: 1.5, op: 100, shadow: false, sx: 0, sy: 0, zoom: 2.5, org: false });
+  return c.toDataURL();
+}
+let thumbs = null;
+function buildPalette(id) {
+  if (!thumbs) { thumbs = {}; for (const k in SHAPES) if (!SHAPES[k].hidden) thumbs[k] = shapeThumb(k); }
+  const box = $('pal' + id); box.innerHTML = '';
+  for (const k in SHAPES) {
+    if (SHAPES[k].hidden) continue;
+    const b = document.createElement('button'); b.dataset.act = 'add'; b.dataset.id = id; b.dataset.shape = k; b.title = 'Adicionar ' + SHAPES[k].name;
+    const im = document.createElement('img'); im.src = thumbs[k]; im.alt = SHAPES[k].name;
+    const sp = document.createElement('span'); sp.textContent = SHAPES[k].name;
+    b.append(im, sp); box.appendChild(b);
+  }
+}
+
+/* ---------- adesivos (SVG e imagens importadas) ---------- */
+const ST_KEY = 'dottwatch.capas.adesivos.v1';
+const DATA_RE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+function loadStickers() {
+  const raw = lsGet(ST_KEY); if (!raw) return [];
+  try { const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(o => o && typeof o.data === 'string' && DATA_RE.test(o.data) && o.data.length < 3e6).map(o => ({ id: String(o.id || uid()), name: String(o.name || 'Adesivo').slice(0, 30), data: o.data })) : []; }
+  catch (e) { return []; }
+}
+let stickers = loadStickers();
+function saveStickers() { return lsSet(ST_KEY, JSON.stringify(stickers)); }
+function rebuildStickers() {
+  for (const id of SLOTS) {
+    const box = $('stk' + id); box.innerHTML = '';
+    if (!stickers.length) { box.textContent = 'Nenhum adesivo salvo. Importe um logo, uma seta sua ou qualquer SVG ou PNG.'; box.className = 'stk help'; continue; }
+    box.className = 'stk';
+    for (const st of stickers) {
+      const it = document.createElement('div'); it.className = 'it';
+      const add = document.createElement('button'); add.className = 'add'; add.dataset.act = 'stadd'; add.dataset.id = id; add.dataset.sid = st.id; add.title = 'Adicionar ' + st.name;
+      const im = document.createElement('img'); im.src = st.data; im.alt = st.name; add.appendChild(im);
+      const x = document.createElement('button'); x.className = 'x danger'; x.dataset.act = 'stdel'; x.dataset.id = id; x.dataset.sid = st.id; x.title = 'Apagar adesivo'; x.textContent = 'x';
+      it.append(add, x); box.appendChild(it);
+    }
+  }
+}
+function toStickerData(f) {
+  return new Promise((res, rej) => {
+    const isSvg = /\.svg$/i.test(f.name) || f.type === 'image/svg+xml';
+    const url = URL.createObjectURL(isSvg ? new Blob([f], { type: 'image/svg+xml' }) : f);
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const nw = im.naturalWidth || 512, nh = im.naturalHeight || 512;
+        let max = 1024;
+        for (;;) {
+          const sc = Math.min(1, max / Math.max(nw, nh));
+          const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(nw * sc)); c.height = Math.max(1, Math.round(nh * sc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const d = c.toDataURL('image/png');
+          if (d.length < 900000 || max <= 128) { URL.revokeObjectURL(url); res(d); return; }
+          max = Math.round(max * 0.75);
+        }
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => rej(new Error('imagem'));
+    im.src = url;
+  });
+}
+async function importStickers(files) {
+  let n = 0;
+  for (const f of files) {
+    if (f.size > 8 * 1024 * 1024) { setStatus(`${f.name}: arquivo grande demais (máximo 8 MB).`); continue; }
+    try { stickers.push({ id: uid(), name: f.name.replace(/\.[^.]+$/, '').slice(0, 30) || 'Adesivo', data: await toStickerData(f) }); n++; }
+    catch (e) { setStatus(`Não consegui importar ${f.name}.`); }
+  }
+  if (!n) return;
+  const saved = saveStickers(); rebuildStickers();
+  setStatus(saved ? `${n} adesivo(s) importado(s) e salvos neste navegador.` : 'Adesivo importado, mas o navegador não tem espaço para lembrar dele. Use-o agora e salve o projeto.');
+}
+function addSticker(id, st) {
+  const im = stickerImg(st.data);
+  const go = () => {
+    const s = state[id]; if (s.layers.length >= 60) { setStatus('Limite de 60 elementos por capa.'); return; }
+    const w = 360, h = Math.max(20, Math.min(900, w * (im.naturalHeight / im.naturalWidth)));
+    s.layers.push({ shape: 'adesivo', src: st.data, x: s.side === 'left' ? W * 0.72 : W * 0.28, y: H * 0.5, w, h, rot: 0, color: GREEN_DEF, th: 26, ow: 0, op: 100, shadow: true, sx: W / 2, sy: H / 2, zoom: 2.5, org: true, flipH: false, flipV: false });
+    s.sel = s.layers.length - 1; syncLayerUI(id); render(id);
+  };
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+}
+
+/* ---------- camadas ---------- */
+const numIn = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
+function sanitizeLayer(o) {
+  if (!o || !SHAPES[o.shape]) return null;
+  const def = SHAPES[o.shape];
+  const L = {
+    shape: o.shape, x: numIn(o.x, -200, W + 200, W / 2), y: numIn(o.y, -200, H + 200, H / 2),
+    w: numIn(o.w, 20, 4000, def.w), h: numIn(o.h, 20, 4000, def.h), rot: numIn(o.rot, -180, 180, 0),
+    color: /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : GREEN_DEF, th: numIn(o.th, 4, 80, def.th || 26),
+    ow: numIn(o.ow, 0, 24, 8), op: numIn(o.op, 20, 100, 100), shadow: o.shadow !== false, flipH: o.flipH === true, flipV: o.flipV === true,
+    sx: numIn(o.sx, -200, W + 200, W / 2), sy: numIn(o.sy, -200, H + 200, H / 2), zoom: numIn(o.zoom, 1.2, 6, 2.5), org: o.org !== false
+  };
+  if (o.shape === 'lupa') { L.rot = 0; L.h = L.w; }
+  if (o.shape === 'adesivo') {
+    if (typeof o.src !== 'string' || o.src.length > 3e6 || !DATA_RE.test(o.src)) return null;
+    L.src = o.src;
+  }
+  return L;
+}
+function addLayer(id, key) {
+  const s = state[id], def = SHAPES[key];
+  if (s.layers.length >= 60) { setStatus('Limite de 60 elementos por capa.'); return; }
+  const n = s.layers.length % 5, bx = (s.side === 'left' ? W * 0.72 : W * 0.28) + n * 36, by = H * 0.5 + n * 36;
+  const L = { shape: key, x: bx, y: by, w: def.w, h: def.h, rot: 0, color: GREEN_DEF, th: def.th || 26, ow: 8, op: 100, shadow: true, sx: bx, sy: by, zoom: 2.5, org: true, flipH: s.side === 'right' && (key === 'seta' || key === 'setaCurva'), flipV: false };
+  if (key === 'lupa') { L.y = H * 0.3; L.sy = H * 0.58; }
+  s.layers.push(L);
+  s.sel = s.layers.length - 1; s.textSel = false; syncLayerUI(id); render(id);
+}
+function zoneHits(s, L) {
+  zctx.clearRect(0, 0, W, H); paintLayer(zctx, { ...L, shadow: false }, s);
+  const out = [];
+  for (const [zx, zy, zw, zh, name] of ZONES) {
+    const d = zctx.getImageData(zx, zy, zw, zh).data;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 20) { out.push(name); break; }
+  }
+  return out;
+}
+function layerWarnings(id) {
+  const s = state[id], out = [];
+  s.layers.forEach((L, i) => { const z = zoneHits(s, L); if (z.length) out.push({ i, z }); });
+  return out;
+}
+const ROW_RULES = { adesivo: ['op', 'rot', 'shadow'], lupa: ['color', 'th', 'ow', 'op', 'shadow', 'zoom', 'org'], def: ['color', 'th', 'ow', 'op', 'rot', 'shadow'] };
+function syncLayerUI(id) {
+  const s = state[id], box = $('ll' + id); if (!box) return;
+  const warns = layerWarnings(id), wm = new Map(warns.map(w => [w.i, w.z]));
+  box.innerHTML = '';
+  if (!s.layers.length) box.textContent = 'Nenhum elemento nesta capa.';
+  s.layers.forEach((L, i) => {
+    const b = document.createElement('button'); b.dataset.act = 'lsel'; b.dataset.id = id; b.dataset.i = i;
+    b.textContent = `${i + 1}. ${SHAPES[L.shape].name}`; b.className = (i === s.sel ? 'on ' : '') + (wm.has(i) ? 'warn' : '');
+    box.appendChild(b);
+  });
+  $('lw' + id).textContent = warns.map(w => `Atenção: o elemento ${w.i + 1} toca a zona proibida (${w.z.join(' e ')}).`).join(' ');
+  const L = s.layers[s.sel], rules = ROW_RULES[L ? (ROW_RULES[L.shape] ? L.shape : 'def') : 'def'];
+  $('lp' + id).classList.toggle('off', !L);
+  for (const row of document.querySelectorAll(`#lp${id} [data-r]`)) row.hidden = !rules.includes(row.dataset.r);
+  for (const el of document.querySelectorAll(`[data-id="${id}"][data-lp]`)) {
+    const k = el.dataset.lp; el.disabled = !L; if (!L) continue;
+    if (k === 'shadow' || k === 'org') el.checked = L[k]; else if (k === 'zoom') el.value = Math.round(L.zoom * 100); else el.value = L[k];
+    const lab = $('lpv' + id + k); if (lab) lab.textContent = k === 'zoom' ? L.zoom.toFixed(1) + 'x' : L[k];
+  }
+}
+function setLayerProp(id, t) {
+  const s = state[id], L = s.layers[s.sel]; if (!L) return;
+  const k = t.dataset.lp;
+  if (k === 'shadow' || k === 'org') L[k] = t.checked;
+  else if (k === 'color') L.color = t.value;
+  else if (k === 'zoom') L.zoom = +t.value / 100;
+  else L[k] = +t.value;
+  const lab = $('lpv' + id + k); if (lab) lab.textContent = k === 'zoom' ? L.zoom.toFixed(1) + 'x' : L[k];
+  render(id);
+}
+function layerAction(b) {
+  const id = b.dataset.id, s = state[id], a = b.dataset.act, i = s.sel;
+  if (a === 'big') {
+    const card = $('cv' + id).closest('.cover'), on = !card.classList.contains('big');
+    for (const c of document.querySelectorAll('.cover.big')) { c.classList.remove('big'); }
+    for (const q of SLOTS) $('bg' + q).textContent = 'Ampliar';
+    if (on) { card.classList.add('big'); b.textContent = 'Fechar'; }
+    document.body.classList.toggle('nobody', on); card.scrollTop = 0; renderAll(); return;
+  }
+  if (a === 'dup') {
+    const to = b.dataset.to, t = state[to];
+    if ((t.img || t.layers.length) && !confirm(`Substituir tudo da capa ${to} pelo conteúdo da capa ${id}?`)) return;
+    checkpoint(to); const h = hist[to]; h.undo.push(h.cur); if (h.undo.length > 60) h.undo.shift(); h.redo = [];
+    restoreSnap(to, snapOf(id)); histButtons(to);
+    setStatus(`Capa ${id} duplicada para a capa ${to} (foto, texto, ajustes e elementos). Use Desfazer na capa ${to} para voltar.`); return;
+  }
+  if (a === 'adjrst') { for (const k of ADJ_KEYS) s[k] = 0; syncUI(id); return render(id); }
+  if (a === 'frst') { for (const k of FOC_NUM) s[k] = PHOTO_FX_DEFAULT[k]; s.fOn = false; s.fKeep = false; placeFocus(s, 1380, 540); s.fEdit = false; syncUI(id); return render(id); }
+  if (a === 'tr0') { s.tilt = 0; syncTextSliders(id); return render(id); }
+  if (a === 'fedit') {
+    if (s.fEdit) s.fEdit = false;
+    else { if (!s.fOn) { s.fOn = true; placeFocus(s, s.side === 'left' ? 1380 : 540, 540); } s.fEdit = true; s.sel = -1; s.textSel = false; }
+    syncUI(id); syncLayerUI(id); return render(id);
+  }
+  if (a === 'fmt') { const f = s.fmt[+b.dataset.line]; f[b.dataset.fk] = !f[b.dataset.fk]; s.fmtLine = +b.dataset.line; syncFmt(id); return render(id); }
+  if (a === 'ftab') { s.fmtLine = +b.dataset.line; syncFmt(id); return; }
+  if (a === 'kcsw') { s.fmt[s.fmtLine].kc = b.dataset.color; syncFmt(id); return render(id); }
+  if (a === 'fmtoc0') { s.fmt[s.fmtLine].oc = ''; syncFmt(id); return render(id); }
+  if (a === 'fmtall') { const src = s.fmt[s.fmtLine]; s.fmt = s.fmt.map(() => ({ ...src })); syncFmt(id); return render(id); }
+  if (a === 'fmtclr') { s.fmt[s.fmtLine] = defFmt(); syncFmt(id); return render(id); }
+  if (a === 'undo') return undo(id);
+  if (a === 'redo') return redo(id);
+  if (a === 'tc_h') { const bb = s.info && s.info.box; if (!bb) return; s.tx = Math.round(clampN(W / 2 - (s.info.base.x + bb.w / 2), -960, 960)); syncTextSliders(id); return render(id); }
+  if (a === 'tc_v') { s.ty = 0; syncTextSliders(id); return render(id); }
+  if (a === 'tc_r') { s.tx = 0; s.ty = 0; syncTextSliders(id); return render(id); }
+  if (a === 'tcopy') {
+    const keys = ['ts', 'font', 'side', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc'];
+    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); state[o].fmt = clone(s.fmt); syncUI(o); render(o); }
+    setStatus(`Posição e estilo do texto da capa ${id} copiados para as outras.`); return;
+  }
+  if (a === 'lcsw') { const li = +b.dataset.line; s.colors[li] = b.dataset.color; $('lcc' + li + id).value = b.dataset.color; return render(id); }
+  if (a === 'stimp') return $('stf' + id).click();
+  if (a === 'stadd') { const st = stickers.find(q => q.id === b.dataset.sid); if (st) addSticker(id, st); return; }
+  if (a === 'stdel') {
+    const st = stickers.find(q => q.id === b.dataset.sid); if (!st || !confirm(`Apagar o adesivo "${st.name}" da biblioteca? Capas que já o usam não mudam.`)) return;
+    stickers = stickers.filter(q => q.id !== st.id); saveStickers(); rebuildStickers(); return;
+  }
+  if (a === 'add') return addLayer(id, b.dataset.shape);
+  if (a === 'lsel') { s.sel = +b.dataset.i; s.textSel = false; syncLayerUI(id); return render(id); }
+  if (a === 'sw') { const L = s.layers[i]; if (!L) return; L.color = b.dataset.color; document.querySelector(`[data-id="${id}"][data-lp="color"]`).value = L.color; return render(id); }
+  if (a === 'lcopy') {
+    if (!s.layers.length) { setStatus('Esta capa não tem elementos para copiar.'); return; }
+    const others = SLOTS.filter(o => o !== id);
+    if (others.some(o => state[o].layers.length) && !confirm('As outras capas já têm elementos. Substituir pelos desta?')) return;
+    for (const o of others) { state[o].layers = clone(s.layers); state[o].sel = -1; syncLayerUI(o); render(o); }
+    setStatus(`Elementos da capa ${id} copiados para ${others.join(' e ')}.`); return;
+  }
+  const L = s.layers[i]; if (!L) { setStatus('Selecione um elemento primeiro.'); return; }
+  if (a === 'lflh' || a === 'lflv') {
+    if (L.shape === 'lupa') { setStatus('A lupa é circular e não precisa ser espelhada.'); return; }
+    if (a === 'lflh') L.flipH = !L.flipH; else L.flipV = !L.flipV;
+  }
+  if (a === 'ldel') { s.layers.splice(i, 1); s.sel = -1; }
+  if (a === 'ldup') { s.layers.push({ ...L, x: L.x + 40, y: L.y + 40 }); s.sel = s.layers.length - 1; }
+  if (a === 'lup' && i < s.layers.length - 1) { [s.layers[i], s.layers[i + 1]] = [s.layers[i + 1], s.layers[i]]; s.sel = i + 1; }
+  if (a === 'ldn' && i > 0) { [s.layers[i], s.layers[i - 1]] = [s.layers[i - 1], s.layers[i]]; s.sel = i - 1; }
+  syncLayerUI(id); render(id);
+}
+
+function toCanvas(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, k: W / r.width }; }
+function toLocal(L, p) { const a = -(L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180, dx = p.x - L.x, dy = p.y - L.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
+function hitLayer(L, p) {
+  const g = SHAPES[L.shape].make(L.w, L.h, L.th), lp = toLocal(L, p);
+  if (L.shape !== 'lupa') { if (L.flipH) lp.x = -lp.x; if (L.flipV) lp.y = -lp.y; }
+  hctx.setLineDash([]); hctx.lineCap = 'round'; hctx.lineJoin = 'round';   // mesmas pontas do desenho
+  if (g.hit && hctx.isPointInPath(g.hit, lp.x, lp.y)) return true;
+  if (g.line) { hctx.lineWidth = L.th + 2 * L.ow + 14; if (hctx.isPointInStroke(g.line, lp.x, lp.y)) return true; }
+  if (g.fill) { hctx.lineWidth = 2 * L.ow + 14; if (hctx.isPointInPath(g.fill, lp.x, lp.y) || hctx.isPointInStroke(g.fill, lp.x, lp.y)) return true; }
+  return false;
+}
+function handleAt(L, p) {
+  const lp = toLocal(L, p), tol = 20 * p.k;
+  if (L.shape !== 'lupa' && Math.hypot(lp.x, lp.y + L.h / 2 + ROT_D) < tol * 1.2) return 'rot';
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(lp.x - sx * L.w / 2, lp.y - sy * L.h / 2) < tol) return 'scale';
+  if (L.shape === 'lupa' && Math.hypot(p.x - L.sx, p.y - L.sy) < tol * 1.3 && !hitLayer(L, p)) return 'src';
+  return null;
+}
+function zoneNames(ctx) {
+  const out = [];
+  for (const [zx, zy, zw, zh, name] of ZONES) {
+    const d = ctx.getImageData(zx, zy, zw, zh).data;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 20) { out.push(name); break; }
+  }
+  return out;
+}
+function textZoneHits(s) {
+  const b = s.info && s.info.box; if (!b) return [];
+  const r = Math.hypot(b.w, b.h) / 2 + 30;
+  if (!ZONES.some(([zx, zy, zw, zh]) => Math.abs(b.cx - (zx + zw / 2)) < r + zw / 2 && Math.abs(b.cy - (zy + zh / 2)) < r + zh / 2)) return [];
+  zctx.clearRect(0, 0, W, H); drawText(zctx, s, { shadow: false });
+  return zoneNames(zctx);
+}
+function snapBlock(cx, cy, hw, hh, k, off) {   // trabalha com o centro e a meia-largura/altura do bloco ja girado
+  const out = { cx, cy, vx: [], hy: [] };
+  if (off) return out;
+  const T = 9 * k;
+  let best = T;
+  for (const [cur, tgt, nc, line] of [[cx, W / 2, W / 2, W / 2], [cx - hw, 100, 100 + hw, 100], [cx + hw, W - 100, W - 100 - hw, W - 100]]) { const d = Math.abs(cur - tgt); if (d < best) { best = d; out.cx = nc; out.vx = [line]; } }
+  best = T;
+  for (const [cur, tgt, nc, line] of [[cy, H / 2, H / 2, H / 2], [cy - hh, 60, 60 + hh, 60], [cy + hh, H - 60, H - 60 - hh, H - 60]]) { const d = Math.abs(cur - tgt); if (d < best) { best = d; out.cy = nc; out.hy = [line]; } }
+  return out;
+}
+function setupCanvasEdit(id) {
+  const cv = $('cv' + id); cv.tabIndex = 0;
+  let drag = null;
+  cv.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    lastCard = id;
+    const s = state[id], p = toCanvas(cv, e); cv.focus({ preventScroll: true });
+    if (s.fEdit) {
+      s.fOn = true; $('fOn' + id).checked = true;
+      const f = focusC(s), lp = toLocalF(s, p), rx = f.w / 2, ry = f.h / 2, tol = 24 * p.k;
+      let mode = null;
+      if (Math.hypot(lp.x, lp.y + ry + FOC_ROT_D) < tol * 1.2) mode = 'frot';
+      else if (Math.hypot(Math.abs(lp.x) - rx, lp.y) < tol) mode = 'fw';
+      else if (Math.hypot(lp.x, Math.abs(lp.y) - ry) < tol) mode = 'fh';
+      else if ((lp.x / rx) ** 2 + (lp.y / ry) ** 2 <= 1) drag = { mode: 'fmove', ox: p.x - f.x, oy: p.y - f.y };
+      else { setFocusC(s, { x: clampN(p.x, 0, W), y: clampN(p.y, 0, H) }); drag = { mode: 'fmove', ox: 0, oy: 0 }; }
+      if (mode) drag = { mode };
+      cv.setPointerCapture(e.pointerId); render(id); return;
+    }
+    if (s.textSel && s.info && s.info.box) {   // bolinha de rotacao do texto
+      const b = s.info.box, a = -b.tilt * Math.PI / 180, dx = p.x - b.cx, dy = p.y - b.cy;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.hypot(lx, ly + b.h / 2 + 14 + TROT_D) < 26 * p.k) { drag = { mode: 'trot' }; cv.setPointerCapture(e.pointerId); return; }
+    }
+    const L = s.layers[s.sel];
+    const h = L && handleAt(L, p);
+    if (h) { drag = { mode: h, w0: L.w, h0: L.h }; cv.setPointerCapture(e.pointerId); return; }
+    for (let i = s.layers.length - 1; i >= 0; i--) {
+      if (hitLayer(s.layers[i], p)) {
+        s.sel = i; s.textSel = false; syncLayerUI(id); render(id);
+        drag = { mode: 'move', ox: p.x - s.layers[i].x, oy: p.y - s.layers[i].y }; cv.setPointerCapture(e.pointerId); return;
+      }
+    }
+    if (hitText(s, p)) {
+      s.sel = -1; s.textSel = true; syncLayerUI(id);
+      const b = s.info.box; drag = { mode: 'text', p0: p, cx: b.cx, cy: b.cy, hw: b.hw, hh: b.hh, w: b.w, h: b.h, base: s.info.base };
+      cv.setPointerCapture(e.pointerId); render(id); return;
+    }
+    if (s.sel !== -1 || s.textSel) { s.sel = -1; s.textSel = false; syncLayerUI(id); render(id); }
+  });
+  cv.addEventListener('pointermove', e => {
+    const s = state[id], p = toCanvas(cv, e), L = s.layers[s.sel];
+    if (s.fEdit) {
+      if (!drag) { cv.style.cursor = 'crosshair'; return; }
+      if (drag.mode === 'fmove') setFocusC(s, { x: clampN(p.x - drag.ox, 0, W), y: clampN(p.y - drag.oy, 0, H) });
+      else if (drag.mode === 'fw') setFocusC(s, { w: clampN(2 * Math.abs(toLocalF(s, p).x), 80, 1800) });
+      else if (drag.mode === 'fh') setFocusC(s, { h: clampN(2 * Math.abs(toLocalF(s, p).y), 80, 1400) });
+      else if (drag.mode === 'frot') {
+        let a = Math.atan2(p.x - s.fx, -(p.y - s.fy)) * 180 / Math.PI;
+        if (e.shiftKey) a = Math.round(a / 15) * 15;
+        s.frot = Math.round(clampN(a, -90, 90));
+      }
+      syncFocusSliders(id); render(id); return;
+    }
+    if (!drag) {
+      const h = L && handleAt(L, p);
+      cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : h === 'src' ? 'crosshair' : (s.layers.some(l => hitLayer(l, p)) || hitText(s, p)) ? 'move' : 'default';
+      return;
+    }
+    if (drag.mode === 'text') {
+      const nc = { x: clampN(drag.cx + (p.x - drag.p0.x), drag.hw, W - drag.hw), y: clampN(drag.cy + (p.y - drag.p0.y), drag.hh, H - drag.hh) };
+      const sn = snapBlock(nc.x, nc.y, drag.hw, drag.hh, p.k, e.altKey);
+      s.snap = (sn.vx.length || sn.hy.length) ? { vx: sn.vx, hy: sn.hy } : null;
+      s.tx = Math.round(clampN(sn.cx, drag.hw, W - drag.hw) - (drag.base.x + drag.w / 2)); s.ty = Math.round(clampN(sn.cy, drag.hh, H - drag.hh) - (drag.base.y + drag.h / 2));
+      syncTextSliders(id); render(id); return;
+    }
+    if (drag.mode === 'trot') {
+      const b = s.info && s.info.box; if (!b) return;
+      let a = Math.atan2(p.x - b.cx, -(p.y - b.cy)) * 180 / Math.PI;
+      if (e.shiftKey) a = Math.round(a / 15) * 15;
+      s.tilt = Math.round(clampN(a, -180, 180)); syncTextSliders(id); render(id); return;
+    }
+    if (!L) return;
+    if (drag.mode === 'move') { L.x = Math.min(W, Math.max(0, p.x - drag.ox)); L.y = Math.min(H, Math.max(0, p.y - drag.oy)); }
+    if (drag.mode === 'src') { L.sx = Math.min(W, Math.max(0, p.x)); L.sy = Math.min(H, Math.max(0, p.y)); }
+    if (drag.mode === 'rot') {
+      let a = Math.atan2(p.x - L.x, -(p.y - L.y)) * 180 / Math.PI;
+      if (e.shiftKey) a = Math.round(a / 15) * 15;
+      L.rot = Math.round(Math.max(-180, Math.min(180, a)));
+    }
+    if (drag.mode === 'scale') {
+      const lp = toLocal(L, p);
+      let nw = Math.max(20, 2 * Math.abs(lp.x)), nh = Math.max(20, 2 * Math.abs(lp.y));
+      if (L.shape === 'lupa') nh = nw;
+      else if (e.shiftKey || L.shape === 'adesivo') { const k = Math.max(nw / drag.w0, nh / drag.h0); nw = drag.w0 * k; nh = drag.h0 * k; }
+      L.w = Math.min(4000, nw); L.h = Math.min(4000, nh);
+    }
+    syncLayerUI(id); render(id);
+  });
+  const end = () => { drag = null; const s = state[id]; if (s.snap) { s.snap = null; render(id); } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('keydown', e => {
+    const s = state[id], L = s.layers[s.sel];
+    if (s.fEdit) { if (e.key === 'Escape') { s.fEdit = false; syncUI(id); render(id); } return; }
+    const st = e.shiftKey ? 20 : 4;
+    if (!L) {
+      if (!s.textSel) return;
+      if (e.key === 'Escape') s.textSel = false;
+      else if (e.key === 'ArrowLeft') s.tx -= st; else if (e.key === 'ArrowRight') s.tx += st;
+      else if (e.key === 'ArrowUp') s.ty -= st; else if (e.key === 'ArrowDown') s.ty += st;
+      else return;
+      s.tx = clampN(s.tx, -960, 960); s.ty = clampN(s.ty, -540, 540);
+      e.preventDefault(); syncTextSliders(id); render(id); return;
+    }
+    if (e.key === 'Delete' || e.key === 'Backspace') { s.layers.splice(s.sel, 1); s.sel = -1; }
+    else if (e.key === 'Escape') s.sel = -1;
+    else if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st;
+    else if (e.key === 'ArrowUp') L.y -= st; else if (e.key === 'ArrowDown') L.y += st;
+    else return;
+    e.preventDefault(); syncLayerUI(id); render(id);
+  });
+}
+
+/* ---------- desfazer e refazer (por capa) ---------- */
+const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'fOn', 'fKeep'];
+const srcTab = [];
+const srcKey = src => { let i = srcTab.indexOf(src); if (i < 0) { srcTab.push(src); i = srcTab.length - 1; } return i; };
+const hist = {};
+for (const id of SLOTS) hist[id] = { cur: '', undo: [], redo: [] };
+function snapOf(id) {
+  const s = state[id], o = { img: s.img ? s.img._id : -1 };
+  for (const k of SNAP_KEYS) o[k] = s[k];
+  o.layers = s.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcKey(l.src) } : l);
+  return JSON.stringify(o);
+}
+function histButtons(id) { const h = hist[id]; $('un' + id).disabled = !h.undo.length; $('re' + id).disabled = !h.redo.length; }
+function gcImages() {   // libera fotos que nao estao mais em nenhuma capa nem em nenhum passo do historico
+  const keep = new Set(); for (const id of SLOTS) { if (state[id].img) keep.add(state[id].img._id); const h = hist[id]; for (const str of [h.cur, ...h.undo, ...h.redo]) { const m = /^\{"img":(\d+)/.exec(str); if (m) keep.add(+m[1]); } }
+  for (const k of [...imgReg.keys()]) if (!keep.has(k)) imgReg.delete(k);
+}
+function resetHistory(id) { const h = hist[id]; h.cur = snapOf(id); h.undo = []; h.redo = []; histButtons(id); gcImages(); }
+function checkpoint(id) {
+  const h = hist[id], sn = snapOf(id);
+  if (sn === h.cur) return;
+  h.undo.push(h.cur); if (h.undo.length > 60) h.undo.shift();
+  h.redo = []; h.cur = sn; histButtons(id); gcImages();
+}
+function restoreSnap(id, str) {
+  const s = state[id], o = JSON.parse(str);
+  for (const k of SNAP_KEYS) s[k] = o[k];
+  s.img = o.img >= 0 ? (imgReg.get(o.img) || null) : null; s.fEdit = false;
+  s.layers = o.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcTab[l.src] } : l);
+  s.sel = -1; s.textSel = false; s.snap = null;
+  syncUI(id); render(id);
+  hist[id].cur = snapOf(id);
+}
+function undo(id) { const h = hist[id]; if (!h.undo.length) return; h.redo.push(h.cur); restoreSnap(id, h.undo.pop()); histButtons(id); }
+function redo(id) { const h = hist[id]; if (!h.redo.length) return; h.undo.push(h.cur); restoreSnap(id, h.redo.pop()); histButtons(id); }
+const checkAll = () => setTimeout(() => { SLOTS.forEach(checkpoint); scheduleAutosave(); }, 0);
+document.addEventListener('pointerup', checkAll);
+document.addEventListener('change', checkAll);
+document.addEventListener('click', checkAll);
+document.addEventListener('keyup', e => { if (e.target && e.target.tagName === 'CANVAS') checkAll(); });
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+  const t = e.target;
+  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) return;
+  const card = t && t.closest && t.closest('.cover'), cvEl = card && card.querySelector('canvas.main');
+  const id = cvEl ? cvEl.id.slice(2) : lastCard;
+  e.preventDefault();
+  if (k === 'y' || e.shiftKey) redo(id); else undo(id);
+});
+
+/* ---------- exportação ---------- */
+const JPG_LIMIT = 2 * 1024 * 1024;
+function blobOf(id) {
+  return new Promise(res => {
+    const c = $('cv' + id);
+    render(id, false);
+    let q = 0.92;
+    const tryQ = () => c.toBlob(b => {
+      if (b.size > 0.975 * JPG_LIMIT && q > 0.3) { q -= 0.08; tryQ(); }   // de 8 em 8% ate caber, ou ate o minimo de 28%
+      else { render(id); res({ b, q, ok: b.size < JPG_LIMIT }); }
+    }, 'image/jpeg', q);
+    tryQ();
+  });
+}
+async function exportOne(id) {
+  const s = state[id];
+  if (!s.img) { if (!confirm(`A capa ${id} está sem foto. Exportar mesmo assim?`)) return; }
+  else { const sc = photoRect(s).sc; if (sc > 1.5 && !confirm(`A foto da capa ${id} (${s.img.width}x${s.img.height}) vai ser ampliada ${sc.toFixed(1)}x e pode ficar borrada. Exportar mesmo assim?`)) return; }
+  await Promise.all(s.layers.filter(l => l.shape === 'adesivo').map(l => { const im = stickerImg(l.src); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
+  const wn = layerWarnings(id), wt = textZoneHits(s);
+  await Promise.all([...new Set([s.font, ...s.fmt.map(q => q.font).filter(Boolean)])].map(ensureFont));
+  const { b, q, ok } = await blobOf(id);
+  $('size' + id).textContent = `JPG ${(b.size / 1024).toFixed(0)} KB · qualidade ${Math.round(q * 100)}${ok ? '' : ' · ACIMA DE 2 MB'}`;
+  $('size' + id).style.color = ok ? '' : '#ff8a65';
+  if (!ok && !confirm(`O JPG da capa ${id} ficou com ${(b.size / 1048576).toFixed(2)} MB mesmo na qualidade mínima (${Math.round(q * 100)}%), acima do limite de 2 MB. Baixar mesmo assim?`)) {
+    setStatus(`Download da capa ${id} cancelado: o JPG tem ${(b.size / 1048576).toFixed(2)} MB. Simplifique a foto (menos textura ou desfoque no fundo) e tente de novo.`); return;
+  }
+  const txt = textItems(s).map(o => o.t).join(' ');
+  download(b, `capa_${id}_${slug(txt, 'sem-texto')}.jpg`);
+  if (!ok) setStatus(`Capa ${id}: o JPG ficou com ${(b.size / 1048576).toFixed(2)} MB mesmo na qualidade mínima (${Math.round(q * 100)}%). Simplifique a foto (menos textura ou desfoque no fundo) e exporte de novo.`);
+  else if (wn.length || wt.length) {
+    const quem = [wt.length ? 'o texto' : '', wn.length ? `${wn.length} elemento(s)` : ''].filter(Boolean).join(' e ');
+    setStatus(`Capa ${id}: ${quem} ${wt.length && !wn.length ? 'toca' : 'tocam'} a zona proibida (duração ou capítulos). O arquivo foi exportado mesmo assim.`);
+  }
+}
+
+/* ---------- projeto ---------- */
+const PHOTO_RE = /^data:image\/(png|jpeg|webp);base64,/;
+const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+async function photoData(img, orig) {   // orig = true: os bytes exatos do arquivo da foto, sem converter nem comprimir
+  if (orig) {
+    if (img._dataO) return img._dataO;
+    if (img._file) { try { const d = await readDataURL(img._file); if (PHOTO_RE.test(d) && d.length < 90e6) return (img._dataO = d); } catch (e) {} }
+  }
+  if (img._dataO) return img._dataO;   // foto vinda de um projeto: reaproveita os bytes ja guardados, nunca recomprime
+  if (img._dataC) return img._dataC;
+  const sc = Math.min(1, 3200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+  c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return (img._dataC = c.toDataURL('image/jpeg', 0.92));
+}
+function imgFromData(u) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => { registerImg(im); im._dataO = u; res(im); }; im.onerror = () => rej(new Error('imagem')); im.src = u; });
+}
+function projectData(list, idx) {
+  const data = { tipo: 'dottwatch-capas-projeto', versao: 3, video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value }, imagens: list, capas: {} };
+  for (const id of SLOTS) {
+    const s = state[id];
+    const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, formato: s.fmt.map(f => ({ ...f })), fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, img: -1,
+      elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
+    for (const k of NUM_KEYS) c[k] = s[k];
+    if (s.img && idx.has(s.img)) c.img = idx.get(s.img);
+  }
+  return data;
+}
+async function buildProject() {
+  const idx = new Map(), list = [], orig = $('origPhotos').checked;
+  for (const id of SLOTS) { const im = state[id].img; if (im && !idx.has(im)) { idx.set(im, list.length); list.push(await photoData(im, orig)); } }
+  return projectData(list, idx);
+}
+async function saveProject() {
+  try {
+    const json = JSON.stringify(await buildProject()), blob = new Blob([json], { type: 'application/json' });
+    download(blob, `projeto_${slug($('vModelo').value, 'capas')}.json`);
+    setStatus(`Projeto completo salvo (${(blob.size / 1048576).toFixed(1)} MB), com ${$('origPhotos').checked ? 'as fotos originais' : 'as fotos'}, textos, ajustes e elementos.`);
+  } catch (e) { setStatus('Não consegui montar o arquivo do projeto.'); }
+}
+async function applyProject(d) {
+  const v = d.video || {};
+  $('vModelo').value = String(v.modelo || ''); $('vBr').value = String(v.preco_br || ''); $('vUs').value = String(v.preco_us || '');
+  const imgs = await Promise.all((Array.isArray(d.imagens) ? d.imagens : []).slice(0, 3).map(u => typeof u === 'string' && u.length < 90e6 && PHOTO_RE.test(u) ? imgFromData(u).catch(() => null) : null));
+  for (const id of SLOTS) { state[id].img = null; $('file' + id).value = ''; }   // abrir um projeto nunca herda fotos do anterior
+  for (const id of SLOTS) {
+    const c = d.capas[id]; if (!c) continue;
+    const s = state[id];
+    s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
+    s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
+    s.colors = [0,1,2].map(i => HEX_RE.test(String((c.cores || [])[i])) ? c.cores[i] : '#ffffff');
+    s.fmt = [0,1,2].map(i => sanitizeFmt(Array.isArray(c.formato) ? c.formato[i] : null)); s.fmtLine = 0;
+    s.font = FONTS.some(f => f.id === c.fonte) ? c.fonte : 'anton';
+    s.side = c.side === 'right' ? 'right' : 'left';
+    s.align = ALIGNS.includes(c.alinhar) ? c.alinhar : 'left'; s.bar = c.barra !== false; s.barc = HEX_RE.test(String(c.corBarra)) ? c.corBarra : '#3daa78'; s.textSel = false;
+    for (const k of NUM_KEYS) {
+      const sl = document.querySelector(`[data-id="${id}"][data-k="${k}"]`);
+      const n = Number(c[k]);
+      s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
+    }
+    s.fOn = c.fOn === true; s.fKeep = c.fKeep === true; s.fEdit = false;
+    s.img = Number.isInteger(c.img) && c.img >= 0 ? (imgs[c.img] || null) : null;
+    {   // geometria da area focal (zero e um valor valido)
+      const iw = s.img ? s.img.width : W, ih = s.img ? s.img.height : H, d0 = PHOTO_FX_DEFAULT;
+      if (c.focoImg === true) { s.fx = clampN(numOr(c.fx, d0.fx), 0, iw); s.fy = clampN(numOr(c.fy, d0.fy), 0, ih); s.fw = clampN(numOr(c.fw, d0.fw), 10, iw * 4); s.fh = clampN(numOr(c.fh, d0.fh), 10, ih * 4); }
+      else {   // projeto antigo: valores em pixels da tela; converte para pixels da foto com o enquadramento salvo
+        const m = photoMap(s), x = clampN(numOr(c.fx, d0.fx), 0, W), y = clampN(numOr(c.fy, d0.fy), 0, H);
+        s.fx = (x - m.dx) / m.sc; s.fy = (y - m.dy) / m.sc; s.fw = clampN(numOr(c.fw, d0.fw), 80, 1800) / m.sc; s.fh = clampN(numOr(c.fh, d0.fh), 80, 1400) / m.sc;
+      }
+    }
+    s.layers = (Array.isArray(c.elementos) ? c.elementos : []).map(sanitizeLayer).filter(Boolean).slice(0, 60); s.sel = -1;
+    syncUI(id);
+  }
+  renderAll(); SLOTS.forEach(resetHistory);
+  for (const f of new Set(SLOTS.flatMap(i => [state[i].font, ...state[i].fmt.map(q => q.font || state[i].font)]))) ensureFont(f).then(renderAll);
+  return imgs.some(Boolean);
+}
+async function openProject(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    if (!d || d.tipo !== 'dottwatch-capas-projeto' || !d.capas) throw new Error('formato');
+    const comFotos = await applyProject(d);
+    setStatus(comFotos ? 'Projeto aberto com as fotos.' : 'Projeto aberto. Este arquivo não tem fotos (versão antiga): suba as fotos de novo.');
+    scheduleAutosave();
+  } catch (e) { setStatus('Arquivo de projeto inválido.'); }
+}
+function newVideo() {
+  if (!confirm('Limpar dados do vídeo, fotos e elementos? A biblioteca de conceitos continua.')) return;
+  for (const k of ['vModelo', 'vBr', 'vUs']) $(k).value = '';
+  for (const id of SLOTS) {
+    const s = state[id];
+    s.img = null; s.z = 100; s.ox = 0; s.oy = 0; s.dim = 0; s.tx = 0; s.ty = 0; s.layers = []; s.sel = -1; s.textSel = false;
+    Object.assign(s, PHOTO_FX_DEFAULT); s.fEdit = false; s.fMaskShow = false;
+    $('file' + id).value = ''; $('size' + id).textContent = '';
+    syncUI(id);
+  }
+  renderAll(); SLOTS.forEach(resetHistory);
+  setStatus('Novo vídeo. Textos, cores e fontes mantidos; fotos, ajustes, efeitos, posição do texto e elementos zerados.');
+  scheduleAutosave();
+}
+
+/* ---------- recuperacao automatica (IndexedDB) ---------- */
+function idbOpen() {
+  return new Promise((res, rej) => { try { const r = indexedDB.open('dottwatch-capas', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } });
+}
+async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbPut(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+async function idbDel(k) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+let asTimer = null, asHold = false, asLast = '';
+function scheduleAutosave() { if (asHold) return; clearTimeout(asTimer); asTimer = setTimeout(autosaveNow, 1500); }
+async function autosaveNow() {
+  if (asHold) return;
+  try { const json = JSON.stringify(await buildProject()); if (json === asLast) return; await idbPut('last', { t: Date.now(), json }); asLast = json; } catch (e) {}
+}
+let PRISTINE = '';   // projeto no estado inicial, sem nenhuma edicao
+const hasContent = d => !!(d && d.capas) && JSON.stringify(d) !== PRISTINE;   // qualquer diferenca (inclusive so de texto) conta
+async function checkRecovery() {
+  try {
+    const r = await idbGet('last'); if (!r || !r.json) return;
+    const d = JSON.parse(r.json); if (!hasContent(d)) return;
+    asHold = true;
+    $('recMsg').textContent = `Encontrei um trabalho salvo automaticamente em ${new Date(r.t).toLocaleString('pt-BR')}${d.video && d.video.modelo ? ' (' + d.video.modelo + ')' : ''}. Quer recuperar?`;
+    $('recover').classList.add('on');
+    $('recYes').onclick = async () => { $('recover').classList.remove('on'); asHold = false; try { await applyProject(d); setStatus('Trabalho recuperado.'); } catch (e) { setStatus('Não consegui recuperar o trabalho salvo.'); } scheduleAutosave(); };
+    $('recNo').onclick = async () => { $('recover').classList.remove('on'); asHold = false; try { await idbDel('last'); } catch (e) {} };
+  } catch (e) { asHold = false; }
+}
+
+/* ---------- comparar A/B/C e ampliar ---------- */
+function drawCompare() {
+  const grid = $('cmpGrid'); if (!grid.children.length) {
+    for (const id of SLOTS) {
+      const col = document.createElement('div'); col.className = 'cmpcol';
+      col.innerHTML = `<b>Capa ${id}</b><canvas class="cbig" id="cb${id}" width="960" height="540"></canvas><span>240 px</span><canvas id="c2${id}" width="240" height="135"></canvas><span>120 px (celular)</span><canvas id="c1${id}" width="120" height="68"></canvas>`;
+      grid.appendChild(col);
+    }
+  }
+  for (const id of SLOTS) {
+    render(id, false);
+    const src = $('cv' + id);
+    $('cb' + id).getContext('2d').drawImage(src, 0, 0, 960, 540); $('c2' + id).getContext('2d').drawImage(src, 0, 0, 240, 135); $('c1' + id).getContext('2d').drawImage(src, 0, 0, 120, 68);
+    render(id);
+  }
+}
+function initExtras() {
+  $('cmpBtn').addEventListener('click', () => { drawCompare(); $('cmp').showModal(); });
+  $('cmpRef').addEventListener('click', drawCompare);
+  $('cmpClose').addEventListener('click', () => $('cmp').close());
+  $('cmpTheme').addEventListener('click', () => { const l = $('cmp').classList.toggle('light'); $('cmpTheme').textContent = 'Fundo: ' + (l ? 'claro' : 'escuro'); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || (e.target && e.target.tagName === 'CANVAS')) return;
+    const big = document.querySelector('.cover.big'); if (!big) return;
+    big.classList.remove('big'); document.body.classList.remove('nobody'); for (const q of SLOTS) $('bg' + q).textContent = 'Ampliar'; renderAll();
+  });
+  PRISTINE = JSON.stringify(projectData([], new Map()));
+  document.addEventListener('input', scheduleAutosave);   // digitar texto ja agenda o salvamento, sem esperar sair do campo
+  try { $('origPhotos').checked = lsGet('dottwatch.capas.originais') === '1'; } catch (e) {}
+  $('origPhotos').addEventListener('change', () => { lsSet('dottwatch.capas.originais', $('origPhotos').checked ? '1' : '0'); asLast = ''; scheduleAutosave(); });
+  checkRecovery();
+}
+
+/* ---------- gerenciar conceitos ---------- */
+let mSel = null;
+function mMsg(t) { $('mMsg').textContent = t; }
+function mList() {
+  const box = $('mList'); box.innerHTML = '';
+  for (const c of lib) {
+    const b = document.createElement('button');
+    b.textContent = c.name; b.dataset.cid = c.id; b.className = c.id === mSel ? 'on' : '';
+    b.addEventListener('click', () => { mSel = c.id; mList(); mForm(); });
+    box.appendChild(b);
+  }
+}
+function mForm() {
+  const c = lib.find(x => x.id === mSel), off = !c;
+  for (const k of ['mName', 'mL0', 'mL1', 'mL2']) { $(k).disabled = off; }
+  $('mDel').disabled = off;
+  $('mName').value = c ? c.name : ''; $('mL0').value = c ? c.lines[0] : ''; $('mL1').value = c ? c.lines[1] : ''; $('mL2').value = c ? c.lines[2] : '';
+}
+function mCommit() {
+  const c = lib.find(x => x.id === mSel); if (!c) return;
+  c.name = $('mName').value || 'Sem nome';
+  c.lines = [$('mL0').value, $('mL1').value, $('mL2').value];
+  const btn = $('mList').querySelector(`[data-cid="${c.id}"]`); if (btn) btn.textContent = c.name;
+  fillSelects();
+  mMsg(saveLib() ? 'Salvo.' : 'Sem acesso ao localStorage: use Exportar JSON para guardar.');
+}
+function openMgr() { if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null; mList(); mForm(); mMsg(''); $('mgr').showModal(); }
+for (const k of ['mName', 'mL0', 'mL1', 'mL2']) $(k).addEventListener('input', mCommit);
+$('mgrBtn').addEventListener('click', openMgr);
+$('mClose').addEventListener('click', () => $('mgr').close());
+$('mAdd').addEventListener('click', () => {
+  const c = { id: uid(), name: 'Novo conceito', lines: ['','',''] };
+  lib.push(c); mSel = c.id; saveLib(); fillSelects(); mList(); mForm(); $('mName').focus(); $('mName').select(); mMsg('Conceito criado.');
+});
+$('mDel').addEventListener('click', () => {
+  const i = lib.findIndex(x => x.id === mSel); if (i < 0) return;
+  if (!confirm(`Apagar o conceito "${lib[i].name}"?`)) return;
+  lib.splice(i, 1); mSel = lib.length ? lib[Math.min(i, lib.length - 1)].id : null;
+  saveLib(); fillSelects(); mList(); mForm(); mMsg('Conceito apagado. As capas que o usavam mantêm o texto.');
+});
+$('mReset').addEventListener('click', () => {
+  if (!confirm('Restaurar os 12 conceitos padrão? Os seus conceitos serão apagados.')) return;
+  lib = clone(DEFAULT_LIB); mSel = lib[0].id; saveLib(); fillSelects(); mList(); mForm(); mMsg('Biblioteca padrão restaurada.');
+});
+$('mExp').addEventListener('click', () => {
+  download(new Blob([JSON.stringify({ tipo: 'dottwatch-capas-conceitos', versao: 1, conceitos: lib }, null, 2)], { type: 'application/json' }), 'conceitos_capas.json');
+  mMsg('Biblioteca exportada.');
+});
+$('mImp').addEventListener('click', () => $('mFile').click());
+$('mFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    const items = cleanLib(Array.isArray(d) ? d : d && d.conceitos);
+    if (!items) throw new Error('formato');
+    let add = 0, upd = 0;
+    for (const it of items) { const i = lib.findIndex(x => x.id === it.id); if (i >= 0) { lib[i] = it; upd++; } else { lib.push(it); add++; } }
+    if (!lib.some(c => c.id === mSel)) mSel = lib.length ? lib[0].id : null;
+    saveLib(); fillSelects(); mList(); mForm(); mMsg(`Importado: ${add} novos, ${upd} atualizados.`);
+  } catch (err) { mMsg('Arquivo de conceitos inválido.'); }
+});
+
+build();
+rebuildStickers();
+refreshAll();
+SLOTS.forEach(resetHistory);
+initExtras();
+(document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
+</script>
+</body>
+</html>
+

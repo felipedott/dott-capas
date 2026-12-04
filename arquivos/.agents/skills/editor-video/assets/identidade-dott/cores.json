@@ -1,0 +1,17 @@
+{
+  "id": "DOTT-CANAL",
+  "approved": "2026-11-19",
+  "status": "paleta global do canal",
+  "scope": "Todas as edições de vídeo do canal Dott de Felipe, inclusive fora do formato de lista. Novas instruções explícitas prevalecem.",
+  "colors": {
+    "principal": "#4CAF7D",
+    "claro_destaque": "#7DCBA0",
+    "escuro": "#2A6A47",
+    "fundo_escuro": "#0F2318",
+    "fundo_claro_texto": "#F0F7F2",
+    "legenda_branca": "#FFFFFF",
+    "apoio_card": "#ADC8B8",
+    "contraste_vinheta": "rgba(44,47,49,.8)"
+  },
+  "note": "Usar nas camadas gráficas; preservar as cores reais da gravação e dos produtos. Layout de lista é específico do formato, apesar de as cores serem globais."
+}

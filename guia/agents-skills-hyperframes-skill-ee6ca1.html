@@ -1,0 +1,61 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HyperFrames · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><p><strong>Plugin installs:</strong> Before setup or freshness commands, follow <a href="agents-skills-hyperframes-references-plugin-installation-11bf07.html">plugin execution rules</a> when this skill is inside a HyperFrames plugin.</p>
+<h1 id="hyperframes">HyperFrames</h1>
+<p>Antes de aplicar esta skill ao Dott Watch Lab, consulte o <a href="agents-31e78f.html">AGENTS.md da biblioteca</a> para as regras comuns de edição e entrega.</p>
+<p>HyperFrames renders HTML to video by seeking a paused timeline frame by frame, so every render is identical; the person edits the same files in the Studio preview. Use it unless another framework or a plain browser recording is asked for. Run the CLI as <code>npx hyperframes &lt;command&gt;</code> (<code>/hyperframes-cli</code>); at the start of a new video, <code>npx hyperframes usage --json</code> reports the person&#x27;s remaining plan usage (say &quot;unknown&quot; when it is).</p>
+<p><code>index.html</code> is the root composition: it declares the video&#x27;s variables and mounts one scene per sub-composition from <code>compositions/</code>. Media and fonts live in <code>assets/</code>. A new project: <code>npx hyperframes init &lt;dir&gt;</code>. A website as the subject: <code>npx hyperframes capture &lt;url&gt; --json</code>.</p>
+<p>Build what was asked: no voiceover or captions and no new aspect ratio unless the request or the source calls for them; a film over ~15 s that tells something gets music and sound on its visible actions unless the person asked for silence (<code>references/sound.md</code>). A new video is 1920×1080 at 30 fps. A question, a hold or a loose idea gets an answer or a proposal, not an edit. Before hand-writing a named effect, transition, caption style, chart or card, search the registry (<code>/hyperframes-registry</code>). Any media (a presenter or avatar, footage, voice, music): <code>/media-use</code>, which says when HeyGen is needed and what is free. Show real things from their source (the product&#x27;s screens, the brand&#x27;s logo, a real place&#x27;s imagery); draw only what has none.</p>
+<h2 id="contract">Contract</h2>
+<p><code>npx hyperframes check --json</code> reports most violations with a <code>Fix:</code> line.</p>
+<ol>
+<li>Every timed element has <code>class=&quot;clip&quot;</code>, <code>data-start</code> and <code>data-duration</code> in seconds, and shows over <code>[start, start + duration)</code>: land an end state just before its end. <code>data-track-index</code> is only a Studio lane; paint order is <code>z-index</code>.</li>
+<li>The video&#x27;s length is the root&#x27;s <code>data-duration</code>: overrun is cut, an early end holds the last frame.</li>
+<li>Each composition builds one paused timeline and registers it after its tweens: <code>window.__timelines[&quot;&lt;data-composition-id&gt;&quot;] = tl</code>.</li>
+<li>No <code>Date.now()</code>, unseeded <code>Math.random()</code>, network fetches, timers or <code>repeat: -1</code>. Everything visible is a function of timeline time.</li>
+<li>Never tween <code>display</code>, <code>visibility</code> or <code>autoAlpha</code> on a <code>.clip</code>; animate a child.</li>
+<li>No CSS <code>transform</code> on an element GSAP transforms; animate transforms, not <code>left</code>/<code>top</code>/<code>width</code>/<code>height</code>.</li>
+<li>Never <code>play()</code>, <code>pause()</code> or seek media. A <code>&lt;video&gt;</code> keeps its sound with <code>data-has-audio=&quot;true&quot;</code>, else it is <code>muted</code>; music, voice, replacement sound and J/L cuts are a separate <code>&lt;audio&gt;</code>.</li>
+<li>Every <code>&lt;audio&gt;</code> has an <code>id</code> or it is left out of the mix. No <code>crossorigin</code> on media. Time a <code>&lt;video&gt;</code> or its wrapper, never both.</li>
+<li>Only the bundled fonts (<code>references/format.md</code>) resolve by name; any other family needs <code>@font-face</code> to a file in <code>assets/fonts/</code>.</li>
+<li>Asset paths: <code>assets/...</code> (no leading <code>/</code>), in sub-compositions too.</li>
+<li>Grades, grain, blur and vignettes on footage go through <code>npx hyperframes media-treatment</code> (<code>/media-use</code>), never CSS filters.</li>
+<li>A scene file puts its styles, markup and scripts inside <code>&lt;template&gt;</code> and styles its root as <code>#root</code>. Intended overflow or overlap: <code>data-layout-allow-overflow</code>, <code>data-layout-allow-overlap</code>.</li>
+</ol>
+<h2 id="keep-it-editable">Keep it editable</h2>
+<p>Studio edits the tags you write.</p>
+<ul>
+<li>One scene per sub-composition, short readable ids; the root holds only scene hosts, media and audio.</li>
+<li>Timed elements are written in the HTML, not made by script, each with a stable <code>id</code>.</li>
+<li>Copy, brand colours and swappable media are variables (<code>data-var-text</code>, <code>data-var-src</code>, <code>var(--id)</code>).</li>
+<li>One kind per track: <code>data-track-kind=&quot;graphics&quot;</code> on scene and overlay hosts, <code>captions</code> on the one host that holds every caption group.</li>
+<li>Content stays inside the 90% action-safe box, captions and key text inside 80% title-safe; Studio draws the guides, never add them.</li>
+</ul>
+<h2 id="work-loop">Work loop</h2>
+<ul>
+<li>An existing project: <code>npx hyperframes timeline --json</code> shows what plays when; before any change, <code>npx hyperframes history --since mine --who &lt;you&gt;</code> shows what the person changed since your last turn: build on it (<code>/hyperframes-cli</code>).</li>
+<li>A new film over ~15 s that tells something: its type&#x27;s file (below), then <code>references/story.md</code>: three storylines that are three different films, in words only; the person picks unless they asked for the file or no stops. Then <code>SPEC.md</code> (<code>references/spec.md</code>): every adjective as a number, the defaults banned by name, the shots by frame.</li>
+<li>After your last edit: <code>npx hyperframes check --json</code>; fix every error, weigh every warning. A film: <code>npx hyperframes snapshot --review</code> and <code>references/review.md</code>, ending in <code>REVIEW.md</code>. A small edit: snapshot what you changed (<code>--at</code>, <code>--range</code>, <code>--composition</code>) and look before you reply.</li>
+<li>Render when the person approves the Studio preview, asks for the file or asks for no stops, after your check and review pass; otherwise stop at the preview and wait.</li>
+</ul>
+<h2 id="the-hyperframes-desktop-app">The HyperFrames desktop app</h2>
+<p>Call it &quot;the HyperFrames desktop app&quot;, never &quot;Studio&quot;; offer it as the better way to keep editing, not the only one.</p>
+<ul>
+<li>Before the delivery render of a new video, open the Studio preview, even in no-questions mode, and say they can edit there. If <code>preview</code> printed &quot;Keep editing by chatting with Framey&quot;, add that the <strong>Edit with Framey</strong> button opens the app.</li>
+<li>After the delivery render, pass on its Framey line in your own words: offer to run the <code>hyperframes open</code> it names or give its download link; else say nothing (autonomous: the delivery note).</li>
+<li>When any command says to run <code>catch-up</code>, run <code>npx hyperframes catch-up [dir]</code> before your next change; what it lists is their work, not a new request.</li>
+</ul>
+<h2 id="what-to-read">What to read</h2>
+<table><tbody>
+<tr><td>The request</td><td>Read</td></tr>
+<tr><td>Launch, promo, feature</td><td><code>references/types/launch.md</code></td></tr>
+<tr><td>Explainer, tutorial</td><td><code>references/types/explainer.md</code></td></tr>
+<tr><td>Music video</td><td><code>references/types/music.md</code></td></tr>
+<tr><td>Chart, numbers</td><td><code>references/types/data.md</code></td></tr>
+<tr><td>Vertical or social clip</td><td><code>references/types/vertical.md</code></td></tr>
+<tr><td>3D, simulation, generative</td><td><code>references/types/3d.md</code></td></tr>
+<tr><td>Character, mascot, story short</td><td><code>references/types/character.md</code></td></tr>
+<tr><td>A real place or map; a website, PR or script; kinetic type</td><td><code>references/film.md</code></td></tr>
+<tr><td>Captions; cards over a talking head</td><td><code>references/captions.md</code>; <code>references/overlays.md</code></td></tr>
+<tr><td>Motion: eases, titles, cuts, punch-ins, speed, holds</td><td><code>references/motion.md</code></td></tr>
+<tr><td>Scenes, attributes, media, lint; GSAP, Lottie, 3D, canvas</td><td><code>references/format.md</code>; <code>references/runtimes.md</code></td></tr>
+</tbody></table>
+<p>Decks: <code>/slideshow</code>. Remotion source: <code>/remotion-to-hyperframes</code>. Figma: <code>/figma</code>. Installing, refreshing or upgrading skills and the pinned CLI: <code>references/skill-lifecycle.md</code>.</p></main></body></html>

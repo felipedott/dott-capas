@@ -1,0 +1,20 @@
+{
+  "start": "00:02:00.000",
+  "end": "00:02:15.000",
+  "fps": 30,
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "color": "#7DCBA0",
+  "thickness": 6,
+  "width": "90%",
+  "margins": {
+    "left": "5%",
+    "right": "5%",
+    "bottom": 18
+  },
+  "trackOpacity": 0.18,
+  "fadeIn": 0.3,
+  "fadeOut": 0.3
+}

@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../upstream/blocks/lower-third-bild/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    <style>
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-style: normal;
+        font-weight: 700;
+        font-display: block;
+        src: url("assets/fonts/BarlowCondensed-Bold.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Barlow Condensed";
+        font-style: normal;
+        font-weight: 800;
+        font-display: block;
+        src: url("assets/fonts/BarlowCondensed-ExtraBold.woff2") format("woff2");
+      }
+    </style>
+    
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        width: 1920px;
+        height: 1080px;
+      }
+
+      #lb-root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      #lb-main-outer {
+        position: absolute;
+        bottom: 215px;
+        left: 80px;
+        padding-right: 14px;
+        padding-bottom: 14px;
+      }
+
+      #lb-main-text {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 88px;
+        font-weight: 800;
+        line-height: 1.05;
+        color: #212529;
+        background: #ffffff;
+        padding: 10px 22px 8px;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        box-shadow: 12px 12px 0 0 #dd0000;
+      }
+
+      #lb-sub-outer {
+        position: absolute;
+        bottom: 135px;
+        left: 80px;
+        padding-right: 10px;
+        padding-bottom: 10px;
+      }
+
+      #lb-sub-text {
+        font-family: "Barlow Condensed", sans-serif;
+        font-size: 48px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #ffffff;
+        background: #dd0000;
+        padding: 6px 18px 5px;
+        white-space: nowrap;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        box-shadow: 8px 8px 0 0 #ffffff;
+      }
+    </style>
+  
+  
+    <div
+      id="lb-root"
+      data-composition-id="lower-third-bild"
+      data-composition-variables='[{"id":"TXT_MAIN_1_Line","type":"string","label":"Main line","default":"BILD EXKLUSIV"},{"id":"TXT_SUB","type":"string","label":"Sub line","default":"Sonderbericht"}]'
+      data-start="0"
+      data-duration="8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div
+        id="lb-drv"
+        class="clip"
+        data-start="0"
+        data-duration="8"
+        data-track-index="0"
+        style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"
+      ></div>
+
+      <div id="lb-main-outer">
+        <div id="lb-main-text"></div>
+      </div>
+
+      <div id="lb-sub-outer">
+        <div id="lb-sub-text"></div>
+      </div>
+
+      <script>(function(){
+        (function () {
+          window.__timelines = window.__timelines || {};
+
+          var vars =
+            window.__hyperframes && window.__hyperframes.getVariables
+              ? window.__hyperframes.getVariables()
+              : {};
+
+          var mainText = (vars.TXT_MAIN_1_Line || "BILD EXKLUSIV").trim();
+          var subText = (vars.TXT_SUB || "Sonderbericht").trim();
+
+          var dur = parseFloat(document.getElementById("lb-drv").dataset.duration) || 8;
+
+          document.getElementById("lb-main-text").textContent = mainText;
+          document.getElementById("lb-sub-text").textContent = subText || " ";
+
+          var mainOuter = document.getElementById("lb-main-outer");
+          var subOuter = document.getElementById("lb-sub-outer");
+
+          var tl = gsap.timeline({ paused: true });
+
+          gsap.set([mainOuter, subOuter], { opacity: 1 });
+
+          tl.set([mainOuter, subOuter], { opacity: 0, visibility: "hidden" }, dur);
+
+          window.__timelines["lower-third-bild"] = tl;
+        })();
+      
+})();</script>
+    </div>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=8.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||8.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||8.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||8.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

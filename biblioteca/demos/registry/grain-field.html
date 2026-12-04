@@ -1,0 +1,199 @@
+<!doctype html><html lang="en" data-composition-id="grain-field" data-composition-duration="4" data-composition-variables="[
+    { &quot;id&quot;: &quot;density&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Density&quot;, &quot;description&quot;: &quot;Dot size and spacing across the grain field.&quot;, &quot;default&quot;: &quot;fine&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;fine&quot;, &quot;label&quot;: &quot;Fine&quot; }, { &quot;value&quot;: &quot;coarse&quot;, &quot;label&quot;: &quot;Coarse&quot; }] },
+    { &quot;id&quot;: &quot;accent&quot;, &quot;type&quot;: &quot;enum&quot;, &quot;role&quot;: &quot;style&quot;, &quot;label&quot;: &quot;Accent&quot;, &quot;description&quot;: &quot;Accent token family used to color the dots and luminance wash.&quot;, &quot;default&quot;: &quot;green&quot;, &quot;options&quot;: [{ &quot;value&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Green&quot; }, { &quot;value&quot;: &quot;blue&quot;, &quot;label&quot;: &quot;Blue&quot; }, { &quot;value&quot;: &quot;violet&quot;, &quot;label&quot;: &quot;Violet&quot; }] }
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/grain-field/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  grain-field: HyperFrames video primitive (backgrounds / ambient)
+
+  Concept: a fixed repeated dot field drifts slowly across a deep,
+  accent-tinted luminance wash. The dots stay intentionally legible at
+  gallery-card size so the texture reads as a designed surface.
+
+  Variables:
+    - density (fine | coarse, default fine): controls dot size and spacing.
+    - accent (green | blue | violet, default green): colors the dots and wash.
+
+  Envelope: IN = 0, HOLD = the full elastic duration, OUT = 0. A longer mount
+  stretches only the ambient drift cycle.
+
+  Loop invariant: the phase completes one full sine cycle during HOLD. The
+  endpoint is normalized to phase zero before rendering, so t=0 and
+  t=duration have exactly the same transform.
+
+  Sound: none.
+
+  Mount contract: the runtime clones only this template. #root fills the host
+  box, establishes the container query basis, has no data-width or data-height,
+  and registers one paused timeline under the hardcoded grain-field id.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Grain Field</title>
+  
+  
+    
+      <div id="root" data-composition-id="grain-field" data-duration="4" data-fps="30">
+        <style>
+          *,
+          *::before,
+          *::after {
+            box-sizing: border-box;
+          }
+
+          #root {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            pointer-events: none;
+          }
+
+          .gf-clip,
+          .gf-base,
+          .gf-field {
+            position: absolute;
+          }
+
+          .gf-clip,
+          .gf-base {
+            inset: 0;
+          }
+
+          .gf-clip {
+            overflow: hidden;
+          }
+
+          .gf-base {
+            background:
+              radial-gradient(
+                ellipse at 28% 20%,
+                color-mix(in srgb, var(--gf-color) 18%, transparent) 0%,
+                transparent 56%
+              ),
+              linear-gradient(
+                145deg,
+                color-mix(in srgb, var(--gf-base) 90%, var(--gf-color)) 0%,
+                var(--gf-base) 72%
+              );
+          }
+
+          .gf-field {
+            inset: -8cqw;
+            background-image: radial-gradient(
+              circle,
+              color-mix(in srgb, var(--gf-color) 70%, white) 0 var(--gf-dot),
+              transparent calc(var(--gf-dot) + 0.12cqmin)
+            );
+            background-position: 0 0;
+            background-size: var(--gf-cell) var(--gf-cell);
+            opacity: 0.82;
+            will-change: transform;
+          }
+        </style>
+
+        <div
+          id="grain-field-clip"
+          class="gf-clip clip"
+          data-start="0"
+          data-duration="4"
+          data-track-index="0"
+        >
+          <div class="gf-base"></div>
+          <div class="gf-field"></div>
+        </div>
+
+        
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var field = root.querySelector(".gf-field");
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+
+            // Invalid enum overrides return to their declared defaults.
+            var accentTokens = {
+              green: "var(--brand, #34d399)",
+              blue: "var(--accent, #38bdf8)",
+              violet: "var(--accent-2, #a78bfa)",
+            };
+            var densityStyles = {
+              fine: { cell: "3.2cqmin", dot: "0.48cqmin" },
+              coarse: { cell: "5.8cqmin", dot: "0.86cqmin" },
+            };
+            var accent = Object.prototype.hasOwnProperty.call(accentTokens, vars.accent)
+              ? vars.accent
+              : "green";
+            var density = vars.density === "coarse" ? "coarse" : "fine";
+
+            root.style.setProperty("--gf-color", accentTokens[accent]);
+            root.style.setProperty("--gf-base", "var(--bg, #080a10)");
+            root.style.setProperty("--gf-cell", densityStyles[density].cell);
+            root.style.setProperty("--gf-dot", densityStyles[density].dot);
+
+            var TAU = Math.PI * 2;
+            var duration = Math.max(0.001, parseFloat(root.dataset.duration || "4"));
+            var state = { phase: 0 };
+
+            function renderPose() {
+              var phase = state.phase === TAU ? 0 : state.phase;
+              var drift = Math.sin(phase);
+              gsap.set(field, { x: drift * 2.8 + "cqw", y: drift * 2.2 + "cqh" });
+            }
+
+            var tl = gsap.timeline({ paused: true });
+
+            // HOLD: uniform phase travel becomes a smooth sine drift. One full
+            // cycle restores the exact starting pose at the duration boundary.
+            tl.to(state, { phase: TAU, duration: duration, ease: "none", onUpdate: renderPose }, 0);
+
+            renderPose();
+            tl.seek(0);
+
+            window.__timelines = window.__timelines || {};
+            window.__timelines["grain-field"] = tl;
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=4.0;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||4.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||4.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||4.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

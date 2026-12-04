@@ -1,0 +1,1 @@
+Seguir diretamente ../../AGENTS.md e ../../REGRAS-CANAL-DOTT.md da biblioteca Editando Com Codex. Skills em ../../.agents/skills/. Este é um estudo de identidade reutilizável. Não atualizar ferramentas ou instalações globais. Caches e históricos técnicos de máquina ficam fora do OneDrive.

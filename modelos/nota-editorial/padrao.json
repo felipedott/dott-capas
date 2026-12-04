@@ -1,0 +1,50 @@
+{
+  "aprovado_em": "2026-11-24",
+  "autorizacao": "perfeito. isso pode ser. salva a opcao com titulo e opcao de fazer sem titulo.",
+  "variantes": [
+    "com-titulo",
+    "sem-titulo"
+  ],
+  "titulos_exemplos": [
+    "CORREÇÃO",
+    "COMPLEMENTO"
+  ],
+  "corpo": "Plus Jakarta Sans, capitalização normal, sem aspas salvo citação literal",
+  "visual": {
+    "fundo": "#EEEAE2",
+    "texto": "#1D2822",
+    "destaque": "#2A6A47",
+    "filete": "#4CAF7D"
+  },
+  "tempos_referencia": {
+    "painel": [
+      0.5,
+      0.45
+    ],
+    "titulo": [
+      1,
+      0.3
+    ],
+    "texto_com_titulo": [
+      1.35,
+      0.35
+    ],
+    "texto_sem_titulo": [
+      1,
+      0.35
+    ],
+    "saida": [
+      15.1,
+      0.4
+    ],
+    "duracao": 16
+  },
+  "ajustar": [
+    "texto",
+    "largura",
+    "posição",
+    "tempo de leitura"
+  ],
+  "escopo": "Nota editorial explicativa, não legenda contínua. Não alterar a regra de caixa alta das legendas.",
+  "audio": "nenhum automático"
+}

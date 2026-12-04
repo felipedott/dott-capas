@@ -1,0 +1,384 @@
+<!doctype html><html lang="en" data-composition-id="caret-swap" data-composition-duration="3.3333333333333335" data-composition-variables="[
+    {&quot;id&quot;:&quot;from_text&quot;,&quot;type&quot;:&quot;string&quot;,&quot;role&quot;:&quot;content&quot;,&quot;label&quot;:&quot;From text&quot;,&quot;description&quot;:&quot;The phrase covered by the expanding caret.&quot;,&quot;default&quot;:&quot;Executing it?&quot;},
+    {&quot;id&quot;:&quot;to_text&quot;,&quot;type&quot;:&quot;string&quot;,&quot;role&quot;:&quot;content&quot;,&quot;label&quot;:&quot;To text&quot;,&quot;description&quot;:&quot;The replacement phrase, typed one character at a time.&quot;,&quot;default&quot;:&quot;That&#x27;s where everyone quits&quot;},
+    {&quot;id&quot;:&quot;font_size&quot;,&quot;type&quot;:&quot;number&quot;,&quot;role&quot;:&quot;style&quot;,&quot;label&quot;:&quot;Font size&quot;,&quot;description&quot;:&quot;Maximum size in pixels. Both phrases shrink together to fit the host.&quot;,&quot;default&quot;:72,&quot;min&quot;:36,&quot;max&quot;:160,&quot;step&quot;:2,&quot;unit&quot;:&quot;px&quot;},
+    {&quot;id&quot;:&quot;font_weight&quot;,&quot;type&quot;:&quot;enum&quot;,&quot;role&quot;:&quot;style&quot;,&quot;label&quot;:&quot;Font weight&quot;,&quot;description&quot;:&quot;Weight used by both phrases. Every option is included in the bundled Geist font.&quot;,&quot;default&quot;:&quot;400&quot;,&quot;options&quot;:[{&quot;value&quot;:&quot;400&quot;,&quot;label&quot;:&quot;Regular&quot;},{&quot;value&quot;:&quot;500&quot;,&quot;label&quot;:&quot;Medium&quot;},{&quot;value&quot;:&quot;600&quot;,&quot;label&quot;:&quot;Semibold&quot;},{&quot;value&quot;:&quot;700&quot;,&quot;label&quot;:&quot;Bold&quot;}]},
+    {&quot;id&quot;:&quot;color&quot;,&quot;type&quot;:&quot;color&quot;,&quot;role&quot;:&quot;style&quot;,&quot;label&quot;:&quot;Text color&quot;,&quot;description&quot;:&quot;Color of both phrases.&quot;,&quot;default&quot;:&quot;#171717&quot;},
+    {&quot;id&quot;:&quot;caret_color&quot;,&quot;type&quot;:&quot;color&quot;,&quot;role&quot;:&quot;style&quot;,&quot;label&quot;:&quot;Caret top&quot;,&quot;description&quot;:&quot;Top color of the caret gradient.&quot;,&quot;default&quot;:&quot;#FF4DAA&quot;},
+    {&quot;id&quot;:&quot;caret_color_end&quot;,&quot;type&quot;:&quot;color&quot;,&quot;role&quot;:&quot;style&quot;,&quot;label&quot;:&quot;Caret bottom&quot;,&quot;description&quot;:&quot;Bottom color of the caret gradient.&quot;,&quot;default&quot;:&quot;#8A5CF6&quot;}
+  ]"><head><meta charset="utf-8"><base href="../../upstream/components/caret-swap/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+<!--
+  Caret Swap
+
+  Mount compositions/components/caret-swap/caret-swap.html with
+  data-composition-id="caret-swap". The transparent component fills its host.
+  The bundled font must remain beside this file.
+
+  The reference's expand, collapse, pause and accelerating typing use a 30fps
+  clock. Longer hosts extend the final hold; shorter hosts compress the phases
+  together so the replacement is complete before the end. Text is measured
+  after fonts load, and both phrases shrink together to stay inside the host.
+  This is a single-line effect; line breaks in either phrase become spaces.
+
+  Native HyperFrames port prepared through Hyfrme from:
+  https://github.com/Remocn/remocn/blob/3e03565f5c0001e143c2ed941eea7c3181f13260/registry/remocn/caret-swap/index.tsx
+
+  MIT License
+
+  Copyright (c) 2026 Remocn
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+-->
+
+  
+    <meta charset="UTF-8" />
+    <title>Caret Swap</title>
+  
+  
+    
+      <style>
+        @font-face {
+          font-family: "Caret Swap Geist";
+          src: url("./Geist-Latin.woff2") format("woff2");
+          font-style: normal;
+          font-weight: 100 900;
+          font-display: block;
+        }
+
+        #root,
+        #root * {
+          box-sizing: border-box;
+        }
+
+        #root {
+          position: absolute;
+          inset: 0;
+          overflow: hidden;
+          isolation: isolate;
+          pointer-events: none;
+          color: var(--color, #171717);
+          font-family: var(--font-display, "Caret Swap Geist", system-ui, sans-serif);
+        }
+
+        .cs-clip {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+
+        .cs-stage {
+          position: relative;
+          display: inline-flex;
+          align-items: center;
+          white-space: pre;
+          font-size: 72px;
+          font-weight: 400;
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+          opacity: 0;
+        }
+
+        .cs-source,
+        .cs-target-text {
+          display: inline-block;
+          white-space: pre;
+        }
+
+        .cs-spacer {
+          flex-shrink: 0;
+          width: 0.08em;
+          height: 1.1em;
+          margin-left: 0.06em;
+        }
+
+        .cs-cover,
+        .cs-caret {
+          position: absolute;
+          top: 50%;
+          height: 1.1em;
+          border-radius: 0.03em;
+          background: linear-gradient(
+            180deg,
+            var(--caret_color, #ff4daa),
+            var(--caret_color_end, #8a5cf6)
+          );
+        }
+
+        .cs-cover {
+          left: 0;
+          width: 100%;
+          --cs-mask-stop: 100%;
+          mask-image: linear-gradient(90deg, black var(--cs-mask-stop), transparent 100%);
+        }
+
+        .cs-target {
+          position: absolute;
+          left: 0;
+          top: 50%;
+          display: inline-flex;
+          align-items: center;
+        }
+
+        .cs-caret {
+          left: 0;
+          width: 0.08em;
+          margin-left: 0.06em;
+        }
+      </style>
+
+      <div
+        id="root"
+        data-composition-id="caret-swap"
+        data-duration="3.3333333333333335"
+        data-fps="30"
+      >
+        <div
+          id="cs-clip"
+          class="cs-clip clip"
+          data-start="0"
+          data-duration="3.3333333333333335"
+          data-track-index="0"
+        >
+          <div id="cs-stage" class="cs-stage" role="img">
+            <span
+              id="cs-source"
+              class="cs-source"
+              aria-hidden="true"
+              data-layout-allow-occlusion
+            ></span>
+            <span class="cs-spacer" aria-hidden="true"></span>
+            <span id="cs-cover" class="cs-cover" aria-hidden="true"></span>
+            <span id="cs-target" class="cs-target" aria-hidden="true">
+              <span id="cs-target-text" class="cs-target-text"></span>
+              <span id="cs-caret" class="cs-caret"></span>
+            </span>
+          </div>
+        </div>
+
+        
+        <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/CustomEase.min.js"></script>
+        <script>(function(){
+          (function () {
+            "use strict";
+
+            var root = document.getElementById("root");
+            var stage = document.getElementById("cs-stage");
+            var source = document.getElementById("cs-source");
+            var target = document.getElementById("cs-target");
+            var targetText = document.getElementById("cs-target-text");
+            var caret = document.getElementById("cs-caret");
+            var cover = document.getElementById("cs-cover");
+            // Read host timing before the runtime flattens its attributes.
+            var mount = root.closest("[data-composition-id]") || root;
+            var duration = Math.max(
+              0.001,
+              Number(mount.dataset.duration || mount.dataset.hfAuthoredDuration) || 100 / 30,
+            );
+            document.getElementById("cs-clip").dataset.duration = String(duration);
+            var vars =
+              window.__hyperframes && window.__hyperframes.getVariables
+                ? window.__hyperframes.getVariables()
+                : {};
+            var fromText = typeof vars.from_text === "string" ? vars.from_text : "Executing it?";
+            var toText =
+              typeof vars.to_text === "string" ? vars.to_text : "That's where everyone quits";
+            fromText = fromText.replace(/[\r\n\u2028\u2029]+/g, " ");
+            toText = toText.replace(/[\r\n\u2028\u2029]+/g, " ");
+            var fontSize = Number(vars.font_size);
+            fontSize = Number.isFinite(fontSize) ? Math.min(160, Math.max(36, fontSize)) : 72;
+            var fontWeight = ["400", "500", "600", "700"].includes(vars.font_weight)
+              ? vars.font_weight
+              : "400";
+
+            stage.style.fontSize = fontSize + "px";
+            stage.style.fontWeight = fontWeight;
+            stage.setAttribute("aria-label", fromText + " → " + toText);
+            source.textContent = fromText;
+
+            var segments = Array.from(
+              new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(toText),
+            );
+            var phrases = segments.map(function (part) {
+              return toText.slice(0, part.index + part.segment.length);
+            });
+
+            function geometry() {
+              var anchorWidth = stage.getBoundingClientRect().width;
+              targetText.textContent = toText;
+              var targetWidth = targetText.getBoundingClientRect().width;
+              var caretWidth = fontSize * 0.08;
+              var gap = fontSize * 0.06;
+              var shift = (anchorWidth - targetWidth - caretWidth - gap) / 2;
+              var prefixes = phrases.map(function (phrase) {
+                targetText.textContent = phrase;
+                return targetText.getBoundingClientRect().width;
+              });
+              targetText.textContent = toText;
+              var halfWidth = anchorWidth / 2;
+              prefixes.forEach(function (prefix, index) {
+                var start = -anchorWidth / 2 + (shift * (index + 1)) / phrases.length;
+                halfWidth = Math.max(
+                  halfWidth,
+                  Math.abs(start),
+                  Math.abs(start + prefix + gap + caretWidth),
+                );
+              });
+              return {
+                anchorWidth: anchorWidth,
+                caretWidth: caretWidth,
+                shift: shift,
+                prefixes: prefixes,
+                width: halfWidth * 2,
+              };
+            }
+
+            function typeElapsed(count) {
+              return (1 - Math.pow(0.96, count)) / 0.04;
+            }
+
+            document.fonts.ready.then(function () {
+              var layout = geometry();
+              var fit = Math.min(
+                1,
+                (root.clientWidth * 0.9) / Math.max(1, layout.width),
+                (root.clientHeight * 0.8) / (fontSize * 1.15),
+              );
+              fontSize *= fit;
+              stage.style.fontSize = fontSize + "px";
+              layout = geometry();
+
+              var typeEnd = 40 + typeElapsed(phrases.length);
+              var timingScale = Math.min(1, (duration * 30) / (typeEnd + 8));
+              function at(frame) {
+                return (frame / 30) * timingScale;
+              }
+
+              gsap.registerPlugin(CustomEase);
+              var expandEase = CustomEase.create("cs-expand", "M0,0 C0.6,0 0.8,0.4 1,1");
+              var collapseEase = CustomEase.create("cs-collapse", "M0,0 C0.2,0.7 0.3,1 1,1");
+              gsap.set(source, { opacity: 1 });
+              gsap.set(cover, {
+                yPercent: -50,
+                width: layout.caretWidth,
+                x: layout.anchorWidth - layout.caretWidth,
+                opacity: 0,
+                "--cs-mask-stop": "100%",
+              });
+              gsap.set(target, { yPercent: -50, x: 0, opacity: 0 });
+              gsap.set(caret, { yPercent: -50, x: 0, opacity: 1 });
+              gsap.set(targetText, { textContent: "" });
+              gsap.set(stage, { opacity: 1 });
+
+              var tl = gsap.timeline({ paused: true });
+              tl.set(cover, { opacity: 1 }, at(13));
+              tl.fromTo(
+                cover,
+                {
+                  width: layout.caretWidth,
+                  x: layout.anchorWidth - layout.caretWidth,
+                  "--cs-mask-stop": "100%",
+                },
+                {
+                  width: layout.anchorWidth,
+                  x: 0,
+                  "--cs-mask-stop": "10%",
+                  duration: at(6),
+                  ease: expandEase,
+                  immediateRender: false,
+                },
+                at(20),
+              );
+              tl.set(source, { opacity: 0 }, at(26));
+              tl.fromTo(
+                cover,
+                { width: layout.anchorWidth, "--cs-mask-stop": "10%" },
+                {
+                  width: layout.caretWidth,
+                  "--cs-mask-stop": "100%",
+                  duration: at(7),
+                  ease: collapseEase,
+                  immediateRender: false,
+                },
+                at(26),
+              );
+              tl.set(cover, { opacity: 0 }, at(40));
+              tl.set(target, { opacity: 1 }, at(40));
+
+              phrases.forEach(function (phrase, index) {
+                var time = at(40 + typeElapsed(index));
+                tl.set(targetText, { textContent: phrase }, time);
+                tl.set(caret, { x: layout.prefixes[index] }, time);
+                tl.set(target, { x: (layout.shift * (index + 1)) / phrases.length }, time);
+              });
+              if (!phrases.length) tl.set(target, { x: layout.shift }, at(40));
+
+              for (
+                var frame = typeEnd + 8, blink = 0;
+                at(frame) < duration;
+                frame += 8, blink += 1
+              ) {
+                tl.set(caret, { opacity: blink % 2 }, at(frame));
+              }
+
+              window.__timelines = window.__timelines || {};
+              window.__timelines["caret-swap"] = tl;
+            });
+          })();
+        
+})();</script>
+      </div>
+    
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=3.3333333333333335;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||3.3333333333333335;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||3.3333333333333335;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||3.3333333333333335;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

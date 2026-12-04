@@ -1,0 +1,203 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/tabs-slide-indicator/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><!--
+  Tabs Slide Indicator - transitions.dev-inspired primitive for HyperFrames.
+
+  Paste the markup, CSS and script into a composition. Use the timeline
+  integration note at the bottom as the starting point for deterministic GSAP
+  animation.
+
+  Variables. The script reads each one, falls back to the declared default on
+  anything missing or unrecognised, and writes the result as a custom property
+  the CSS below consumes. The timeline recipe at the bottom is untouched by
+  them: it keeps sliding the pill one tab to the right, and these decide how
+  wide that tab is, what the pill looks like and what the tabs say.
+
+    - accent (ink | green | blue | violet, default ink): fill of the sliding
+      pill. ink is a literal near-black; the other three ride the composition's
+      own brand, accent and accent-2 tokens and fall back to that same ink when
+      the composition declares none. The labels sitting on it stay white, so all
+      four keep the active tab readable.
+    - width (compact | standard | wide, default standard): width of one tab,
+      72px, 86px or 104px. The slide the timeline drives is scaled by the same
+      ratio, so the pill still lands exactly on the next tab rather than
+      stopping short or overshooting it.
+    - shape (pill | rounded | square, default pill): corner radius of the track
+      and the pill, 999px, 12px or 4px.
+    - labels (text, default "Plan,Debug,Ask"): the tab names, separated by
+      commas. Two or more names rebuild the row, one name or none leaves the
+      authored markup alone, since a single tab has nowhere to slide to.
+
+  With the defaults, this renders three 86px tabs in a light pill track. The
+  near-black pill and white active label move from the first tab to the second.
+-->
+
+<div
+  class="hf-transition-tabs-slide-indicator"
+  data-composition-variables='[
+    { "id": "accent", "type": "enum", "role": "style", "label": "Accent", "description": "Fill of the sliding pill. ink is literal; the rest ride the composition theme tokens.", "default": "ink", "options": [{ "value": "ink", "label": "Ink" }, { "value": "green", "label": "Green" }, { "value": "blue", "label": "Blue" }, { "value": "violet", "label": "Violet" }] },
+    { "id": "width", "type": "enum", "role": "layout", "label": "Tab width", "description": "Width of one tab. The slide the timeline drives is scaled to match, so the pill still lands on the next tab.", "default": "standard", "options": [{ "value": "compact", "label": "Compact" }, { "value": "standard", "label": "Standard" }, { "value": "wide", "label": "Wide" }] },
+    { "id": "shape", "type": "enum", "role": "style", "label": "Shape", "description": "Corner radius of the track and the pill.", "default": "pill", "options": [{ "value": "pill", "label": "Pill" }, { "value": "rounded", "label": "Rounded" }, { "value": "square", "label": "Square" }] },
+    { "id": "labels", "type": "string", "role": "content", "label": "Labels", "description": "The tab names, separated by commas. Two or more names rebuild the row.", "default": "Plan,Debug,Ask" }
+  ]'
+>
+  <span class="indicator"></span><button style="--hf-tab-index: 0">Plan</button
+  ><button style="--hf-tab-index: 1">Debug</button><button style="--hf-tab-index: 2">Ask</button>
+</div>
+
+<style>
+  .hf-transition-tabs-slide-indicator {
+    --hf-tab-x: 0px;
+    --hf-tab-offset: calc(var(--hf-tab-x) * var(--hf-tab-step, 1));
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(var(--hf-tab-count, 3), var(--hf-tab-width, 86px));
+    padding: 4px;
+    border: 1px solid #e4e4e7;
+    border-radius: var(--hf-tab-radius, 999px);
+    background: #f4f4f5;
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .hf-transition-tabs-slide-indicator .indicator {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: var(--hf-tab-width, 86px);
+    height: 36px;
+    border-radius: var(--hf-tab-radius, 999px);
+    background: var(--hf-tab-fill, #18181b);
+    transform: translateX(var(--hf-tab-offset));
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+  }
+  .hf-transition-tabs-slide-indicator button {
+    --hf-tab-highlight-start: clamp(
+      0px,
+      calc(var(--hf-tab-offset) - var(--hf-tab-index) * var(--hf-tab-width, 86px)),
+      var(--hf-tab-width, 86px)
+    );
+    --hf-tab-highlight-end: clamp(
+      0px,
+      calc(
+        var(--hf-tab-offset) + var(--hf-tab-width, 86px) - var(--hf-tab-index) *
+          var(--hf-tab-width, 86px)
+      ),
+      var(--hf-tab-width, 86px)
+    );
+    position: relative;
+    z-index: 1;
+    height: 36px;
+    border: 0;
+    background-color: transparent;
+    background-image: linear-gradient(
+      to right,
+      #6f6f78 0 var(--hf-tab-highlight-start),
+      #fff var(--hf-tab-highlight-start) var(--hf-tab-highlight-end),
+      #6f6f78 var(--hf-tab-highlight-end) 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-weight: 850;
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    // The pill is the one accent-carrying element here, so the three chromatic
+    // options ride the composition's own tokens and fall back to ink.
+    var accents = {
+      ink: "#18181b",
+      green: "var(--brand, #18181b)",
+      blue: "var(--accent, #18181b)",
+      violet: "var(--accent-2, #18181b)",
+    };
+    var widths = { compact: 72, standard: 86, wide: 104 };
+    var shapes = { pill: "999px", rounded: "12px", square: "4px" };
+
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var accent = accents[pick(accents, vars.accent, "ink")];
+    var width = widths[pick(widths, vars.width, "standard")];
+    var radius = shapes[pick(shapes, vars.shape, "pill")];
+    var labels =
+      typeof vars.labels === "string"
+        ? vars.labels.split(",").map(function (part) {
+            return part.trim();
+          })
+        : [];
+    labels = labels.filter(function (part) {
+      return part.length > 0;
+    });
+
+    var roots = document.querySelectorAll(".hf-transition-tabs-slide-indicator");
+    for (var i = 0; i < roots.length; i += 1) {
+      roots[i].style.setProperty("--hf-tab-fill", accent);
+      roots[i].style.setProperty("--hf-tab-width", width + "px");
+      // The timeline slides the pill by one standard tab, so scale that slide
+      // to whatever a tab is actually worth here.
+      roots[i].style.setProperty("--hf-tab-step", String(width / 86));
+      roots[i].style.setProperty("--hf-tab-radius", radius);
+      // A single tab has nowhere to slide to, so it is left as authored.
+      if (labels.length > 1) {
+        var old = roots[i].querySelectorAll("button");
+        for (var j = 0; j < old.length; j += 1) {
+          old[j].parentNode.removeChild(old[j]);
+        }
+        for (var k = 0; k < labels.length; k += 1) {
+          var button = document.createElement("button");
+          button.textContent = labels[k];
+          button.style.setProperty("--hf-tab-index", String(k));
+          roots[i].appendChild(button);
+        }
+        roots[i].style.setProperty("--hf-tab-count", String(labels.length));
+      }
+    }
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+  tl.fromTo('.hf-transition-tabs-slide-indicator', { '--hf-tab-x': '0px' }, { '--hf-tab-x': '86px', duration: 0.42, ease: 'power3.inOut' }, startTime);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.fromTo('.hf-transition-tabs-slide-indicator', { '--hf-tab-x': '0px' }, { '--hf-tab-x': '86px', duration: 0.42, ease: 'power3.inOut' }, startTime);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

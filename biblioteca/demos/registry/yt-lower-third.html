@@ -1,0 +1,276 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../upstream/blocks/yt-lower-third/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1920px;height:1080px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=block"
+      rel="stylesheet"
+    />
+    
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        width: 1920px;
+        height: 1080px;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      [data-composition-id="yt-lower-third"] .lower-third {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        background: #ffffff;
+        border-radius: 60px;
+        padding: 20px 32px 20px 20px;
+        box-shadow: 0 6px 32px rgba(0, 0, 0, 0.14);
+      }
+
+      [data-composition-id="yt-lower-third"] .avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="yt-lower-third"] .channel-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-right: 20px;
+      }
+
+      [data-composition-id="yt-lower-third"] .channel-name {
+        font-size: 34px;
+        font-weight: 700;
+        color: #0f0f0f;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      [data-composition-id="yt-lower-third"] .subscriber-count {
+        font-size: 22px;
+        font-weight: 400;
+        color: #606060;
+        line-height: 1.3;
+      }
+
+      [data-composition-id="yt-lower-third"] .subscribe-btn {
+        position: relative;
+        width: 220px;
+        height: 68px;
+        border-radius: 34px;
+        background: #0f0f0f;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-text {
+        position: absolute;
+        font-family: "DM Sans", sans-serif;
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-text-subscribe {
+        opacity: 1;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-text-subscribed {
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      [data-composition-id="yt-lower-third"] .check-icon {
+        display: inline-block;
+        width: 24px;
+        height: 24px;
+      }
+
+      [data-composition-id="yt-lower-third"] .check-icon svg {
+        width: 24px;
+        height: 24px;
+        display: block;
+      }
+    </style>
+  
+  
+    <div
+      id="root"
+      data-composition-id="yt-lower-third"
+      data-width="1920"
+      data-height="1080"
+      data-start="0"
+      data-duration="4.5"
+    >
+      <div
+        id="card"
+        class="clip lower-third"
+        data-start="0"
+        data-duration="4.5"
+        data-track-index="0"
+      >
+        <img class="avatar" src="assets/avatar.jpg" alt="HeyGen" crossorigin="anonymous" />
+        <div class="channel-info">
+          <div class="channel-name">HeyGen</div>
+          <div class="subscriber-count">82.2K subscribers</div>
+        </div>
+        <div id="subscribe-btn" class="subscribe-btn">
+          <span id="btn-subscribe" class="btn-text btn-text-subscribe">Subscribe</span>
+          <span id="btn-subscribed" class="btn-text btn-text-subscribed">
+            <span class="check-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="20 6 9 17 4 12"></polyline></svg
+            ></span>
+            Subscribed
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <script>(function(){
+      window.__timelines = window.__timelines || {};
+
+      var tl = gsap.timeline({ paused: true });
+
+      var card = document.getElementById("card");
+      var btn = document.getElementById("subscribe-btn");
+      var textSub = document.getElementById("btn-subscribe");
+      var textSubd = document.getElementById("btn-subscribed");
+
+      // Slide in from bottom
+      gsap.set(card, { y: 300, opacity: 0 });
+
+      tl.to(
+        card,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power3.out",
+        },
+        0.1,
+      );
+
+      // Hold, then button press-in
+      tl.to(
+        btn,
+        {
+          scale: 0.92,
+          duration: 0.15,
+          ease: "power2.out",
+        },
+        1.0,
+      );
+
+      // Button release with spring bounce + text swap
+      tl.to(
+        btn,
+        {
+          scale: 1,
+          duration: 0.4,
+          ease: "elastic.out(1, 0.4)",
+        },
+        1.15,
+      );
+
+      // Fade out "Subscribe", fade in "Subscribed"
+      tl.to(
+        textSub,
+        {
+          opacity: 0,
+          duration: 0.08,
+          ease: "none",
+        },
+        1.15,
+      );
+
+      tl.to(
+        textSubd,
+        {
+          opacity: 1,
+          duration: 0.08,
+          ease: "none",
+        },
+        1.18,
+      );
+
+      // Slide out to bottom (inverse of entrance)
+      tl.to(
+        card,
+        {
+          y: 300,
+          opacity: 0,
+          duration: 0.25,
+          ease: "power3.in",
+        },
+        3.8,
+      );
+
+      window.__timelines["yt-lower-third"] = tl;
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=4.5;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||4.5;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||4.5;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||4.5;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

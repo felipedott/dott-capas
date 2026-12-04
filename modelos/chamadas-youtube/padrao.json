@@ -1,0 +1,46 @@
+{
+  "aprovado_em": "2026-11-22",
+  "autorizacao": "Show. Salva tudo.Animacoes, audio, tudo na pasta tbm pra ficar facil de referenciar.",
+  "sequencia": "like → inscrição → sininho no mesmo painel",
+  "painel_px": { "largura": 600, "altura": 153, "margem_interna": 22 },
+  "tamanho_aprovado_em": "2026-12-01",
+  "duracao_sequencia": 12,
+  "variantes": {
+    "like": "variantes/like/index.html",
+    "inscricao": "variantes/inscricao/index.html",
+    "sininho": "variantes/sininho/index.html"
+  },
+  "acoes_sequencia_s": {
+    "like": 2,
+    "inscricao": 5.6,
+    "sininho": 9.2
+  },
+  "audio": [
+    {
+      "arquivo": "click-soft.mp3",
+      "inicio": 2,
+      "ganho": 0.48
+    },
+    {
+      "arquivo": "click-soft.mp3",
+      "inicio": 5.6,
+      "ganho": 0.48
+    },
+    {
+      "arquivo": "ping.mp3",
+      "inicio": 5.78,
+      "ganho": 0.2
+    },
+    {
+      "arquivo": "chime.mp3",
+      "inicio": 9.32,
+      "ganho": 0.25
+    }
+  ],
+  "regras": [
+    "Usar sequência completa ou chamada individual conforme a fala.",
+    "Ajustar volume abaixo da voz real; sem voz de referência nesta amostra.",
+    "Posição, escala e permanência adaptáveis; não inserir automaticamente em todos os formatos."
+  ],
+  "runtime": "GSAP 3.14.2 via CDN nos HTML; CLI referência 0.8.79, sem atualização de ferramentas."
+}

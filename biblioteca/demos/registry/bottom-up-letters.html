@@ -1,0 +1,145 @@
+<!doctype html><html ><head><meta charset="utf-8"><base href="../../upstream/components/bottom-up-letters/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1280px;height:720px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} body{display:flex;align-items:center;justify-content:center;padding:60px;box-sizing:border-box;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body><div id="scene-a" style="position:absolute;inset:0;background:#182232"><img src="../../../media/broll.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.45"></div><div id="scene-b" style="position:absolute;inset:0;background:#263528;opacity:0"></div><div class="card hf-bottom-up-letters" style="position:relative;z-index:3;font-size:72px;font-weight:800;text-align:center;max-width:85%;color:white">Explore o movimento</div><!--
+  Bottom Up Letters - deterministic text splitter.
+
+  Add class="hf-bottom-up-letters" to a plain text element. This script wraps
+  each character in a span so your paused GSAP timeline can stagger the reveal.
+
+  Variables. This fragment has no markup of its own, so the declaration rides
+  the <style> element below; the runtime collects every element carrying
+  data-composition-variables, not just the document root. The script reads each
+  value, falls back to the declared default on anything missing or
+  unrecognised, and either changes how the text is split or writes a custom
+  property the CSS consumes. The timeline recipe below is untouched by them: it
+  still tweens opacity and y back to rest, and these decide what a single
+  stagger step covers and where rest is travelled from.
+
+    - unit (letter | word, default letter): what each animated span holds.
+      letter staggers glyph by glyph; word keeps whole words intact, so a long
+      line reads instead of shimmers.
+    - direction (up | down, default up): where the spans start. up starts
+      below the baseline and rises into place, down starts above and drops.
+    - travel (close | standard | far, default standard): how far each span
+      starts from rest, from 0.45em through 0.85em to 1.5em.
+
+  On every default the result is identical to the original: one span per
+  character, each starting 0.85em below the baseline.
+-->
+
+<style
+  data-composition-variables='[
+  { "id": "unit", "type": "enum", "role": "content", "label": "Split unit", "description": "What each animated span holds. Letter staggers glyph by glyph, word keeps whole words intact.", "default": "letter", "options": [{ "value": "letter", "label": "Letter" }, { "value": "word", "label": "Word" }] },
+  { "id": "direction", "type": "enum", "role": "motion", "label": "Direction", "description": "Where each span starts. Up starts below the baseline and rises, down starts above and drops.", "default": "up", "options": [{ "value": "up", "label": "Up" }, { "value": "down", "label": "Down" }] },
+  { "id": "travel", "type": "enum", "role": "motion", "label": "Travel", "description": "How far each span starts from its resting position, from 0.45em to 1.5em.", "default": "standard", "options": [{ "value": "close", "label": "Close" }, { "value": "standard", "label": "Standard" }, { "value": "far", "label": "Far" }] }
+]'
+>
+  .hf-bottom-up-letters {
+    display: inline-block;
+  }
+  .hf-bottom-up-letters-char {
+    display: inline-block;
+    opacity: 0;
+    transform: translate3d(
+      0,
+      calc(var(--hf-letters-travel, 0.85em) * var(--hf-letters-direction, 1)),
+      0
+    );
+    will-change: transform, opacity;
+  }
+</style>
+
+<script>(function(){
+  (function () {
+    "use strict";
+
+    var vars =
+      window.__hyperframes && window.__hyperframes.getVariables
+        ? window.__hyperframes.getVariables()
+        : {};
+
+    // Unrecognised overrides return to their declared defaults.
+    function pick(table, value, fallback) {
+      return Object.prototype.hasOwnProperty.call(table, value) ? value : fallback;
+    }
+
+    var travels = { close: "0.45em", standard: "0.85em", far: "1.5em" };
+    var directions = { up: "1", down: "-1" };
+    var units = { letter: true, word: true };
+
+    var travel = travels[pick(travels, vars.travel, "standard")];
+    var direction = directions[pick(directions, vars.direction, "up")];
+    var unit = pick(units, vars.unit, "letter");
+
+    document.querySelectorAll(".hf-bottom-up-letters").forEach((el) => {
+      el.style.setProperty("--hf-letters-travel", travel);
+      el.style.setProperty("--hf-letters-direction", direction);
+      if (el.dataset.hfLettersReady === "1") return;
+      const text = el.textContent || "";
+      el.textContent = "";
+      const parts = unit === "word" ? text.split(/(\s+)/) : Array.from(text);
+      for (const part of parts) {
+        if (part === "") continue;
+        if (unit === "word" && /^\s+$/.test(part)) {
+          el.appendChild(document.createTextNode(part));
+          continue;
+        }
+        const span = document.createElement("span");
+        span.className = "hf-bottom-up-letters-char";
+        span.textContent = part === " " ? "\u00a0" : part;
+        el.appendChild(span);
+      }
+      el.dataset.hfLettersReady = "1";
+    });
+  })();
+
+})();</script>
+
+<!--
+  Timeline integration:
+
+  tl.to(".hf-bottom-up-letters-char", {
+    opacity: 1,
+    y: 0,
+    duration: 0.48,
+    ease: "back.out(1.7)",
+    stagger: 0.025,
+  }, startTime);
+-->
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=6.0;
+  try{tl.to(".hf-bottom-up-letters-char", {
+    opacity: 1,
+    y: 0,
+    duration: 0.48,
+    ease: "back.out(1.7)",
+    stagger: 0.025,
+  }, startTime);}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||6.0;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||6.0;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||6.0;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

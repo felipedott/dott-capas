@@ -1,0 +1,37 @@
+{
+  "data": "2026-11-22",
+  "escolha": "Modelo 2 simplificado: somente selo CUPOM e código grande.",
+  "font": "Plus Jakarta Sans 800",
+  "entrada": {
+    "card": [
+      0.6,
+      0.45
+    ],
+    "selo": [
+      1.1,
+      0.3
+    ],
+    "codigo": [
+      1.45,
+      0.4
+    ]
+  },
+  "saida": [
+    7.2,
+    0.35
+  ],
+  "duracao_referencia": 8,
+  "adaptar": [
+    "codigo real",
+    "largura",
+    "posição",
+    "permanência"
+  ],
+  "nao_incluir": [
+    "frase inferior",
+    "separador inferior",
+    "preço",
+    "desconto inventado"
+  ],
+  "status": "Aprovado e salvamento explícito pelo usuário."
+}

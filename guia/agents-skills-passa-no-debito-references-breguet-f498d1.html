@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Referência concreta — Breguet · Dott</title><style>*{box-sizing:border-box}body{margin:0;background:#F0F7F2;color:#152e20;font:16px/1.75 Arial,sans-serif}header{background:#0F2318;color:#F0F7F2;padding:24px max(6vw,24px)}header a{color:inherit;text-decoration:none;font-weight:bold}main{max-width:1020px;margin:auto;padding:36px 24px 70px}a{color:#2A6A47;overflow-wrap:anywhere}h1{font:italic 42px/1.2 Georgia,serif}h2{margin-top:40px;line-height:1.3}h3{margin-top:28px}pre{background:#e3ede6;padding:18px;overflow:auto;border-radius:8px;font:13px/1.6 monospace}code{background:#e3ede6;padding:2px 4px;border-radius:3px}pre code{padding:0}table{border-collapse:collapse;width:100%;display:block;overflow:auto}th,td{border:1px solid #b8ccbe;text-align:left;padding:10px;font-size:14px}img,video{max-width:100%;height:auto}li{margin:6px 0}.files{display:grid;gap:12px}.files a{padding:12px;background:white;border:1px solid #bfd0c3;border-radius:6px}.muted{color:#62766a;font-size:14px}blockquote{border-left:3px solid #4CAF7D;margin-left:0;padding-left:20px}a:focus-visible{outline:3px solid #4CAF7D;outline-offset:4px}</style></head><body><header><a href="../index.html">DOTT WATCH LAB · CATÁLOGO</a></header><main><h1 id="referência-concreta-breguet">Referência concreta — Breguet</h1>
+<p>Pasta: <code>referência histórica da edição original</code>.</p>
+<h2 id="finais-inspecionados">Finais inspecionados</h2>
+<ul>
+<li><code>Passa no Debito - Modelo 1.mp4</code></li>
+<li><code>Passa no Debito - Modelo 2.mp4</code></li>
+<li><code>Passa no Debito - Modelo 3.mp4</code></li>
+</ul>
+<p>Todos: 110,109 s (aproximadamente 1:50), 1440 × 2560, 9:16, 30 fps, H.264 com áudio AAC 44,1 kHz. Os finais da raiz são a referência visual mais recente; as pastas de testes e 1080p são intermediárias. Frames conferidos em 20/11/2026 confirmam legenda azul e lettering verde nos três modelos.</p>
+<h2 id="organização-do-material">Organização do material</h2>
+<ul>
+<li><code>breguet.MOV</code>: gravação original.</li>
+<li><code>01_Breguet_Tradition_7037BB-YB-5V6/</code>: imagens e vídeos do produto, macros, pulso, atelier, fundo/rotor e <code>FONTES.txt</code> com procedência.</li>
+<li><code>edit/project.md</code>: histórico do corte e verificações. Corte selecionado: 32 trechos, ordem do bruto preservada, falsos começos removidos.</li>
+<li><code>edit/cut_timeline.json</code>, <code>edl.json</code>, <code>edl_manual.json</code>: seleção e mapa de cortes.</li>
+<li><code>edit/fala_do_corte.md</code>: transcrição automática com erros; não copiar literalmente.</li>
+<li><code>Testes 360p v2/transcricao-breguet.md</code>: texto revisado para legenda, ainda com um erro “ss NH35”; o exportador troca por “os NH35”.</li>
+<li><code>edit/testes-breguet-v2.py</code>: renderer e plano original dos layouts.</li>
+<li><code>edit/exportar-completos-1080p.py</code>: reconstrução da câmera a partir do bruto, planos completos e legendas.</li>
+<li><code>Versoes completas 1080p/projeto/planos.json</code>: b-roll, entradas e layouts por trecho.</li>
+<li><code>Versoes completas 1080p/projeto/09-manchete-azul.ass</code> e <code>09-manchete-azul-tela-dividida.ass</code>: estilos e tempos de legenda.</li>
+<li><code>Testes 360p v2/Modelos de legenda/</code>: dez experiências; a referência usada nos completos é <strong>09-manchete-azul</strong>, não todas as alternativas.</li>
+<li><code>breguet-corte/</code>: projeto HyperFrames, <code>index.html</code>, <code>projeto.json</code> e assets. Inspecionar antes de reutilizar; o estado do corte inicial não comprova ser o projeto exato dos finais da raiz.</li>
+</ul>
+<h2 id="ritmo-deste-episódio">Ritmo deste episódio</h2>
+<ul>
+<li>0–14,13 s: gancho do mecanismo exposto e segundo retrógrado. Modelo 1: câmera; Modelo 2: produto; Modelo 3: produto com PiP.</li>
+<li>14,13–18 s: Felipe apresenta a série; lettering verde grande observado por volta de 16 s.</li>
+<li>18–30,53 s: história da marca; no Modelo 3, split até 24 s, depois PiP.</li>
+<li>Depois: alternância entre referência, caixa/pulseira, mecanismo, relógios históricos, segundo retrógrado, calibre/rotor e opinião.</li>
+<li>Aproximadamente 68–75 s: retorno à câmera na opinião pessoal. Outros retornos na discussão de preço e encerramento.</li>
+<li>No Modelo 3, alternância split/PiP nos trechos de produto. Split: produto acima, Felipe abaixo, linha clara na divisão. PiP: janela de Felipe com borda clara no canto inferior direito.</li>
+</ul>
+<h2 id="estilo-de-legenda-reproduzível">Estilo de legenda reproduzível</h2>
+<p>ASS usa coordenadas lógicas 360 × 640: Montserrat 17, peso configurado 900, caixa alta, fundo azul-escuro (cor ASS/BGR <code>59341A</code> com transparência), sem sombra. Grupos de até três palavras e cerca de 24 caracteres. Entrada <code>fad(90,0)</code> e movimento de Y 494 para 489 em 120 ms, X central 180. No split, Y 315 para 310. Escalar proporcionalmente ao destino; avaliar visualmente o resultado e as áreas seguras.</p>
+<h2 id="conteúdo-específico-não-template-de-fatos">Conteúdo específico, não template de fatos</h2>
+<p>Breguet Tradition Seconde Rétrograde 7037BB/YB/5V6: roteiro aborda ouro branco, 38 mm, borracha azul, mecanismo frontal, segundo retrógrado e calibre 505SR. CTA compara ouro branco/azul e platina/preto. A transcrição revisada registra “59 mil dólares mais o imposto”; o relatório inicial apontava dúvida no reconhecimento. Para reaproveitar preço como informação factual, conferir o áudio e a fonte vigente. Não reutilizar specs, opinião, valores ou timecodes em outro relógio.</p></main></body></html>

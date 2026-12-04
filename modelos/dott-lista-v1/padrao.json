@@ -1,0 +1,80 @@
+{
+  "id": "DOTT-LISTA-V1",
+  "approved": "2026-11-19",
+  "vinheta": {
+    "option": 2,
+    "name": "Linhas que se abrem",
+    "absolute_start_all_hooks": 5,
+    "duration": 5.7,
+    "source": "vinheta-producao.html",
+    "sample_start": 4,
+    "sample_duration": 7,
+    "warning": "Subcomposição de produção usa tempo local0. Montar o host em5s absolutos de cada vídeo. A amostra legada vinheta-entrada-2.html usa1s porque representa04–11s; não confundir as duas."
+  },
+  "legenda": {
+    "option": 2,
+    "name": "Palavra verde",
+    "source": "legenda-producao.html",
+    "font": "Plus Jakarta Sans",
+    "weight": 700,
+    "reference_canvas": [
+      720,
+      1280
+    ],
+    "font_size": 38,
+    "line_height": 1.2,
+    "color": "#FFFFFF",
+    "highlight": "#7DCBA0",
+    "shadow": "0 2px 6px #000",
+    "position": {
+      "right": 47,
+      "reference_canvas": [
+        360,
+        640
+      ],
+      "top": 474,
+      "top_during_cards_or_vignette": 85,
+      "left": 47
+    },
+    "note": "Implementação final aprovada: até3 palavras por grupo, branco com verde progressivo por palavra conforme a fala (regra atualizada em 25/11/2026; HTML estático anterior requer adaptação; teste adiado), UTF-8, sem caixa. Layout normal e posição alternativa acima dos cards/vinheta. Fonte38px/720p equivale a19px/360p e57px/1080p.",
+    "burned_in_text_transform": "uppercase",
+    "capitalization_scope": "Somente legenda queimada na imagem; preservar capitalização da transcrição e arquivos separados. Pedido explícito de 20/11/2026."
+  },
+  "card": {
+    "option": 8,
+    "name": "Clássico central",
+    "duration": 5.6,
+    "source": "cards/watch01.html até watch05.html",
+    "title": "Georgia Italic",
+    "body": "Plus Jakarta Sans",
+    "canvas": [
+      360,
+      640
+    ],
+    "palette": [
+      "#0F2318",
+      "#F0F7F2",
+      "#4CAF7D",
+      "#ADC8B8"
+    ],
+    "note": "Usar fonte/posições/fundo/linhas/eases dos arquivos exatos. Card no nome falado de cada relógio. Preços e nomes são conteúdo específico, não padrão fixo."
+  },
+  "preview": {
+    "width": 360,
+    "height": 640,
+    "fps": 30
+  },
+  "scope": "Padrão pessoal de acabamento dos vídeos de lista futuros de Felipe. Conteúdo adaptável ao tema; novas instruções prevalecem. Referência permanente dentro da skill editor-video, sem dependência de projetos.",
+  "aliases": [
+    "DOTT-ALIEXPRESS-V1"
+  ],
+  "status": "formato global de lista aprovado após entrega dos três finais1080p",
+  "channel_palette": "../../identidade-dott/cores.json",
+  "delivery": {
+    "camera_source": "original",
+    "shared_body_for_hooks": true,
+    "fps": 30,
+    "width": 1080,
+    "height": 1920
+  }
+}

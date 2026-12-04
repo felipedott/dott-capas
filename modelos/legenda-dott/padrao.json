@@ -1,0 +1,21 @@
+{
+  "aprovado_em": "2026-11-29",
+  "fonte_aprovacao": "Felipe escolheu 60% como regra futura neste chat após comparativo Cartier de 12s",
+  "background": {
+    "color": "#282828",
+    "opacity": 0.6,
+    "padding_y_at_360": 6,
+    "padding_x_at_360": 10,
+    "radius_at_360": 6
+  },
+  "text": {
+    "font": "Plus Jakarta Sans",
+    "weight": 700,
+    "uppercase": true,
+    "opacity": 1,
+    "initial_color": "#FFFFFF",
+    "spoken_color": "#7DCBA0"
+  },
+  "scope": "Acabamento global de legenda do Dott Watch Lab, confirmado por Felipe em 29/11/2026. Aplicar em todos os formatos quando houver legenda na imagem; adaptar posição, escala e grupos ao formato.",
+  "referencia": "../../../../../ESTUDOS VISUAIS/Dott Legenda Contraste/Comparativo.mp4"
+}

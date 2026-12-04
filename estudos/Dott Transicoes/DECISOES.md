@@ -1,0 +1,1 @@
+22/11/2026 — Próxima etapa do kit: comparar mix0,5s, white flash0,3s e corte seco sobre planos gráficos simples. Valores propostos, não regras. White flash não é reprodução verificada do preset CapCut. Sem áudio.

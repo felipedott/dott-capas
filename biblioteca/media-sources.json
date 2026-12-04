@@ -1,0 +1,23 @@
+[
+  {
+    "name": "long",
+    "source": "Trecho da biblioteca de vídeos de Felipe / excerpt from Felipe's video library",
+    "start": 12,
+    "duration": 6,
+    "file": "media/long.mp4"
+  },
+  {
+    "name": "short",
+    "source": "Trecho da biblioteca de vídeos de Felipe / excerpt from Felipe's video library",
+    "start": 0,
+    "duration": 4.666,
+    "file": "media/short.mp4"
+  },
+  {
+    "name": "broll",
+    "source": "Trecho da biblioteca de vídeos de Felipe / excerpt from Felipe's video library",
+    "start": 3,
+    "duration": 6,
+    "file": "media/broll.mp4"
+  }
+]

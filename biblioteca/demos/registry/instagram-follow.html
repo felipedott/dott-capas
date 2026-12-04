@@ -1,0 +1,322 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><base href="../../upstream/blocks/instagram-follow/"><style>html,body{margin:0;overflow:hidden;background:#10131b;color:#f3f5fb;font-family:Arial,sans-serif;width:1080px;height:1920px;}body{position:relative;} :root{--accent:#b4f257;--accent-2:#83caff;--brand:#b4f257;--background:#10131b;--foreground:#f3f5fb;--surface:#202534;--_hf-ui-text-strong:#f3f5fb;--_hf-ui-text-muted:#a8b0c3;--_hf-ui-accent:#b4f257;--_hf-ui-font-sans:Arial,sans-serif;--hf-ui-canvas:#10131b;--hf-ui-text-strong:#f3f5fb;--hf-ui-text-muted:#a8b0c3;--hf-ui-accent:#b4f257;--hf-ui-surface:#202534;} </style><script src="../../../vendor/gsap.min.js"></script>
+<script>
+window.__demoErrors=[];addEventListener('error',e=>window.__demoErrors.push(e.message));
+window.__timelines=window.__timelines||{};
+window.__hyperframes=window.__hyperframes||{getVariables:()=>{try{return JSON.parse(new URLSearchParams(location.search).get('vars')||'{}')}catch(e){return {}}}};
+</script>
+</head><body>
+
+  
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=block"
+      rel="stylesheet"
+    />
+    
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        width: 1080px;
+        height: 1920px;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      [data-composition-id="instagram-follow"] .lower-third {
+        position: absolute;
+        bottom: 160px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        background: #1a1a1a;
+        border-radius: 75px;
+        padding: 25px 40px 25px 25px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      [data-composition-id="instagram-follow"] .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 3px solid #333;
+      }
+
+      [data-composition-id="instagram-follow"] .profile-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-right: 20px;
+      }
+
+      [data-composition-id="instagram-follow"] .name-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      [data-composition-id="instagram-follow"] .display-name {
+        font-size: 42px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      [data-composition-id="instagram-follow"] .verified-badge {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="instagram-follow"] .verified-badge svg {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+
+      [data-composition-id="instagram-follow"] .handle {
+        font-size: 28px;
+        font-weight: 400;
+        color: #a0a0a0;
+        line-height: 1.3;
+      }
+
+      [data-composition-id="instagram-follow"] .follower-count {
+        font-size: 25px;
+        font-weight: 400;
+        color: #737373;
+        line-height: 1.3;
+      }
+
+      [data-composition-id="instagram-follow"] .follow-btn {
+        position: relative;
+        width: 250px;
+        height: 80px;
+        border-radius: 40px;
+        background: #0095f6;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text {
+        position: absolute;
+        font-family: "DM Sans", sans-serif;
+        font-size: 30px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text-follow {
+        opacity: 1;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text-following {
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      [data-composition-id="instagram-follow"] .chevron-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+      }
+
+      [data-composition-id="instagram-follow"] .chevron-icon svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+    </style>
+  
+  
+    <div
+      id="root"
+      data-composition-id="instagram-follow"
+      data-width="1080"
+      data-height="1920"
+      data-start="0"
+      data-duration="4.5"
+    >
+      <div
+        id="card"
+        class="clip lower-third"
+        data-start="0"
+        data-duration="4.5"
+        data-track-index="0"
+      >
+        <img class="avatar" src="assets/avatar.jpg" alt="HeyGen" crossorigin="anonymous" />
+        <div class="profile-info">
+          <div class="name-row">
+            <div class="display-name">HeyGen</div>
+            <span class="verified-badge"
+              ><svg viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="20" fill="#0095F6" />
+                <path d="M17.5 27.5L10 20l2.5-2.5 5 5 10-10L30 15 17.5 27.5z" fill="#fff" /></svg
+            ></span>
+          </div>
+          <div class="handle">@heygen_official</div>
+          <div class="follower-count">47.5K followers</div>
+        </div>
+        <div id="follow-btn" class="follow-btn">
+          <span id="btn-follow" class="btn-text btn-text-follow">Follow</span>
+          <span id="btn-following" class="btn-text btn-text-following">
+            <span>Following</span>
+            <span class="chevron-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#fff"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline></svg
+            ></span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <script>(function(){
+      window.__timelines = window.__timelines || {};
+
+      var tl = gsap.timeline({ paused: true });
+
+      var card = document.getElementById("card");
+      var btn = document.getElementById("follow-btn");
+      var textFollow = document.getElementById("btn-follow");
+      var textFollowing = document.getElementById("btn-following");
+
+      // Start off-screen
+      gsap.set(card, { y: 300, opacity: 0 });
+
+      // Slide in from bottom
+      tl.to(
+        card,
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          ease: "power3.out",
+        },
+        0.1,
+      );
+
+      // Hold, then button press-in
+      tl.to(
+        btn,
+        {
+          scale: 0.92,
+          duration: 0.15,
+          ease: "power2.out",
+        },
+        1.0,
+      );
+
+      // Button release with spring bounce
+      tl.to(
+        btn,
+        {
+          scale: 1,
+          duration: 0.4,
+          ease: "elastic.out(1, 0.4)",
+        },
+        1.15,
+      );
+
+      // Button background: IG blue → dark gray
+      tl.to(
+        btn,
+        {
+          backgroundColor: "#2f2f2f",
+          duration: 0.12,
+          ease: "none",
+        },
+        1.15,
+      );
+
+      // Fade out "Follow", fade in "Following"
+      tl.to(
+        textFollow,
+        {
+          opacity: 0,
+          duration: 0.08,
+          ease: "none",
+        },
+        1.15,
+      );
+
+      tl.to(
+        textFollowing,
+        {
+          opacity: 1,
+          duration: 0.08,
+          ease: "none",
+        },
+        1.18,
+      );
+
+      // Slide out to bottom
+      tl.to(
+        card,
+        {
+          y: 300,
+          opacity: 0,
+          duration: 0.25,
+          ease: "power3.in",
+        },
+        3.8,
+      );
+
+      window.__timelines["instagram-follow"] = tl;
+    
+})();</script>
+  
+
+
+<script>
+(async()=>{
+await document.fonts.ready;
+for(const v of document.querySelectorAll('video')){v.muted=true;v.loop=true;v.play().catch(()=>{});}
+for(const img of document.images){img.addEventListener('error',()=>{if(!img.dataset.replaced){img.dataset.replaced='1';img.src="../../../media/broll.jpg";}});}
+function timelines(){return Object.values(window.__timelines||{}).filter(x=>x&&typeof x.seek==='function');}
+if(!timelines().length&&window.gsap){
+  const tl=gsap.timeline({paused:true}),startTime=0,endTime=4.5;
+  try{}catch(e){window.__demoErrors.push('Integração: '+e.message);}
+  if(tl.duration()>0)window.__timelines.catalogDemo=tl;
+}
+function draw(t){
+ for(const tl of timelines()){const d=tl.duration()||4.5;tl.seek(Math.min(t,d),false);}
+ if(window.__renderAtTime)try{window.__renderAtTime(t);}catch(e){}
+ for(const fn of [window.renderAtTime,window.__updateTime])if(typeof fn==='function')try{fn(t);}catch(e){}
+ for(const el of document.querySelectorAll('.clip[data-start]')){
+   const st=+el.dataset.start||0,du=+el.dataset.duration||4.5;
+   el.style.visibility=t>=st&&t<st+du?'visible':'hidden';
+ }
+}
+window.__catalogSeek=draw;
+const actualDuration=Math.max(.4,...timelines().map(t=>t.duration()||0));window.__catalogDuration=actualDuration||4.5;let epoch=performance.now();function tick(now){if(!window.__catalogPaused)draw(((now-epoch)/1000)%window.__catalogDuration);requestAnimationFrame(tick);}requestAnimationFrame(tick);
+window.__catalogReady=true;
+})();
+</script>
+</body></html>

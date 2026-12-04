@@ -1,0 +1,18 @@
+<template><style>@font-face{font-family:GeorgiaLocal;src:url('assets/fonts/Georgia-Italic.ttf');font-style:italic;}
+@font-face{font-family:Jakarta;src:url('assets/fonts/PlusJakartaSans.ttf');font-weight:200 800}
+#root{position:absolute;inset:0;background:transparent;color:#f0f7f2;font-family:Jakarta,sans-serif}
+#watch03-panel{position:absolute;left:42px;top:398px;width:276px;text-align:center;border-top:1px solid #769b80;border-bottom:1px solid #769b80;padding:12px 8px 13px;background:linear-gradient(90deg,#0a2016e8,#0a2016f5,#0a2016e8)}
+#watch03-eyebrow{font:500 7px Jakarta;letter-spacing:2.5px;color:#a6c8b1}
+#watch03-name{font:italic normal 35px/1.1 GeorgiaLocal,serif;margin:7px 0 4px;letter-spacing:-1px}
+#watch03-ref{font:500 10px Jakarta;letter-spacing:2px;color:#adc8b8}
+#watch03-price{display:flex;justify-content:center;gap:12px;margin-top:12px;font:500 15px Jakarta}
+#watch03-price em{font-style:normal;color:#4caf7d}
+</style><div data-hf-id="hf-22on" id="root" data-composition-id="watch03" data-width="360" data-height="640"><div data-hf-id="hf-n1za" class="clip" id="watch03-clip" data-start="0" data-duration="5.6" data-layout-allow-overlap=""><div data-hf-id="hf-hsqw" id="watch03-panel"><div data-hf-id="hf-9b4q" id="watch03-eyebrow">SELEÇÃO Nº 03</div><h2 data-hf-id="hf-qiop" id="watch03-name" data-var-text="model">Seagull</h2><div data-hf-id="hf-vrje" id="watch03-ref" data-var-text="reference">Rolling Panda</div><div data-hf-id="hf-sbr5" id="watch03-price"><b data-hf-id="hf-lkhx" data-var-text="usd">US$ 205</b><em data-hf-id="hf-7mao">·</em><span data-hf-id="hf-6g81" data-var-text="brl">≈ R$ 2.799</span></div></div></div></div><script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo('#watch03-panel',{opacity:0,y:9},{opacity:1,y:0,duration:.55,ease:'power2.out'},0);
+tl.fromTo('#watch03-name',{opacity:0,y:5},{opacity:1,y:0,duration:.7,ease:'power2.out'},.22);
+tl.fromTo('#watch03-ref',{opacity:0},{opacity:1,duration:.5},.5);
+tl.fromTo('#watch03-price',{opacity:0,y:4},{opacity:1,y:0,duration:.5},.7);
+tl.to('#watch03-panel',{opacity:0,y:-5,duration:.4,ease:'power2.in'},5.15);
+window.__timelines['watch03']=tl;
+</script></template>
