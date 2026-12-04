@@ -47,3 +47,8 @@ O pacote foi verificado em HTTP, incluindo um caminho de subpasta que simula um 
 As três áreas compartilham uma navegação: Capas, Kit Dott e Biblioteca completa. O editor conserva os identificadores do localStorage e do IndexedDB. Esses dados pertencem à origem do navegador: se publicar no mesmo domínio/origem, podem continuar disponíveis; em outro domínio ou em outro computador, use Salvar projeto (JSON) e Abrir projeto (JSON), e exporte/importe sua biblioteca de conceitos. O salvamento de projeto inclui fotos, textos, ajustes e elementos aplicados; não equivale a sincronizar automaticamente toda a biblioteca de adesivos entre dispositivos.
 
 Origem do editor: https://github.com/felipedott/dott-capas . A integração local preserva o código de funcionamento e acrescenta a navegação do portal.
+## Portal atualizado em 04/12/2026
+
+Identidade verde escura comum ao Kit DottWatch, Estúdio de capas e Biblioteca completa. Seletor PT/EN na navegação; versões index.html e index-en.html nas três áreas. No Kit e nas Capas, o idioma pode ser trocado sem recarregar a edição. Os textos escritos pelo usuário e os projetos são preservados; prévias e documentos técnicos de origem conservam seu conteúdo original.
+
+O Estúdio mostra uma capa grande com miniaturas A/B/C e abas Foto, Texto, Elementos e Ajustes. Capas novas começam com texto base neutro. A biblioteca de conceitos existente no navegador continua disponível. Projetos mantêm o formato v3, com fotos, ajustes e elementos, e a exportação JPG em 1920 × 1080.

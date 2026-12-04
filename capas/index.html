@@ -108,8 +108,14 @@ body.nobody { overflow:hidden; }
 .lt button b, .lt button i, .lt button u, .lt button s { pointer-events:none; }
 @media (max-width:760px) { .video { grid-template-columns:1fr; } .mbody { grid-template-columns:1fr; } .mlist { border-right:0; border-bottom:1px solid var(--line); max-height:180px; } .grid { grid-template-columns:1fr; } }
 </style>
-</head>
-<body><!-- DOTT HUB START --><style>.dott-hub{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#0F2318;color:#F0F7F2;padding:14px max(4vw,20px);font:600 14px/1.4 Arial,sans-serif;border-bottom:1px solid #adc8b838}.dott-hub *{box-sizing:border-box}.dott-hub .dott-hub-brand{letter-spacing:1.5px;font-size:13px;font-weight:800}.dott-hub .dott-hub-links{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.dott-hub a{display:inline-block;color:#ADC8B8!important;text-decoration:none!important;padding:8px 12px;border:1px solid transparent;border-radius:6px;font-size:13px!important;line-height:1.4}.dott-hub a[aria-current=page]{color:#0F2318!important;background:#7DCBA0;border-color:#7DCBA0}.dott-hub a:hover{color:#fff!important;border-color:#7DCBA070}.dott-hub a[aria-current=page]:hover{color:#0F2318!important}.dott-hub a:focus-visible{outline:3px solid #7DCBA0;outline-offset:3px}.dott-hub .dott-hub-brand{padding-left:0;border:0}@media(max-width:600px){.dott-hub{gap:8px;padding:12px 16px}.dott-hub .dott-hub-links{width:100%;gap:4px}.dott-hub a{padding:8px 9px;font-size:12px!important}}</style><nav class="dott-hub" aria-label="Navegação principal"><a class="dott-hub-brand" href="../index.html">DOTT WATCH LAB</a><div class="dott-hub-links"><a href="../capas/index.html" aria-current="page">Capas</a><a href="../index.html">Kit Dott</a><a href="../biblioteca/index.html">Biblioteca completa</a></div></nav><!-- DOTT HUB END -->
+<style>
+body{padding:0;font-size:16px;background:#0d1511}button,select,input[type=text]{font-size:14px}button{min-height:36px}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid #7dcba0;outline-offset:3px}body>h1,body>.sub{margin:24px 32px 8px}body>h1{font-size:26px}.sub{font-size:14px}.studio-toolbar{margin:20px 32px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.studio-toolbar .export-current{margin-left:auto;background:#7dcba0;color:#102419;font-weight:600}.studio-more{position:relative}.studio-more>summary{cursor:pointer;list-style:none;padding:8px 14px;border:1px solid var(--line);border-radius:8px;font-size:14px}.studio-menu{position:absolute;right:0;top:46px;width:min(380px,85vw);background:#1a2920;padding:18px;border:1px solid #3b5444;border-radius:12px;z-index:20;box-shadow:0 15px 45px #0008;display:grid;gap:12px}.studio-menu label{font-size:14px;color:#c2d0c7}.studio-menu .video{display:grid;grid-template-columns:1fr;padding:0;border:0;margin:0}.studio-menu .hint{font-size:13px;margin:0}.studio-menu .video label{font-size:13px;text-transform:none;letter-spacing:0}.status,#recover{margin:8px 32px}.studio-switch{display:flex;gap:12px;margin:18px 32px}.studio-switch button{display:flex;gap:12px;align-items:center;text-align:left;padding:7px 14px;background:#142119}.studio-switch button[aria-pressed=true]{border-color:#7dcba0;background:#203b2b}.studio-switch canvas{width:80px;height:45px;border-radius:4px}.studio-switch span{font-size:14px;font-weight:600}.grid{display:block;margin:0 32px 32px}.cover{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;padding:0;border:0;background:transparent;align-items:start}.studio-stage{min-width:0;position:sticky;top:16px}.studio-stage h2{min-height:36px;margin-bottom:14px}.studio-stage .hbtns button{font-size:13px;padding:6px 12px}.studio-stage canvas.main{border:1px solid #2c3f32;border-radius:12px}.studio-stage .dup{margin-top:14px;font-size:13px}.studio-stage>.size{font-size:13px}.studio-inspector{background:#18251d;border:1px solid #2b3e31;border-radius:14px;min-width:0;padding:16px}.studio-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-bottom:1px solid #304437;padding-bottom:12px;margin-bottom:18px}.studio-tabs button{padding:8px 3px;font-size:14px;background:transparent;border-color:transparent}.studio-tabs button[aria-selected=true]{background:#294735;color:#a8e2be}.studio-panel>h3{font-size:17px;margin:0 0 16px}.studio-panel .row{font-size:14px;grid-template-columns:106px minmax(0,1fr) 32px;gap:6px;margin:13px 0}.studio-panel .row.chk{grid-template-columns:106px 1fr}.studio-panel .row b{font-size:12px;text-align:right}.studio-panel .txt{grid-template-columns:1fr;gap:16px}.studio-panel .tl>label{font-size:13px;color:#adc3b4}.studio-panel .tl input[type=text]{font-size:16px;padding:11px}.studio-panel details.els{padding:12px;margin:16px 0}.studio-panel details.els summary{font-size:14px;text-transform:none;letter-spacing:0;color:#c2d6c9}.studio-panel .lact button,.studio-panel .stkbar button{font-size:13px;min-height:34px}.studio-panel .help{font-size:13px;line-height:1.6}.studio-panel .drop{padding:16px;font-size:14px;gap:14px;border-color:#496654}.studio-panel .drop input{max-width:100%;font-size:13px}.studio-panel .pv{flex-wrap:wrap}.studio-panel .lc button{width:22px;height:22px;min-height:22px}.studio-panel .lt button{height:28px;min-height:28px}.studio-panel .pal button{font-size:12px}.studio-panel select{max-width:100%;width:100%}.studio-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:330px;overflow:auto;margin:14px 0}.studio-presets button{padding:8px;text-align:left;overflow:hidden;font-size:13px}.studio-presets canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:5px;margin-bottom:8px}.studio-presets .selected{border-color:#7dcba0}.studio-panel .help:empty{display:none}.studio-panel .lw{font-size:13px}.studio-inspector .lprops.off{display:none}.studio-panel>details>.help{margin-top:12px}#cmp .cmpbtns{flex-wrap:wrap}#mgr .f{font-size:13px}#mgr button{font-size:14px}.studio-stage .preview-caption{color:#91a99a;font-size:13px;margin-top:12px}.studio-panel .neutral-base{width:100%;margin-bottom:12px}.studio-stage .hbtns button[data-act=big]{display:none}
+@media(min-width:1600px){.cover{grid-template-columns:minmax(0,1fr) 400px}.grid,.studio-toolbar,.studio-switch{max-width:1800px;margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px}}
+@media(max-width:1000px){.cover{grid-template-columns:minmax(0,1fr) 320px;gap:16px}.studio-switch canvas{width:64px;height:36px}.grid{margin:0 20px 24px}.studio-toolbar,.studio-switch{margin-left:20px;margin-right:20px}.studio-inspector{padding:12px}}
+@media(max-width:760px){body>h1,body>.sub{margin-left:16px;margin-right:16px}.grid{margin:0 12px 24px}.cover{grid-template-columns:1fr;gap:16px}.studio-stage{position:static}.studio-toolbar{margin:16px 12px 0}.studio-toolbar button{padding:8px 10px}.studio-toolbar .export-current{margin-left:0}.studio-switch{margin:16px 12px;gap:6px}.studio-switch button{flex:1;min-width:0;flex-direction:column;gap:5px;padding:7px}.studio-switch canvas{width:100%;height:auto;aspect-ratio:16/9}.studio-switch span{font-size:13px}.studio-stage .hbtns{gap:4px}.studio-panel .row{grid-template-columns:110px minmax(0,1fr) 32px}.studio-menu{right:auto;left:0}.cmpgrid{grid-template-columns:1fr}.mhead{gap:10px;flex-wrap:wrap}.studio-panel .pv canvas{max-width:100%}.status,#recover{margin-left:16px;margin-right:16px}}
+
+</style><!-- PORTAL START --><link rel="stylesheet" href="../assets/portal-theme.css"><script defer src="../assets/portal-language.js"></script><!-- PORTAL END --></head>
+<body data-portal="editor" data-portal-base="../"><!-- DOTT HUB START --><nav class="dott-hub" aria-label="Navegação principal"><a class="dott-hub-brand" data-portal-route="kit" href="../index.html">DOTT WATCH LAB</a><div class="dott-hub-links"><a data-portal-route="editor" href="../capas/index.html" aria-current="page">Capas</a><a data-portal-route="kit" href="../index.html">Kit DottWatch</a><a data-portal-route="library" href="../biblioteca/index.html">Biblioteca completa</a><span class="portal-language" role="group" aria-label="Language / Idioma"><a data-language="pt" href="index.html" aria-pressed="true">PT</a><a data-language="en" href="index-en.html" aria-pressed="false">EN</a></span></div></nav><!-- DOTT HUB END -->
 <h1>Gerador de capas · Dott Watch Lab</h1>
 <p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto), texto grande com a barra verde e, se precisar, setas, linhas, lupa e adesivos. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
 
@@ -198,20 +204,7 @@ const LS_KEY = 'dottwatch.capas.biblioteca.v1';
 const $ = id => document.getElementById(id);
 
 /* ---------- biblioteca de conceitos ---------- */
-const DEFAULT_LIB = [
-  { id:'injusticiado', name:'Injustiçado', lines:['INJUSTIÇADO','',''] },
-  { id:'podia', name:'Podia ser melhor', lines:['PODIA','SER','MELHOR'] },
-  { id:'preco_br', name:'Preço no Brasil', lines:['{preco_br}','',''] },
-  { id:'preco_us', name:'Preço lá fora', lines:['{preco_us}','LÁ FORA',''] },
-  { id:'vale', name:'Vale a pena?', lines:['VALE A','PENA?',''] },
-  { id:'errei', name:'Errei?', lines:['ERREI?','',''] },
-  { id:'incomoda', name:'O que me incomoda', lines:['O QUE ME','INCOMODA',''] },
-  { id:'custo', name:'Melhor custo-benefício', lines:['MELHOR','CUSTO','BENEFÍCIO'] },
-  { id:'arrependi', name:'Comprei e me arrependi?', lines:['COMPREI E','ME ARREPENDI?',''] },
-  { id:'ninguem', name:'Ninguém lembra', lines:['O RELÓGIO','QUE NINGUÉM','LEMBRA'] },
-  { id:'honesto', name:'Sem filtro', lines:['SEM','FILTRO',''] },
-  { id:'superestimado', name:'Superestimado?', lines:['SUPER','ESTIMADO?',''] }
-];
+const DEFAULT_LIB = [{ id:'base', name:'Texto base', lines:['SEU TEXTO','',''] }];
 const clone = o => JSON.parse(JSON.stringify(o));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -251,7 +244,7 @@ function sanitizeFmt(o) {
 }
 const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
 for (const id of SLOTS) state[id] = blankCard();
-const DEFAULT_PICK = { A:'injusticiado', B:'podia', C:'vale' };
+const DEFAULT_PICK = { A:CUSTOM, B:CUSTOM, C:CUSTOM };
 let showGuides = true, showThirds = false, lastCard = 'A';
 let statusTimer = null;
 function setStatus(msg) { const el = $('status'); el.textContent = msg; clearTimeout(statusTimer); statusTimer = setTimeout(() => el.textContent = '', 6000); }
@@ -511,7 +504,7 @@ function build() {
   $('saveBtn').addEventListener('click', saveProject);
   $('openBtn').addEventListener('click', () => $('openFile').click());
   $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
-  for (const id of SLOTS) applyConcept(id, DEFAULT_PICK[id]);
+  for (const id of SLOTS) { applyConcept(id, DEFAULT_PICK[id]); state[id].lines=['SEU TEXTO','','']; syncUI(id); render(id); }
 }
 
 function loadFile(id, f) {
@@ -1649,7 +1642,7 @@ $('mDel').addEventListener('click', () => {
   saveLib(); fillSelects(); mList(); mForm(); mMsg('Conceito apagado. As capas que o usavam mantêm o texto.');
 });
 $('mReset').addEventListener('click', () => {
-  if (!confirm('Restaurar os 12 conceitos padrão? Os seus conceitos serão apagados.')) return;
+  if (!confirm('Restaurar a biblioteca de texto base? Os seus conceitos serão apagados.')) return;
   lib = clone(DEFAULT_LIB); mSel = lib[0].id; saveLib(); fillSelects(); mList(); mForm(); mMsg('Biblioteca padrão restaurada.');
 });
 $('mExp').addEventListener('click', () => {
@@ -1677,6 +1670,38 @@ SLOTS.forEach(resetHistory);
 initExtras();
 (document.fonts && document.fonts.load ? document.fonts.load('100px Anton') : Promise.resolve()).then(renderAll, renderAll);
 </script>
-</body>
+<script>
+/* Interface do estúdio. Mantém o motor, armazenamento e projetos v3 do editor. */
+let studioActive='A', studioTab='foto';
+function studioNode(tag, cls, text){const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;}
+function studioPanel(tab){studioTab=tab;for(const id of SLOTS){const card=$('cv'+id).closest('.cover');for(const p of card.querySelectorAll('.studio-panel'))p.hidden=p.dataset.panel!==tab;for(const b of card.querySelectorAll('[role=tab]')){const selected=b.dataset.tab===tab;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;}}}
+function studioChoose(id){studioActive=id;lastCard=id;for(const q of SLOTS){$('cv'+q).closest('.cover').hidden=q!==id;document.querySelector('[data-studio-slot="'+q+'"]').setAttribute('aria-pressed',q===id);}studioPanel(studioTab);render(id);}
+function studioThumb(id){const thumb=$('thumb'+id);if(thumb)thumb.getContext('2d').drawImage($('p240'+id),0,0,160,90);}
+function studioNeutral(id){state[id].cid=CUSTOM;state[id].lines=['SEU TEXTO','',''];syncUI(id);render(id);checkpoint(id);scheduleAutosave();}
+function studioConcepts(id,host){host.replaceChildren();for(const c of lib){const b=studioNode('button');b.type='button';const cv=document.createElement('canvas');cv.width=320;cv.height=180;const x=cv.getContext('2d');x.fillStyle='#10271a';x.fillRect(0,0,320,180);x.fillStyle='#7dcba0';x.fillRect(18,42,4,96);x.fillStyle='#fff';x.font='bold 25px Anton, sans-serif';for(let i=0;i<3;i++)x.fillText(fill(c.lines[i]),32,64+i*37,270);b.append(cv,document.createTextNode(c.name));b.onclick=()=>{applyConcept(id,c.id);checkpoint(id);scheduleAutosave();};host.append(b);}}
+function setupStudio(){
+ document.querySelector('h1').textContent='Estúdio de capas';document.querySelector('.sub').textContent='Sua foto, seu texto. Três versões para escolher a melhor.';
+ const toolbar=studioNode('div','studio-toolbar');toolbar.setAttribute('aria-label','Projeto e exportação');const more=studioNode('details','studio-more');more.append(studioNode('summary','','Mais opções'));const menu=studioNode('div','studio-menu');more.append(menu);
+ const originalTools=document.querySelector('.tools');originalTools.before(toolbar);for(const id of ['newBtn','openBtn','saveBtn','cmpBtn']){const b=$(id);b.textContent=({newBtn:'Novo',openBtn:'Abrir',saveBtn:'Salvar',cmpBtn:'Comparar'})[id];toolbar.append(b);}
+ toolbar.append(more);const downloadCurrent=studioNode('button','export-current','Baixar capa A');downloadCurrent.id='studioDownload';downloadCurrent.onclick=()=>exportOne(studioActive);toolbar.append(downloadCurrent);
+ menu.append($('allBtn'),$('mgrBtn'),$('sameBtn'));$('allBtn').textContent='Baixar as três capas';$('mgrBtn').textContent='Minha biblioteca de textos';for(const label of [...originalTools.querySelectorAll('label')])menu.append(label);menu.append(document.querySelector('.video'),document.querySelector('.hint'));toolbar.append($('openFile'));originalTools.replaceWith(toolbar);
+ const switcher=studioNode('div','studio-switch');switcher.setAttribute('aria-label','Selecionar capa');for(const id of SLOTS){const b=studioNode('button');b.dataset.studioSlot=id;b.setAttribute('aria-pressed',id==='A');const cv=document.createElement('canvas');cv.id='thumb'+id;cv.width=160;cv.height=90;b.append(cv,studioNode('span','','Capa '+id));b.onclick=()=>{studioChoose(id);downloadCurrent.textContent='Baixar capa '+id;};switcher.append(b);}$('grid').before(switcher);
+ for(const id of SLOTS){
+  const card=$('cv'+id).closest('.cover'),children=[...card.children];const stage=studioNode('section','studio-stage');stage.setAttribute('aria-label','Prévia da capa '+id);const inspector=studioNode('aside','studio-inspector');inspector.setAttribute('aria-label','Editar capa '+id);const tabs=studioNode('div','studio-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Ferramentas da capa '+id);inspector.append(tabs);const panels={};
+  for(const [key,name] of [['foto','Foto'],['texto','Texto'],['elementos','Elementos'],['ajustes','Ajustes']]){const b=studioNode('button','',name);b.dataset.tab=key;b.id='tab-'+key+id;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel-'+key+id);b.onclick=()=>studioPanel(key);b.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...tabs.children];let i=bs.indexOf(b);i=e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowRight'?1:3))%4;bs[i].click();bs[i].focus();};tabs.append(b);const p=studioNode('section','studio-panel');p.dataset.panel=key;p.id='panel-'+key+id;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);p.append(studioNode('h3','',({foto:'Enquadrar sua foto',texto:'Escrever e formatar',elementos:'Adicionar elementos',ajustes:'Ajustes da capa'})[key]));panels[key]=p;inspector.append(p);}
+  let category='foto';for(const child of children){if(child.matches('h2')){const select=$('sel'+id);select.remove();stage.append(child);const templates=studioNode('details','els');templates.append(studioNode('summary','','Minha biblioteca de textos'));templates.append(select);const previews=studioNode('div','studio-presets');templates.append(previews);templates.addEventListener('toggle',()=>{if(templates.open)studioConcepts(id,previews);});const neutral=studioNode('button','neutral-base','Usar texto base');neutral.onclick=()=>studioNeutral(id);panels.texto.append(neutral,templates);continue;}if(child.matches('canvas.main,.dup,.size')){stage.append(child);continue;}if(child.querySelector('[data-k=ts]'))category='texto';if(child.matches('details')){child.open=false;const title=child.querySelector('summary').textContent;if(title.startsWith('Elementos')){category='elementos';child.open=true;}if(title.startsWith('Ajustes da foto')||title.startsWith('Destaque')){panels.ajustes.append(child);continue;}}if(child.matches('.pv')){const dl=child.querySelector('[data-dl]');if(dl)dl.hidden=true;const detail=studioNode('details','els');detail.append(studioNode('summary','','Conferir em tamanho pequeno'),child);panels.ajustes.append(detail);continue;}panels[category].append(child);}
+  for(const [i,line] of [...panels.texto.querySelectorAll('.tl')].entries()){const input=line.querySelector('input[type=text]');input.setAttribute('aria-label','Linha '+(i+1)+' da capa '+id);const label=studioNode('label','','Linha '+(i+1));label.htmlFor=input.id;line.prepend(label);}
+  for(const help of inspector.querySelectorAll('p.help')){const d=studioNode('details','els');help.before(d);d.append(studioNode('summary','','Como usar'),help);}
+  const photoInput=inspector.querySelector('#file'+id);const photoButton=studioNode('button','','Escolher foto');photoButton.onclick=()=>photoInput.click();photoInput.hidden=true;photoInput.before(photoButton);const photoName=studioNode('span','','JPG, PNG ou WebP');photoInput.after(photoName);
+  stage.append(studioNode('p','preview-caption','1920 × 1080 · Arraste o texto e os elementos na imagem.'));card.append(stage,inspector);
+  $('cv'+id).addEventListener('pointerdown',()=>{const s=state[id];studioPanel(s.fEdit?'ajustes':s.textSel?'texto':s.sel>=0?'elementos':'foto');});
+ }
+ const baseRender=render;render=function(id,ui=true){baseRender(id,ui);studioThumb(id);};
+ const baseNewVideo=newVideo;$('newBtn').removeEventListener('click',baseNewVideo);$('newBtn').onclick=()=>{if(!confirm('Começar um novo projeto? Salve o atual para continuar depois.'))return;for(const k of ['vModelo','vBr','vUs'])$(k).value='';for(const id of SLOTS){state[id]=blankCard();state[id].lines=['SEU TEXTO','',''];$('file'+id).value='';$('size'+id).textContent='';syncUI(id);render(id);resetHistory(id);}studioChoose('A');downloadCurrent.textContent='Baixar capa A';scheduleAutosave();setStatus('Novo projeto pronto.');};
+ studioChoose('A');SLOTS.forEach(studioThumb);
+}
+setupStudio();
+
+</script></body>
 </html>
 
