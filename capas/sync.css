@@ -1,0 +1,74 @@
+dialog.sync-dialog {
+  width: min(680px, 95vw);
+}
+.sync-dialog .modal-content {
+  gap: 12px;
+}
+.sync-dialog h3 {
+  font-size: 14px;
+  margin: 3px 0 0;
+}
+.sync-targets,
+.sync-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sync-target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sync-target.chosen {
+  border-color: var(--mint);
+}
+.sync-target canvas {
+  width: 32%;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.sync-destination {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.sync-destination select {
+  width: 100%;
+  min-width: 0;
+}
+.sync-dialog .tick {
+  font-size: 13px;
+  min-height: 25px;
+}
+.sync-dialog .tick:has(:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+.sync-options .tick {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--inner);
+}
+.sync-dialog .modal-content > .flow {
+  justify-content: flex-end;
+}
+.sync-style button {
+  flex: 1;
+}
+@media (max-width: 560px) {
+  .sync-targets {
+    grid-template-columns: 1fr;
+  }
+  .sync-target canvas {
+    width: 75px;
+  }
+  .sync-options .tick {
+    padding: 6px;
+    font-size: 12px;
+  }
+}

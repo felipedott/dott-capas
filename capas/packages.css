@@ -1,0 +1,120 @@
+.pro-dialog [hidden],
+.pack-preview:empty,
+.pack-preview + .note:empty {
+  display: none !important;
+}
+.pro-dialog button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.pack-tools,
+.brief-grid > section,
+.pack-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pack-tools > .flow {
+  align-items: end;
+}
+.pack-tools > .flow > .field {
+  flex: 1 1 220px;
+}
+.brief {
+  border-block: 1px solid var(--border);
+  padding: 12px 0;
+}
+.brief > summary {
+  color: var(--mint);
+  cursor: pointer;
+  font-weight: 600;
+}
+.brief[open] > :not(summary) {
+  margin-top: 12px;
+}
+.brief-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.brief-grid > section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  gap: 8px;
+}
+.pack-summary h3,
+.pack-summary p,
+.pack-paths {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.pack-summary img {
+  width: 100%;
+  height: clamp(88px, 15vh, 155px);
+  object-fit: contain;
+  background: var(--inner);
+  border-radius: 5px;
+}
+.pack-lines,
+.brief-grid > section > strong:first-child {
+  color: var(--mint);
+  font-weight: 700;
+}
+.pack-warning {
+  color: #ffcf90;
+}
+.pack-paths,
+.pack-summary small {
+  font-size: 11px;
+  color: #bfd0c3;
+}
+.brief textarea {
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  min-height: 55px;
+  padding: 8px 10px;
+  font: inherit;
+  color: #fff;
+  background: var(--inner);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+#pack-file {
+  width: 100%;
+  padding: 10px;
+  background: var(--inner);
+  border: 1px dashed #597366;
+  border-radius: 8px;
+}
+#pack-file::file-selector-button {
+  font: inherit;
+  color: inherit;
+  background: #233c2c;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  padding: 7px 10px;
+  margin-right: 10px;
+}
+#pack-mode {
+  flex: 1 1 230px;
+}
+#pack-apply {
+  min-width: 125px;
+}
+@media (max-width: 690px) {
+  .brief-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #pack-apply {
+    flex: auto;
+  }
+  .brief-grid > section {
+    gap: 5px;
+  }
+}

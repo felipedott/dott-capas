@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gerador de capas · Dott Watch Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Barlow+Condensed:wght@800&family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Fjalla+One&family=League+Gothic&family=Oswald:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts.css">
 <style>
 :root { --bg:#0f1512; --card:#18211c; --line:#26352d; --text:#e9efe9; --muted:#8fa196; --green:#4caf7d; }
 * { box-sizing:border-box; margin:0; padding:0; }
@@ -114,7 +114,10 @@ body{padding:0;font-size:16px;background:#0d1511}button,select,input[type=text]{
 @media(max-width:1000px){.cover{grid-template-columns:minmax(0,1fr) 320px;gap:16px}.studio-switch canvas{width:64px;height:36px}.grid{margin:0 20px 24px}.studio-toolbar,.studio-switch{margin-left:20px;margin-right:20px}.studio-inspector{padding:12px}}
 @media(max-width:760px){body>h1,body>.sub{margin-left:16px;margin-right:16px}.grid{margin:0 12px 24px}.cover{grid-template-columns:1fr;gap:16px}.studio-stage{position:static}.studio-toolbar{margin:16px 12px 0}.studio-toolbar button{padding:8px 10px}.studio-toolbar .export-current{margin-left:0}.studio-switch{margin:16px 12px;gap:6px}.studio-switch button{flex:1;min-width:0;flex-direction:column;gap:5px;padding:7px}.studio-switch canvas{width:100%;height:auto;aspect-ratio:16/9}.studio-switch span{font-size:13px}.studio-stage .hbtns{gap:4px}.studio-panel .row{grid-template-columns:110px minmax(0,1fr) 32px}.studio-menu{right:auto;left:0}.cmpgrid{grid-template-columns:1fr}.mhead{gap:10px;flex-wrap:wrap}.studio-panel .pv canvas{max-width:100%}.status,#recover{margin-left:16px;margin-right:16px}}
 
-</style><!-- PORTAL START --><link rel="stylesheet" href="../assets/portal-theme.css"><script defer src="../assets/portal-language.js"></script><!-- PORTAL END --></head>
+</style><!-- PORTAL START --><link rel="stylesheet" href="../assets/portal-theme.css"><script defer src="../assets/portal-language.js"></script><!-- PORTAL END --><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="packages.css">
+<link rel="stylesheet" href="assets.css">
+<link rel="stylesheet" href="sync.css"></head>
 <body data-portal="editor" data-portal-base="../"><!-- DOTT HUB START --><nav class="dott-hub" aria-label="Main navigation"><a class="dott-hub-brand" data-portal-route="kit" href="../index-en.html">DOTT WATCH LAB</a><div class="dott-hub-links"><a data-portal-route="editor" href="../capas/index-en.html" aria-current="page">Thumbnails</a><a data-portal-route="kit" href="../index-en.html">DottWatch kit</a><a data-portal-route="library" href="../biblioteca/index-en.html">Full library</a><span class="portal-language" role="group" aria-label="Language / Idioma"><a data-language="pt" href="index.html" aria-pressed="false">PT</a><a data-language="en" href="index-en.html" aria-pressed="true">EN</a></span></div></nav><!-- DOTT HUB END -->
 <h1>Gerador de capas · Dott Watch Lab</h1>
 <p class="sub">Foto do relógio no seu fundo (sem cena e sem rosto), texto grande com a barra verde e, se precisar, setas, linhas, lupa e adesivos. Três capas por vídeo para o teste A/B/C. Exporta JPG 1920x1080 abaixo de 2 MB.</p>
@@ -136,7 +139,7 @@ body{padding:0;font-size:16px;background:#0d1511}button,select,input[type=text]{
   <button id="saveBtn">Salvar projeto (JSON)</button>
   <label title="Guarda no projeto o arquivo exato da foto, sem converter nem comprimir de novo. O arquivo do projeto fica maior."><input type="checkbox" id="origPhotos"> fotos originais no projeto</label>
   <button id="openBtn">Abrir projeto (JSON)</button>
-  <input type="file" id="openFile" accept=".json,application/json" hidden>
+  <input type="file" id="openFile" accept=".json,.zip,application/json,application/zip" hidden>
   <button class="pri" id="allBtn">Baixar as 3 capas</button>
 </div>
 <div class="status" id="status" aria-live="polite"></div>
@@ -242,7 +245,7 @@ function sanitizeFmt(o) {
   return { b: o.b === true, i: o.i === true, u: o.u === true, k: o.k === true, caps: o.caps !== false, font: FONTS.some(f => f.id === o.font) ? o.font : '',
     sc: Math.min(200, Math.max(40, numOr(o.sc, 100))), tr: Math.min(40, Math.max(-10, numOr(o.tr, 0))), hl: HEX_RE.test(String(o.hl)) ? o.hl : '', oc: HEX_RE.test(String(o.oc)) ? o.oc : '', on: o.on !== false, al: ALIGNS.includes(o.al) ? o.al : '', kc: HEX_RE.test(String(o.kc)) ? o.kc : '', kt: Math.min(300, Math.max(40, numOr(o.kt, 100))) };
 }
-const blankCard = () => ({ cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
+const blankCard = () => ({ pro: {}, cid:CUSTOM, img:null, z:100, ox:0, oy:0, ts:100, dim:0, side:'left', lines:['','',''], colors:['#ffffff','#ffffff','#ffffff'], fmt:[0,1,2].map(defFmt), fmtLine:0, font:'anton', tx:0, ty:0, align:'left', tilt:0, lg:26, to:11, bar:true, barc:'#3daa78', layers:[], sel:-1, textSel:false, snap:null, info:null, fMaskShow:false, fEdit:false, ...PHOTO_FX_DEFAULT });
 for (const id of SLOTS) state[id] = blankCard();
 const DEFAULT_PICK = { A:CUSTOM, B:CUSTOM, C:CUSTOM };
 let showGuides = true, showThirds = false, lastCard = 'A';
@@ -284,7 +287,7 @@ function syncUI(id) {
 function syncFocusSliders(id) {
   const s = state[id], sc = photoMap(s).sc;
   const set = (k, v) => { document.querySelector(`[data-id="${id}"][data-k="${k}"]`).value = v; $('v' + id + k).textContent = v; };
-  set('fw', Math.round(s.fw * sc)); set('fh', Math.round(s.fh * sc)); set('frot', Math.round(s.frot));
+  set('fw', Math.round(s.fw * sc)); set('fh', Math.round(s.fh * sc)); set('frot', Math.round(s.frot));set('fblur',s.fblur);set('fdim',s.fdim);
 }
 function syncFmt(id) {   // botoes B I U S Aa de cada linha e o painel da linha ativa
   const s = state[id], f = s.fmt[s.fmtLine], q = sel => document.querySelector(`[data-id="${id}"]${sel}`);
@@ -463,6 +466,9 @@ function build() {
     if (t.dataset.k === 'fw' || t.dataset.k === 'fh') { s[t.dataset.k] = +t.value / photoMap(s).sc; $('v' + id + t.dataset.k).textContent = t.value; render(id); return; }
     if (t.dataset.k) {
       const k = t.dataset.k;
+      if(s.pro.photoLocked && ['z','ox','oy'].includes(k)){t.value=s[k];return;}
+      if(s.pro.mainLocked && ['tx','ty','tilt','ts','side'].includes(k)){t.value=s[k];return;}
+      if(k==='font'&&s.pro.style)delete s.pro.style.font;
       s[k] = t.type === 'checkbox' ? t.checked : (k === 'side' || k === 'font' || k === 'align' || k === 'barc') ? t.value : +t.value;
       const lab = $('v' + id + k); if (lab) lab.textContent = t.value;
       if (k === 'font') ensureFont(s.font).then(() => render(id));
@@ -484,17 +490,17 @@ function build() {
   for (const id of SLOTS) {
     buildPalette(id); setupCanvasEdit(id);
     $('stf' + id).addEventListener('change', e => { importStickers([...e.target.files]); e.target.value = ''; });
-    $('file' + id).addEventListener('change', e => loadFile(id, e.target.files[0]));
+    $('file' + id).addEventListener('change', e => importPhotos(id, e.target.files));
     const cv = $('cv' + id);
     cv.addEventListener('dragover', e => e.preventDefault());
-    cv.addEventListener('drop', e => { e.preventDefault(); loadFile(id, e.dataTransfer.files[0]); });
+    cv.addEventListener('drop', e => { e.preventDefault(); importPhotos(id, e.dataTransfer.files); });
   }
   for (const k of ['vModelo', 'vBr', 'vUs']) $(k).addEventListener('input', renderAll);
   $('guides').addEventListener('change', e => { showGuides = e.target.checked; renderAll(); });
   $('thirds').addEventListener('change', e => { showThirds = e.target.checked; renderAll(); });
   $('sameBtn').addEventListener('click', () => {
     if (!state.A.img) { setStatus('Suba primeiro a foto na capa A.'); return; }
-    for (const id of ['B', 'C']) { state[id].img = state.A.img; syncFocusSliders(id); }
+    for (const id of ['B', 'C']) { installPhoto(id,state.A.img); syncFocusSliders(id); }
     renderAll();
   });
   $('allBtn').addEventListener('click', async () => {
@@ -503,18 +509,11 @@ function build() {
   $('newBtn').addEventListener('click', newVideo);
   $('saveBtn').addEventListener('click', saveProject);
   $('openBtn').addEventListener('click', () => $('openFile').click());
-  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openProject(f); });
+  $('openFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) { if (/\.zip$/i.test(f.name)) openPackDialog(f); else openProject(f); } });
   for (const id of SLOTS) { applyConcept(id, DEFAULT_PICK[id]); state[id].lines=['YOUR TEXT','','']; syncUI(id); render(id); }
 }
 
-function loadFile(id, f) {
-  if (!f) return;
-  const img = new Image();
-  img._file = f;
-  img.onload = () => { registerImg(img); state[id].img = img; syncFocusSliders(id); render(id); checkpoint(id); scheduleAutosave(); };
-  img.onerror = () => setStatus('Não consegui abrir essa imagem.');
-  img.src = URL.createObjectURL(f);
-}
+
 
 /* ---------- desenho ---------- */
 /* ---------- fundo: foto, ajustes, ponto focal e desfoque ---------- */
@@ -526,10 +525,11 @@ const tmpA = mkCanvas(), tmpB = mkCanvas(), tmpC = mkCanvas(), blurCv = mkCanvas
 const padCv = document.createElement('canvas');
 const HAS_FILTER = 'filter' in blurCv._x;
 function photoRect(s) {
-  const sc = Math.max(W / s.img.width, H / s.img.height) * s.z / 100;
+  const boxWidth=s.pro?.split || W;
+  const sc = Math.max(boxWidth / s.img.width, H / s.img.height) * s.z / 100;
   const w = s.img.width * sc, h = s.img.height * sc;
-  let dx = (W - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
-  if (w >= W) dx = Math.min(0, Math.max(W - w, dx));
+  let dx = (boxWidth - w) / 2 + s.ox * W / 200, dy = (H - h) / 2 + s.oy * H / 200;
+  if (w >= boxWidth) dx = Math.min(0, Math.max(boxWidth - w, dx));
   if (h >= H) dy = Math.min(0, Math.max(H - h, dy));
   return { dx, dy, w, h, sc };
 }
@@ -553,12 +553,12 @@ function applyAdjust(x, s) {
 }
 // etapa 1: foto no enquadramento escolhido, ja com os ajustes de exposicao, cor etc. (usada tambem pela lupa)
 function getBase(s) {
-  const k = [s.img ? s.img._id : 0, s.z, s.ox, s.oy, ...ADJ_KEYS.map(a => s[a])].join('|');
+  const k = [s.pro.split, !!s.pro.backdrop, s.pro.photoHidden,gradeKey(s), s.img ? s.img._id : 0, s.z, s.ox, s.oy, ...ADJ_KEYS.map(a => s[a])].join('|');
   if (s._base && s._baseKey === k) return s._base;
   const c = s._base || (s._base = mkCanvas()), x = c._x;
-  x.clearRect(0, 0, W, H); x.fillStyle = '#161616'; x.fillRect(0, 0, W, H);
-  if (s.img) { const r = photoRect(s); x.drawImage(s.img, r.dx, r.dy, r.w, r.h); applyAdjust(x, s); }
-  else { x.save(); x.fillStyle = '#26352d'; x.font = `60px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SOLTE A FOTO DO RELÓGIO AQUI', W / 2, H / 2); x.restore(); }
+  x.clearRect(0, 0, W, H);
+  if (!s.pro.backdrop) { x.fillStyle = '#161616'; x.fillRect(0, 0, W, H); }
+  if (s.img && !s.pro.photoHidden) { const r = photoRect(s); x.drawImage(s.img, r.dx, r.dy, r.w, r.h); applyAdjust(x, s); applyGrade(x, s); }
   s._baseKey = k; return c;
 }
 function photoMap(s) { if (s.img) { const r = photoRect(s); return { dx: r.dx, dy: r.dy, sc: r.sc }; } return { dx: 0, dy: 0, sc: 1 }; }
@@ -566,6 +566,7 @@ function focusC(s) { const m = photoMap(s); return { x: m.dx + s.fx * m.sc, y: m
 function setFocusC(s, o) { const m = photoMap(s); if (o.x !== undefined) s.fx = (o.x - m.dx) / m.sc; if (o.y !== undefined) s.fy = (o.y - m.dy) / m.sc; if (o.w !== undefined) s.fw = o.w / m.sc; if (o.h !== undefined) s.fh = o.h / m.sc; }
 function placeFocus(s, cx, cy) { const m = photoMap(s); s.fx = (cx - m.dx) / m.sc; s.fy = (cy - m.dy) / m.sc; s.fw = 760 / m.sc; s.fh = 600 / m.sc; }
 function getMask(s) {
+  const refined = refinedMask(s); if (refined) return refined;
   const f = focusC(s), k = [f.x, f.y, f.w, f.h, s.frot, s.fsoft].join(',');
   if (s._mask && s._maskKey === k) return s._mask;
   const c = s._mask || (s._mask = mkCanvas()), x = c._x;
@@ -600,13 +601,14 @@ function blurredCopy(src, px) {
 }
 // etapa 2: base + (desfoque e escurecimento fora da area focal) + escurecimento geral (que pode poupar a area focal)
 function getBg(s) {
-  const base = getBase(s), eff = !!(s.img && s.fOn && (s.fdim > 0 || s.fblur > 0)), keep = !!(s.img && s.fOn && s.fKeep);
+  const original = getBase(s), eff = !!(s.img && s.fOn && (s.fdim > 0 || s.fblur > 0)), keep = !!(s.img && s.fOn && s.fKeep);
   const f = focusC(s), fk = [f.x, f.y, f.w, f.h, s.frot, s.fsoft].join(',');
-  const k = [s._baseKey, (eff || keep) ? fk : 0, eff ? s.fdim + ',' + s.fblur : 0, keep ? 1 : 0, s.dim].join('|');
+  const k = [s.pro.backdrop && srcKey(s.pro.backdrop.src),s.fOn,s.pro.mask && srcKey(s.pro.mask), s.pro.glow, s.pro.cast, s._baseKey, (eff || keep || s.pro.glow || s.pro.cast || s.pro.backdrop) ? fk : 0, eff ? s.fdim + ',' + s.fblur : 0, keep ? 1 : 0, s.dim].join('|');
   if (s._bg && s._bgKey === k) return s._bg;
+  const base = compositeBackdrop(s, original);
   const c = s._bg || (s._bg = mkCanvas()), x = c._x;
   x.globalAlpha = 1; x.clearRect(0, 0, W, H);
-  if (!s.img) { x.drawImage(base, 0, 0); s._bgKey = k; return c; }
+  if (!s.img || s.pro.photoHidden) { x.drawImage(base, 0, 0); s._bgKey = k; return c; }
   if (eff) {
     const m = getMask(s);
     if (s.fblur > 0) {
@@ -627,6 +629,7 @@ function getBg(s) {
     if (keep) { o.globalCompositeOperation = 'destination-out'; o.drawImage(getMask(s), 0, 0); o.globalCompositeOperation = 'source-over'; }
     x.drawImage(tmpC, 0, 0);
   }
+  paintLighting(x, s);
   s._bgKey = k; return c;
 }
 function drawMaskPreview(x, s) {
@@ -668,6 +671,11 @@ function paintLine(x, text, px, py, trPx, stroke) {
 }
 function roundRectPath(x, rx, ry, w, h, r) { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + w, ry, rx + w, ry + h, r); x.arcTo(rx + w, ry + h, rx, ry + h, r); x.arcTo(rx, ry + h, rx, ry, r); x.arcTo(rx, ry, rx + w, ry, r); x.closePath(); }
 function drawText(x, s, opt = {}) {
+  if (s.pro?.mainHidden) return {over:false,box:null,base:null};
+  if (s.pro?.style && Object.keys(s.pro.style).length) return richMain(x, s, opt);
+  return basicText(x, s, opt);
+}
+function basicText(x, s, opt = {}) {
   const items = textItems(s).map(o => ({ ...o, t: o.f.caps ? o.t.toLocaleUpperCase('pt-BR') : o.t }));
   if (!items.length) return { over: false, box: null, base: null };
   const n = items.length, shadowOn = opt.shadow !== false, bar = s.bar !== false, to = s.to / 100, gk = s.lg / 100;
@@ -752,6 +760,7 @@ function drawText(x, s, opt = {}) {
   return { over, box: { x: bx, y: top, w: blockW, h: total, cx, cy, tilt: s.tilt, hw, hh }, base, lines: items.map(o => ({ i: o.i, t: o.t, font: o.f.font || s.font, fsL: o.fsL, cap: o.cap, base: o.base, tx: o.tx, tw: o.tw, full: o.full, x0: o.x0 })) };
 }
 function hitText(s, p) {
+  if (s.pro.mainLocked) return false;
   const b = s.info && s.info.box; if (!b) return false;
   const a = -b.tilt * Math.PI / 180, dx = p.x - b.cx, dy = p.y - b.cy;
   const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
@@ -789,12 +798,12 @@ function drawGuides(x) {
 function render(id, ui = true) {
   const s = state[id];
   const cv = $('cv' + id), x = cv.getContext('2d');
+  if (ui && typeof syncEmpty === 'function') syncEmpty(id,s);
   x.save();
   x.clearRect(0, 0, W, H);
   x.drawImage(getBg(s), 0, 0);
-  if (ui && s.fOn && s.img && s.fMaskShow) drawMaskPreview(x, s);   // so na tela, atras do texto
-  const info = drawText(x, s); s.info = info;
-  for (const L of s.layers) drawLayer(x, L, s);
+  const info = renderArtwork(x, s);
+  s.info = info;
   x.restore();
   $('p120' + id).getContext('2d').drawImage(cv, 0, 0, 120, 68);
   $('p240' + id).getContext('2d').drawImage(cv, 0, 0, 240, 135);
@@ -803,12 +812,13 @@ function render(id, ui = true) {
   const zt = textZoneHits(s); if (zt.length) msgs.push(`Atenção: o texto toca a zona proibida (${zt.join(' e ')}).`);
   $('tw' + id).textContent = msgs.join(' ');
   $('pw' + id).textContent = photoWarn(s);
+  if (ui && s.fOn && s.img && s.fMaskShow) drawMaskPreview(x, s);
   if (ui && s.fEdit) drawFocusEdit(x, s);
   if (ui && showThirds) drawThirds(x);
   if (ui && showGuides) drawGuides(x);
   if (ui && s.textSel && info.box) drawTextSel(x, info.box);
   if (ui && s.snap) drawSnap(x, s.snap);
-  if (ui && s.layers[s.sel]) drawSelection(x, s.layers[s.sel]);
+  if (ui && s.layers[s.sel] && !s.layers[s.sel].hidden && !s.layers[s.sel].locked) drawSelection(x, s.layers[s.sel]);
 }
 function renderAll() { for (const id of SLOTS) render(id); }
 
@@ -921,6 +931,8 @@ function paintLens(x, L, g, s) {
   x.restore();
 }
 function paintLayer(x, L, s) {
+  if (L.hidden) return;
+  if (L.shape === 'frame' || L.shape === 'type') return customLayer(x,L);
   const def = SHAPES[L.shape]; if (!def) return;
   if (L.shape === 'adesivo') return paintSticker(x, L);
   const g = def.make(L.w, L.h, L.th);
@@ -1057,7 +1069,7 @@ function addSticker(id, st) {
 /* ---------- camadas ---------- */
 const numIn = (v, min, max, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d; };
 function sanitizeLayer(o) {
-  if (!o || !SHAPES[o.shape]) return null;
+  if (!o || !Object.hasOwn(SHAPES,o.shape)) return null;
   const def = SHAPES[o.shape];
   const L = {
     shape: o.shape, x: numIn(o.x, -200, W + 200, W / 2), y: numIn(o.y, -200, H + 200, H / 2),
@@ -1071,7 +1083,7 @@ function sanitizeLayer(o) {
     if (typeof o.src !== 'string' || o.src.length > 3e6 || !DATA_RE.test(o.src)) return null;
     L.src = o.src;
   }
-  return L;
+  return layerExtras(L,o);
 }
 function addLayer(id, key) {
   const s = state[id], def = SHAPES[key];
@@ -1093,10 +1105,10 @@ function zoneHits(s, L) {
 }
 function layerWarnings(id) {
   const s = state[id], out = [];
-  s.layers.forEach((L, i) => { const z = zoneHits(s, L); if (z.length) out.push({ i, z }); });
+  s.layers.forEach((L, i) => { if(L.hidden||L.shape==='frame') return; const z = zoneHits(s, L); if (z.length) out.push({ i, z }); });
   return out;
 }
-const ROW_RULES = { adesivo: ['op', 'rot', 'shadow'], lupa: ['color', 'th', 'ow', 'op', 'shadow', 'zoom', 'org'], def: ['color', 'th', 'ow', 'op', 'rot', 'shadow'] };
+const ROW_RULES = { type:['op','rot'], frame:['op','rot'], adesivo: ['op', 'rot', 'shadow'], lupa: ['color', 'th', 'ow', 'op', 'shadow', 'zoom', 'org'], def: ['color', 'th', 'ow', 'op', 'rot', 'shadow'] };
 function syncLayerUI(id) {
   const s = state[id], box = $('ll' + id); if (!box) return;
   const warns = layerWarnings(id), wm = new Map(warns.map(w => [w.i, w.z]));
@@ -1119,6 +1131,7 @@ function syncLayerUI(id) {
 }
 function setLayerProp(id, t) {
   const s = state[id], L = s.layers[s.sel]; if (!L) return;
+  if (L.locked) return;
   const k = t.dataset.lp;
   if (k === 'shadow' || k === 'org') L[k] = t.checked;
   else if (k === 'color') L.color = t.value;
@@ -1144,9 +1157,9 @@ function layerAction(b) {
     setStatus(`Capa ${id} duplicada para a capa ${to} (foto, texto, ajustes e elementos). Use Desfazer na capa ${to} para voltar.`); return;
   }
   if (a === 'adjrst') { for (const k of ADJ_KEYS) s[k] = 0; syncUI(id); return render(id); }
-  if (a === 'frst') { for (const k of FOC_NUM) s[k] = PHOTO_FX_DEFAULT[k]; s.fOn = false; s.fKeep = false; placeFocus(s, 1380, 540); s.fEdit = false; syncUI(id); return render(id); }
+  if (a === 'frst') { delete s.pro.mask; for (const k of FOC_NUM) s[k] = PHOTO_FX_DEFAULT[k]; s.fOn = false; s.fKeep = false; placeFocus(s, 1380, 540); s.fEdit = false; syncUI(id); return render(id); }
   if (a === 'tr0') { s.tilt = 0; syncTextSliders(id); return render(id); }
-  if (a === 'fedit') {
+  if (a === 'fedit') { if(s.pro.mask) {openMask(id);return;}
     if (s.fEdit) s.fEdit = false;
     else { if (!s.fOn) { s.fOn = true; placeFocus(s, s.side === 'left' ? 1380 : 540, 540); } s.fEdit = true; s.sel = -1; s.textSel = false; }
     syncUI(id); syncLayerUI(id); return render(id);
@@ -1162,9 +1175,10 @@ function layerAction(b) {
   if (a === 'tc_h') { const bb = s.info && s.info.box; if (!bb) return; s.tx = Math.round(clampN(W / 2 - (s.info.base.x + bb.w / 2), -960, 960)); syncTextSliders(id); return render(id); }
   if (a === 'tc_v') { s.ty = 0; syncTextSliders(id); return render(id); }
   if (a === 'tc_r') { s.tx = 0; s.ty = 0; syncTextSliders(id); return render(id); }
+  if(s.pro.mainLocked && ['tc_h','tc_v','tc_r','tr0'].includes(a)) return;
   if (a === 'tcopy') {
     const keys = ['ts', 'font', 'side', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc'];
-    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); state[o].fmt = clone(s.fmt); syncUI(o); render(o); }
+    for (const o of SLOTS.filter(q => q !== id)) { for (const k of keys) state[o][k] = s[k]; state[o].colors = s.colors.slice(); state[o].fmt = clone(s.fmt); state[o].pro.style = clone(s.pro.style||{}); state[o].pro.behind=!!s.pro.behind; syncUI(o); render(o); }
     setStatus(`Posição e estilo do texto da capa ${id} copiados para as outras.`); return;
   }
   if (a === 'lcsw') { const li = +b.dataset.line; s.colors[li] = b.dataset.color; $('lcc' + li + id).value = b.dataset.color; return render(id); }
@@ -1176,6 +1190,7 @@ function layerAction(b) {
   }
   if (a === 'add') return addLayer(id, b.dataset.shape);
   if (a === 'lsel') { s.sel = +b.dataset.i; s.textSel = false; syncLayerUI(id); return render(id); }
+  if(s.layers[i]?.locked && ['sw','ldel','lflh','lflv','lup','ldn'].includes(a)) return;
   if (a === 'sw') { const L = s.layers[i]; if (!L) return; L.color = b.dataset.color; document.querySelector(`[data-id="${id}"][data-lp="color"]`).value = L.color; return render(id); }
   if (a === 'lcopy') {
     if (!s.layers.length) { setStatus('Esta capa não tem elementos para copiar.'); return; }
@@ -1190,7 +1205,7 @@ function layerAction(b) {
     if (a === 'lflh') L.flipH = !L.flipH; else L.flipV = !L.flipV;
   }
   if (a === 'ldel') { s.layers.splice(i, 1); s.sel = -1; }
-  if (a === 'ldup') { s.layers.push({ ...L, x: L.x + 40, y: L.y + 40 }); s.sel = s.layers.length - 1; }
+  if (a === 'ldup') { if(s.layers.length>=60)return; s.layers.push({ ...clone(L), x: L.x + 40, y: L.y + 40 }); s.sel = s.layers.length - 1; }
   if (a === 'lup' && i < s.layers.length - 1) { [s.layers[i], s.layers[i + 1]] = [s.layers[i + 1], s.layers[i]]; s.sel = i + 1; }
   if (a === 'ldn' && i > 0) { [s.layers[i], s.layers[i - 1]] = [s.layers[i - 1], s.layers[i]]; s.sel = i - 1; }
   syncLayerUI(id); render(id);
@@ -1199,6 +1214,8 @@ function layerAction(b) {
 function toCanvas(cv, e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, k: W / r.width }; }
 function toLocal(L, p) { const a = -(L.shape === 'lupa' ? 0 : L.rot) * Math.PI / 180, dx = p.x - L.x, dy = p.y - L.y; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) }; }
 function hitLayer(L, p) {
+  if (L.locked || L.hidden) return false;
+  if (L.shape==='frame'){const pt=toLocal(L,p);return Math.abs(pt.y)<=L.h/2 && Math.abs(pt.x+pt.y*2*L.slant/L.h)<=L.w/2;}
   const g = SHAPES[L.shape].make(L.w, L.h, L.th), lp = toLocal(L, p);
   if (L.shape !== 'lupa') { if (L.flipH) lp.x = -lp.x; if (L.flipV) lp.y = -lp.y; }
   hctx.setLineDash([]); hctx.lineCap = 'round'; hctx.lineJoin = 'round';   // mesmas pontas do desenho
@@ -1258,16 +1275,16 @@ function setupCanvasEdit(id) {
       if (mode) drag = { mode };
       cv.setPointerCapture(e.pointerId); render(id); return;
     }
-    if (s.textSel && s.info && s.info.box) {   // bolinha de rotacao do texto
+    if (s.textSel && !s.pro.mainLocked && s.info && s.info.box) {   // bolinha de rotacao do texto
       const b = s.info.box, a = -b.tilt * Math.PI / 180, dx = p.x - b.cx, dy = p.y - b.cy;
       const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
       if (Math.hypot(lx, ly + b.h / 2 + 14 + TROT_D) < 26 * p.k) { drag = { mode: 'trot' }; cv.setPointerCapture(e.pointerId); return; }
     }
     const L = s.layers[s.sel];
-    const h = L && handleAt(L, p);
+    const h = L && !L.locked && !L.hidden && handleAt(L, p);
     if (h) { drag = { mode: h, w0: L.w, h0: L.h }; cv.setPointerCapture(e.pointerId); return; }
     for (let i = s.layers.length - 1; i >= 0; i--) {
-      if (hitLayer(s.layers[i], p)) {
+      if (hitLayer(s.layers[i], p) && !(s.layers[i].under && hitText(s,p))) {
         s.sel = i; s.textSel = false; syncLayerUI(id); render(id);
         drag = { mode: 'move', ox: p.x - s.layers[i].x, oy: p.y - s.layers[i].y }; cv.setPointerCapture(e.pointerId); return;
       }
@@ -1287,14 +1304,14 @@ function setupCanvasEdit(id) {
       else if (drag.mode === 'fw') setFocusC(s, { w: clampN(2 * Math.abs(toLocalF(s, p).x), 80, 1800) });
       else if (drag.mode === 'fh') setFocusC(s, { h: clampN(2 * Math.abs(toLocalF(s, p).y), 80, 1400) });
       else if (drag.mode === 'frot') {
-        let a = Math.atan2(p.x - s.fx, -(p.y - s.fy)) * 180 / Math.PI;
+        let a = Math.atan2(p.x - focusC(s).x, -(p.y - focusC(s).y)) * 180 / Math.PI;
         if (e.shiftKey) a = Math.round(a / 15) * 15;
         s.frot = Math.round(clampN(a, -90, 90));
       }
       syncFocusSliders(id); render(id); return;
     }
     if (!drag) {
-      const h = L && handleAt(L, p);
+      const h = L && !L.locked && !L.hidden && handleAt(L, p);
       cv.style.cursor = h === 'rot' ? 'grab' : h === 'scale' ? 'nwse-resize' : h === 'src' ? 'crosshair' : (s.layers.some(l => hitLayer(l, p)) || hitText(s, p)) ? 'move' : 'default';
       return;
     }
@@ -1312,7 +1329,7 @@ function setupCanvasEdit(id) {
       s.tilt = Math.round(clampN(a, -180, 180)); syncTextSliders(id); render(id); return;
     }
     if (!L) return;
-    if (drag.mode === 'move') { L.x = Math.min(W, Math.max(0, p.x - drag.ox)); L.y = Math.min(H, Math.max(0, p.y - drag.oy)); }
+    if (drag.mode === 'move') moveGroup(s,L,p.x-drag.ox-L.x,p.y-drag.oy-L.y);
     if (drag.mode === 'src') { L.sx = Math.min(W, Math.max(0, p.x)); L.sy = Math.min(H, Math.max(0, p.y)); }
     if (drag.mode === 'rot') {
       let a = Math.atan2(p.x - L.x, -(p.y - L.y)) * 180 / Math.PI;
@@ -1333,6 +1350,7 @@ function setupCanvasEdit(id) {
   cv.addEventListener('keydown', e => {
     const s = state[id], L = s.layers[s.sel];
     if (s.fEdit) { if (e.key === 'Escape') { s.fEdit = false; syncUI(id); render(id); } return; }
+    if(L?.locked || L?.hidden || (s.textSel && s.pro.mainLocked)) return;
     const st = e.shiftKey ? 20 : 4;
     if (!L) {
       if (!s.textSel) return;
@@ -1345,15 +1363,15 @@ function setupCanvasEdit(id) {
     }
     if (e.key === 'Delete' || e.key === 'Backspace') { s.layers.splice(s.sel, 1); s.sel = -1; }
     else if (e.key === 'Escape') s.sel = -1;
-    else if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st;
-    else if (e.key === 'ArrowUp') L.y -= st; else if (e.key === 'ArrowDown') L.y += st;
+    else if (e.key === 'ArrowLeft') moveGroup(s,L,-st,0); else if (e.key === 'ArrowRight') moveGroup(s,L,st,0);
+    else if (e.key === 'ArrowUp') moveGroup(s,L,0,-st); else if (e.key === 'ArrowDown') moveGroup(s,L,0,st);
     else return;
     e.preventDefault(); syncLayerUI(id); render(id);
   });
 }
 
 /* ---------- desfazer e refazer (por capa) ---------- */
-const SNAP_KEYS = ['cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'fOn', 'fKeep'];
+const SNAP_KEYS = ['pro','cid', 'z', 'ox', 'oy', 'ts', 'dim', 'side', 'lines', 'colors', 'font', 'tx', 'ty', 'align', 'tilt', 'lg', 'to', 'bar', 'barc', 'fmt', ...ADJ_KEYS, ...FOC_NUM, ...FOC_GEO, 'fOn', 'fKeep'];
 const srcTab = [];
 const srcKey = src => { let i = srcTab.indexOf(src); if (i < 0) { srcTab.push(src); i = srcTab.length - 1; } return i; };
 const hist = {};
@@ -1361,7 +1379,10 @@ for (const id of SLOTS) hist[id] = { cur: '', undo: [], redo: [] };
 function snapOf(id) {
   const s = state[id], o = { img: s.img ? s.img._id : -1 };
   for (const k of SNAP_KEYS) o[k] = s[k];
-  o.layers = s.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcKey(l.src) } : l);
+  o.pro = { ...s.pro };
+  if (s.pro.mask) o.pro.mask = srcKey(s.pro.mask);
+  if (s.pro.backdrop) o.pro.backdrop = { ...s.pro.backdrop, src:srcKey(s.pro.backdrop.src) };
+  o.layers = s.layers.map(l => l.src ? { ...l, src: srcKey(l.src) } : l);
   return JSON.stringify(o);
 }
 function histButtons(id) { const h = hist[id]; $('un' + id).disabled = !h.undo.length; $('re' + id).disabled = !h.redo.length; }
@@ -1379,8 +1400,11 @@ function checkpoint(id) {
 function restoreSnap(id, str) {
   const s = state[id], o = JSON.parse(str);
   for (const k of SNAP_KEYS) s[k] = o[k];
-  s.img = o.img >= 0 ? (imgReg.get(o.img) || null) : null; s.fEdit = false;
-  s.layers = o.layers.map(l => l.shape === 'adesivo' ? { ...l, src: srcTab[l.src] } : l);
+  s.pro ||= {}; if(Number.isInteger(s.pro.mask)) s.pro.mask=srcTab[s.pro.mask];
+  if (Number.isInteger(s.pro.backdrop?.src)) s.pro.backdrop.src=srcTab[s.pro.backdrop.src];
+  latestPhoto[id]=uid();
+  s.img = o.img >= 0 ? (imgReg.get(o.img) || null) : null; s.fEdit = false; s.fMaskShow=false;
+  s.layers = o.layers.map(l => Number.isInteger(l.src) ? { ...l, src: srcTab[l.src] } : l);
   s.sel = -1; s.textSel = false; s.snap = null;
   syncUI(id); render(id);
   hist[id].cur = snapOf(id);
@@ -1396,7 +1420,7 @@ document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey)) return;
   const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
   const t = e.target;
-  if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) return;
+  if (t && (t.closest('.pro-dialog') || t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) return;
   const card = t && t.closest && t.closest('.cover'), cvEl = card && card.querySelector('canvas.main');
   const id = cvEl ? cvEl.id.slice(2) : lastCard;
   e.preventDefault();
@@ -1405,10 +1429,10 @@ document.addEventListener('keydown', e => {
 
 /* ---------- exportação ---------- */
 const JPG_LIMIT = 2 * 1024 * 1024;
-function blobOf(id) {
+async function blobOf(id) {
+  await prepareArtwork(state[id]);
   return new Promise(res => {
-    const c = $('cv' + id);
-    render(id, false);
+    const c = cleanCanvas(id);
     let q = 0.92;
     const tryQ = () => c.toBlob(b => {
       if (b.size > 0.975 * JPG_LIMIT && q > 0.3) { q -= 0.08; tryQ(); }   // de 8 em 8% ate caber, ou ate o minimo de 28%
@@ -1419,8 +1443,8 @@ function blobOf(id) {
 }
 async function exportOne(id) {
   const s = state[id];
-  if (!s.img) { if (!confirm(`A capa ${id} está sem foto. Exportar mesmo assim?`)) return; }
-  else { const sc = photoRect(s).sc; if (sc > 1.5 && !confirm(`A foto da capa ${id} (${s.img.width}x${s.img.height}) vai ser ampliada ${sc.toFixed(1)}x e pode ficar borrada. Exportar mesmo assim?`)) return; }
+  if (!s.img && !s.pro.backdrop) { if (!confirm(`A capa ${id} está sem foto. Exportar mesmo assim?`)) return; }
+  else if(s.img) { const sc = photoRect(s).sc; if (sc > 1.5 && !confirm(`A foto da capa ${id} (${s.img.width}x${s.img.height}) vai ser ampliada ${sc.toFixed(1)}x e pode ficar borrada. Exportar mesmo assim?`)) return; }
   await Promise.all(s.layers.filter(l => l.shape === 'adesivo').map(l => { const im = stickerImg(l.src); return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); }));
   const wn = layerWarnings(id), wt = textZoneHits(s);
   await Promise.all([...new Set([s.font, ...s.fmt.map(q => q.font).filter(Boolean)])].map(ensureFont));
@@ -1443,7 +1467,7 @@ async function exportOne(id) {
 const PHOTO_RE = /^data:image\/(png|jpeg|webp);base64,/;
 const readDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
 async function photoData(img, orig) {   // orig = true: os bytes exatos do arquivo da foto, sem converter nem comprimir
-  if (orig) {
+  if (orig || ['image/png','image/webp'].includes(img._file?.type)) {
     if (img._dataO) return img._dataO;
     if (img._file) { try { const d = await readDataURL(img._file); if (PHOTO_RE.test(d) && d.length < 90e6) return (img._dataO = d); } catch (e) {} }
   }
@@ -1458,11 +1482,11 @@ function imgFromData(u) {
   return new Promise((res, rej) => { const im = new Image(); im.onload = () => { registerImg(im); im._dataO = u; res(im); }; im.onerror = () => rej(new Error('imagem')); im.src = u; });
 }
 function projectData(list, idx) {
-  const data = { tipo: 'dottwatch-capas-projeto', versao: 3, video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value }, imagens: list, capas: {} };
+  const data = { tipo: 'dottwatch-capas-projeto', versao: 4, studio: studioMetadata(), video: { modelo: $('vModelo').value, preco_br: $('vBr').value, preco_us: $('vUs').value }, imagens: list, capas: {} };
   for (const id of SLOTS) {
     const s = state[id];
     const c = data.capas[id] = { cid: s.cid, lines: s.lines.slice(), cores: s.colors.slice(), fonte: s.font, side: s.side, alinhar: s.align, barra: s.bar, corBarra: s.barc, formato: s.fmt.map(f => ({ ...f })), fOn: s.fOn, fKeep: s.fKeep, fx: s.fx, fy: s.fy, fw: s.fw, fh: s.fh, focoImg: true, img: -1,
-      elementos: s.layers.map(({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV }) => ({ shape, x, y, w, h, rot, color, th, ow, op, shadow, sx, sy, zoom, org, src, flipH, flipV })) };
+      pro: clone(s.pro), elementos: clone(s.layers) };
     for (const k of NUM_KEYS) c[k] = s[k];
     if (s.img && idx.has(s.img)) c.img = idx.get(s.img);
   }
@@ -1470,23 +1494,37 @@ function projectData(list, idx) {
 }
 async function buildProject() {
   const idx = new Map(), list = [], orig = $('origPhotos').checked;
-  for (const id of SLOTS) { const im = state[id].img; if (im && !idx.has(im)) { idx.set(im, list.length); list.push(await photoData(im, orig)); } }
-  return projectData(list, idx);
+  for (const id of SLOTS) { const im=state[id].img; if(im && !idx.has(im)) idx.set(im,idx.size); }
+  const snapshot=projectData(list,idx);
+  for (const im of idx.keys()) list.push(await photoData(im,orig));
+  for(const c of Object.values(snapshot.capas)) {
+    if(c.img<0) continue;
+    const im=Array.from(idx.keys())[c.img];
+    if(list[c.img]===im._dataC && im.width>0){
+      const ratio=Math.min(1,3200/Math.max(im.width,im.height));
+      for(const key of ['fx','fy','fw','fh']) c[key]*=ratio;
+    }
+  }
+  return snapshot;
+
 }
 async function saveProject() {
   try {
     const json = JSON.stringify(await buildProject()), blob = new Blob([json], { type: 'application/json' });
-    download(blob, `projeto_${slug($('vModelo').value, 'capas')}.json`);
+    saveVersion(json).catch(reportError);
+    download(blob, `projeto_${slug(projectMeta.name || $('vModelo').value, 'capas')}.json`);
     setStatus(`Projeto completo salvo (${(blob.size / 1048576).toFixed(1)} MB), com ${$('origPhotos').checked ? 'as fotos originais' : 'as fotos'}, textos, ajustes e elementos.`);
   } catch (e) { setStatus('Não consegui montar o arquivo do projeto.'); }
 }
 async function applyProject(d) {
   const v = d.video || {};
+  for(const id of SLOTS)latestPhoto[id]=uid();
   $('vModelo').value = String(v.modelo || ''); $('vBr').value = String(v.preco_br || ''); $('vUs').value = String(v.preco_us || '');
   const imgs = await Promise.all((Array.isArray(d.imagens) ? d.imagens : []).slice(0, 3).map(u => typeof u === 'string' && u.length < 90e6 && PHOTO_RE.test(u) ? imgFromData(u).catch(() => null) : null));
   for (const id of SLOTS) { state[id].img = null; $('file' + id).value = ''; }   // abrir um projeto nunca herda fotos do anterior
   for (const id of SLOTS) {
-    const c = d.capas[id]; if (!c) continue;
+    const c = d.capas[id] || {};
+    state[id].pro = cleanPro(c.pro);
     const s = state[id];
     s.cid = lib.some(x => x.id === c.cid) ? c.cid : CUSTOM;
     s.lines = [0,1,2].map(i => String((c.lines && c.lines[i]) || ''));
@@ -1500,7 +1538,7 @@ async function applyProject(d) {
       const n = Number(c[k]);
       s[k] = Number.isFinite(n) ? Math.min(+sl.max, Math.max(+sl.min, n)) : +sl.defaultValue;
     }
-    s.fOn = c.fOn === true; s.fKeep = c.fKeep === true; s.fEdit = false;
+    s.fMaskShow=false; s.fOn = c.fOn === true; s.fKeep = c.fKeep === true; s.fEdit = false;
     s.img = Number.isInteger(c.img) && c.img >= 0 ? (imgs[c.img] || null) : null;
     {   // geometria da area focal (zero e um valor valido)
       const iw = s.img ? s.img.width : W, ih = s.img ? s.img.height : H, d0 = PHOTO_FX_DEFAULT;
@@ -1513,6 +1551,7 @@ async function applyProject(d) {
     s.layers = (Array.isArray(c.elementos) ? c.elementos : []).map(sanitizeLayer).filter(Boolean).slice(0, 60); s.sel = -1;
     syncUI(id);
   }
+  await restoreStudio(d.studio);
   renderAll(); SLOTS.forEach(resetHistory);
   for (const f of new Set(SLOTS.flatMap(i => [state[i].font, ...state[i].fmt.map(q => q.font || state[i].font)]))) ensureFont(f).then(renderAll);
   return imgs.some(Boolean);
@@ -1522,6 +1561,7 @@ async function openProject(file) {
     const d = JSON.parse(await file.text());
     if (!d || d.tipo !== 'dottwatch-capas-projeto' || !d.capas) throw new Error('formato');
     const comFotos = await applyProject(d);
+    AssetLibrary.clearSession();
     setStatus(comFotos ? 'Projeto aberto com as fotos.' : 'Projeto aberto. Este arquivo não tem fotos (versão antiga): suba as fotos de novo.');
     scheduleAutosave();
   } catch (e) { setStatus('Arquivo de projeto inválido.'); }
@@ -1536,6 +1576,7 @@ function newVideo() {
     $('file' + id).value = ''; $('size' + id).textContent = '';
     syncUI(id);
   }
+  resetStudioMetadata();
   renderAll(); SLOTS.forEach(resetHistory);
   setStatus('Novo vídeo. Textos, cores e fontes mantidos; fotos, ajustes, efeitos, posição do texto e elementos zerados.');
   scheduleAutosave();
@@ -1548,22 +1589,30 @@ function idbOpen() {
 async function idbGet(k) { const db = await idbOpen(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function idbPut(k, v) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
 async function idbDel(k) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').delete(k); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+let autosaveRevision = 0, lastGallery = '';
 let asTimer = null, asHold = false, asLast = '';
-function scheduleAutosave() { if (asHold) return; clearTimeout(asTimer); asTimer = setTimeout(autosaveNow, 1500); }
+function scheduleAutosave() { if (asHold) return; ++autosaveRevision; clearTimeout(asTimer); asTimer = setTimeout(autosaveNow, 1500); }
 async function autosaveNow() {
   if (asHold) return;
-  try { const json = JSON.stringify(await buildProject()); if (json === asLast) return; await idbPut('last', { t: Date.now(), json }); asLast = json; } catch (e) {}
+  try { const run=++autosaveRevision;
+    const json = JSON.stringify(await buildProject());
+    const signature = JSON.stringify(AssetLibrary.sessionKeys());
+    if (run !== autosaveRevision || (json === asLast && signature === lastGallery)) return;
+    await idbPut('last', { t: Date.now(), json, gallery: AssetLibrary.sessionKeys() });
+    asLast = json;
+    lastGallery = signature;
+  } catch (e) {setStatus(tr('Falha no salvamento local. Salve o projeto em JSON.', 'Autosave failed. Save the project as JSON.'));}
 }
 let PRISTINE = '';   // projeto no estado inicial, sem nenhuma edicao
 const hasContent = d => !!(d && d.capas) && JSON.stringify(d) !== PRISTINE;   // qualquer diferenca (inclusive so de texto) conta
 async function checkRecovery() {
   try {
     const r = await idbGet('last'); if (!r || !r.json) return;
-    const d = JSON.parse(r.json); if (!hasContent(d)) return;
+    const d = JSON.parse(r.json); if (!hasContent(d) && !r.gallery?.length) return;
     asHold = true;
     $('recMsg').textContent = `Encontrei um trabalho salvo automaticamente em ${new Date(r.t).toLocaleString('pt-BR')}${d.video && d.video.modelo ? ' (' + d.video.modelo + ')' : ''}. Quer recuperar?`;
     $('recover').classList.add('on');
-    $('recYes').onclick = async () => { $('recover').classList.remove('on'); asHold = false; try { await applyProject(d); setStatus('Trabalho recuperado.'); } catch (e) { setStatus('Não consegui recuperar o trabalho salvo.'); } scheduleAutosave(); };
+    $('recYes').onclick = async () => { $('recover').classList.remove('on'); asHold = false; try { await applyProject(d); await AssetLibrary.restoreSession(r.gallery); setStatus('Trabalho recuperado.'); } catch (e) { setStatus('Não consegui recuperar o trabalho salvo.'); } scheduleAutosave(); };
     $('recNo').onclick = async () => { $('recover').classList.remove('on'); asHold = false; try { await idbDel('last'); } catch (e) {} };
   } catch (e) { asHold = false; }
 }
@@ -1663,6 +1712,10 @@ $('mFile').addEventListener('change', async e => {
   } catch (err) { mMsg('Arquivo de conceitos inválido.'); }
 });
 
+</script>
+<script src="vendor/fflate.js"></script>
+<script src="engine.js"></script>
+<script>
 build();
 rebuildStickers();
 refreshAll();
@@ -1692,16 +1745,21 @@ function setupStudio(){
   let category='foto';for(const child of children){if(child.matches('h2')){const select=$('sel'+id);select.remove();stage.append(child);const templates=studioNode('details','els');templates.append(studioNode('summary','','Minha biblioteca de textos'));templates.append(select);const previews=studioNode('div','studio-presets');templates.append(previews);templates.addEventListener('toggle',()=>{if(templates.open)studioConcepts(id,previews);});const neutral=studioNode('button','neutral-base','Usar texto base');neutral.onclick=()=>studioNeutral(id);panels.texto.append(neutral,templates);continue;}if(child.matches('canvas.main,.dup,.size')){stage.append(child);continue;}if(child.querySelector('[data-k=ts]'))category='texto';if(child.matches('details')){child.open=false;const title=child.querySelector('summary').textContent;if(title.startsWith('Elementos')){category='elementos';child.open=true;}if(title.startsWith('Ajustes da foto')||title.startsWith('Destaque')){panels.ajustes.append(child);continue;}}if(child.matches('.pv')){const dl=child.querySelector('[data-dl]');if(dl)dl.hidden=true;const detail=studioNode('details','els');detail.append(studioNode('summary','','Conferir em tamanho pequeno'),child);panels.ajustes.append(detail);continue;}panels[category].append(child);}
   for(const [i,line] of [...panels.texto.querySelectorAll('.tl')].entries()){const input=line.querySelector('input[type=text]');input.setAttribute('aria-label','Linha '+(i+1)+' da capa '+id);const label=studioNode('label','','Linha '+(i+1));label.htmlFor=input.id;line.prepend(label);}
   for(const help of inspector.querySelectorAll('p.help')){const d=studioNode('details','els');help.before(d);d.append(studioNode('summary','','Como usar'),help);}
-  const photoInput=inspector.querySelector('#file'+id);const photoButton=studioNode('button','','Escolher foto');photoButton.onclick=()=>photoInput.click();photoInput.hidden=true;photoInput.before(photoButton);const photoName=studioNode('span','','JPG, PNG ou WebP');photoInput.after(photoName);
+  const photoInput=inspector.querySelector('#file'+id);const photoButton=studioNode('button','','Escolher foto');photoButton.onclick=()=>photoInput.click();photoInput.multiple=true;photoInput.hidden=true;photoInput.before(photoButton);const photoName=studioNode('span','','JPG, PNG ou WebP');photoInput.after(photoName);
   stage.append(studioNode('p','preview-caption','1920 × 1080 · Arraste o texto e os elementos na imagem.'));card.append(stage,inspector);
   $('cv'+id).addEventListener('pointerdown',()=>{const s=state[id];studioPanel(s.fEdit?'ajustes':s.textSel?'texto':s.sel>=0?'elementos':'foto');});
  }
  const baseRender=render;render=function(id,ui=true){baseRender(id,ui);studioThumb(id);};
- const baseNewVideo=newVideo;$('newBtn').removeEventListener('click',baseNewVideo);$('newBtn').onclick=()=>{if(!confirm('Começar um novo projeto? Salve o atual para continuar depois.'))return;for(const k of ['vModelo','vBr','vUs'])$(k).value='';for(const id of SLOTS){state[id]=blankCard();state[id].lines=['YOUR TEXT','',''];$('file'+id).value='';$('size'+id).textContent='';syncUI(id);render(id);resetHistory(id);}studioChoose('A');downloadCurrent.textContent='Baixar capa A';scheduleAutosave();setStatus('Novo projeto pronto.');};
+ const baseNewVideo=newVideo;$('newBtn').removeEventListener('click',baseNewVideo);$('newBtn').onclick=()=>{if(!confirm('Começar um novo projeto? Salve o atual para continuar depois.'))return;for(const k of ['vModelo','vBr','vUs'])$(k).value='';AssetLibrary.clearSession();for(const id of SLOTS){latestPhoto[id]=uid();resetStudioMetadata();state[id]=blankCard();state[id].lines=['YOUR TEXT','',''];$('file'+id).value='';$('size'+id).textContent='';syncUI(id);render(id);resetHistory(id);}studioChoose('A');downloadCurrent.textContent='Baixar capa A';scheduleAutosave();setStatus('Novo projeto pronto.');};
  studioChoose('A');SLOTS.forEach(studioThumb);
 }
 setupStudio();
 
-</script></body>
+</script><script src="studio.js"></script>
+<script src="packages.js"></script>
+<script src="assets.js"></script>
+<script src="portable.js"></script>
+<script src="sync.js"></script>
+</body>
 </html>
 
