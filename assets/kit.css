@@ -93,3 +93,43 @@ dialog::backdrop{background:#030b06cf;backdrop-filter:blur(6px)}body:has(dialog[
 button:disabled,select:disabled{opacity:.5;cursor:default}
 @media(max-width:370px){.choice{font-size:10px}.swatchGroup i{width:14px;height:14px}.foot{gap:6px}.foot button{font-size:11px}.jump .btn{font-size:11px;padding-inline:8px}}
 
+
+/* Kit completo e comparação por componente */
+#fichas{padding:33px 0;border-bottom:1px solid var(--rule)}
+.compareLabel,.kitBase{display:grid;gap:6px;color:var(--quiet);font-size:12px;min-width:0}
+.compareLabel select,.kitBase select{width:100%;max-width:100%;background:#14241b;color:var(--paper)}
+.compareLabel{width:min(338px,100%)}
+.quick,#modalStyles{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 17px}
+.quick button,.modalChoice{border:1px solid #3e5748;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600}
+.quick button:hover,.modalChoice:hover,.compareCard:hover{border-color:var(--green)}
+#compareGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.compareCard{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:10px;border:1px solid #395443;background:#16261c}
+.compareName,.modalChoice{display:flex;gap:8px;align-items:center}
+.compareName{width:100%;font-size:14px;font-weight:700;padding:13px}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid;box-shadow:0 0 0 1px #14261b}
+.chevron{margin-left:auto;color:var(--green);font-size:11px}
+.compareDesc{font-size:12px;line-height:1.4;color:var(--quiet);padding:0 13px 13px;margin-top:-6px}
+.compareShot{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#0b160f}
+.compareShot img{position:absolute;width:100%;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.vertical.compareShot{aspect-ratio:9/14}
+[data-key="specs"] .compareShot{aspect-ratio:.92}
+[data-key="specs"] .compareShot img{width:225%;left:-3%;top:50%;transform:translateY(-45%)}
+[data-key="estudo-ficha"] .compareShot,[data-key="estudo-mini"] .compareShot{aspect-ratio:1.88}
+[data-key="estudo-ficha"] .compareShot img,[data-key="estudo-mini"] .compareShot img{width:128%;transform:translate(-50%,-21%)}
+[data-key^="preco-"] .compareShot,[data-key="apresentacao"] .compareShot{aspect-ratio:1.22}
+[data-key^="preco-"] .compareShot img,[data-key="apresentacao"] .compareShot img{width:115%;transform:translate(-50%,-69%)}
+[data-key="lower-third"] .compareShot img,[data-key="secao"] .compareShot img,[data-key="cupom"] .compareShot img{width:218%;left:0;bottom:-2%;top:auto;transform:none}
+[data-key="contexto"] .compareShot img{width:232%;left:auto;right:0;top:-7%;transform:none}
+[data-key^="editorial-"] .compareShot img{width:151%;transform:translate(-50%,-43%)}
+:is([data-key="chamadas"],[data-key="like"],[data-key="inscricao"],[data-key="sininho"]) .compareShot img{width:226%;left:0;top:auto;bottom:0;transform:none}
+.compareBottom{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.compareBottom p{font-size:14px;max-width:75ch}
+#baseHint{display:block;color:var(--quiet);margin-top:8px}.kitBase{max-width:300px;margin-top:12px}
+#modalStyles{border-top:1px solid var(--rule);padding-top:15px}
+.modalChoice{font-size:13px}
+.guide .foot{gap:8px 12px}
+.guide .foot .btn{padding-inline:12px}
+#builder .example{max-height:220px;overflow:auto}
+#builder .example:empty{display:none}
+@media(max-width:960px){#compareGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.compareLabel{width:100%}.compareName{padding:12px}.compareDesc{padding:0 12px 12px}}
+@media(max-width:600px){#compareGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick button,.modalChoice{padding:8px 10px;font-size:12px}.compareName{padding:10px;font-size:13px}.compareDesc{font-size:11px;padding:0 10px 12px;margin-top:-4px}.compareBottom{gap:6px}.compareBottom p{font-size:13px}#modalStyles{gap:5px}.modalChoice{padding:7px 8px;font-size:11px}.dot{width:12px;height:12px}.guide .foot .btn{padding-inline:8px;font-size:11px}.jump{gap:8px}.head .jump .btn{padding-inline:8px;font-size:11px}}
+
