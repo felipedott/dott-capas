@@ -21,50 +21,48 @@
 </div>
 </nav>
 <main>
-<div class="head"><div><h1 data-t="kit"></h1><p data-t="intro"></p></div>
-<div class="jump"><a class="btn" id="jumpSpecs" href="#fichas" data-t="specCompare"></a><a class="btn" href="#catalogo" data-t="see"></a><button class="btn primary" id="plan" data-t="plan"></button></div></div>
-<section id="estilos" aria-labelledby="styleName">
-<div id="tabs" role="group" aria-label="Estilos / Styles"></div>
+<div class="head">
+<h1 data-t="kit"></h1>
+<nav class="views" aria-label="Kit DottWatch">
+<a id="navStyle" href="#estilos" data-t="styles"></a>
+<a id="navCompare" href="#fichas" data-t="compare"></a>
+<a id="navCatalog" href="#catalogo" data-t="catalog"></a>
+</nav>
+<button class="btn primary" id="plan" data-t="plan"></button>
+</div>
+<section id="estilos" aria-label="Estilos / Styles">
 <div class="showcase">
 <div class="guide">
-<div class="styleHead"><h2 id="styleName"></h2><span class="badge" id="tag"></span></div>
-<p id="description"></p>
-<div id="swatches"></div>
-<div class="foot"><button type="button" id="allCopy" class="btn primary" data-t="allCopy"></button><button type="button" id="pairCopy" class="btn" data-t="pair"></button><button type="button" class="text" id="share" data-t="link"></button></div>
+<h2 data-t="stylePrompt"></h2>
+<div id="tabs" role="group" aria-label="Estilos / Styles"></div>
+<div class="foot"><button class="btn" id="allCopy" data-t="allCopy"></button><button class="text" id="share" data-t="link"></button></div>
+<details class="settings">
+<summary data-t="details"></summary>
+<div class="styleHead"><b id="styleName"></b><span id="tag"></span></div>
+<p id="description"></p><div id="swatches"></div>
+<h3 data-t="base"></h3><div id="brand"></div><p data-t="brand"></p><p data-t="rules"></p>
+</details>
 </div>
-<div class="demo"><div class="videolabel"><b data-t="caption"></b><span>12 s</span></div><video id="type" controls playsinline preload="none"></video></div>
-<div class="demo"><div class="videolabel"><b id="which"></b><span>7 s</span></div><video id="opener" controls playsinline preload="none"></video></div>
+<div class="demo"><div class="videolabel"><b data-t="caption"></b></div><video id="type" controls playsinline preload="metadata"></video><button class="text" id="pairCopy" data-t="pair"></button></div>
+<div class="demo"><div class="videolabel"><label for="models" data-t="introLabel"></label><select id="models"></select></div><video id="opener" controls playsinline preload="metadata"></video><button class="text" id="copyIntro" data-t="copyIntro"></button></div>
 </div>
+<div class="tiny"><p id="modelDescription"></p><a class="text" href="#todos-videos" id="allIntros" data-t="allIntros"></a></div>
 </section>
-<section id="fichas" aria-labelledby="compareHead">
-<div class="row"><div><h2 id="compareHead" data-t="compareHead"></h2><p data-t="compareHint"></p></div>
-<label class="compareLabel"><span data-t="component"></span><select id="compareSelect"></select></label></div>
-<div class="quick" id="compareQuick"></div>
-<div id="compareGrid"></div>
-<div class="compareBottom"><p id="compareNote"></p><button class="text" id="compareLink" data-t="compareLink"></button></div>
+<section id="fichas" hidden aria-label="Comparar / Compare">
+<div class="row compareTools"><select id="compareSelect" aria-label="Elemento do kit / Kit element"></select><button class="text" id="compareLink" data-t="compareLink"></button></div>
+<div id="compareGrid"></div><div class="compareBottom"><p id="compareNote"></p></div>
 </section>
-<section id="vinhetas" aria-labelledby="vtitle">
-<div class="row"><div><h2 id="vtitle" data-t="vTitle"></h2><p data-t="timing"></p></div><a href="#todos-videos" id="allIntros" class="text" data-t="allIntros"></a></div>
-<div class="strip" id="models"></div>
-<div class="opText"><p id="modelDescription"></p><button class="btn" id="copyIntro" data-t="copyIntro"></button></div>
-</section>
-<section id="catalogo" aria-labelledby="ctitle">
-<div class="row">
-<div><h2 id="ctitle" data-t="cat"></h2><p id="result" role="status"></p></div>
-<div class="search"><input id="search" type="search" autocomplete="off" aria-label="Buscar / Search"><select id="styleFilter" aria-label="Estilo / Style"></select></div>
+<section id="catalogo" hidden aria-label="Catálogo / Catalogue">
+<div class="search">
+<input id="search" type="search" autocomplete="off" aria-label="Buscar / Search">
+<select id="filters" aria-label="Categoria / Category"></select>
+<select id="styleFilter" aria-label="Estilo / Style"></select>
 </div>
-<div id="filters" class="filters" role="group" aria-label="Filtros / Filters"></div>
+<div class="pageBar"><span id="result" role="status"></span><div class="pager"><button type="button" id="backPage" aria-label="Anterior / Previous">←</button><span id="pageNo"></span><button type="button" id="forwardPage" aria-label="Próxima / Next">→</button></div></div>
 <div id="grid"></div>
 <div id="empty" hidden><p data-t="no"></p><button class="btn" id="clear" data-t="reset"></button></div>
 </section>
-<section id="guia">
-<details><summary data-t="base"></summary><div id="brand"></div><p data-t="brand"></p><p data-t="rules"></p>
-<div class="refs"><a href="guia/regras-canal-dott-565a2b.html" data-t="previous"></a><a class="library-button" href="biblioteca/index.html" data-portal-route="library" data-t="library"></a></div></details>
-<details id="legendas-em-teste"><summary data-t="legacy"></summary><p data-t="history"></p><div class="history" id="archive"></div></details>
-<details><summary data-t="resources"></summary><p data-t="resourcesNote"></p><div class="refs" id="refs"></div></details>
-</section>
 </main>
-<footer><strong>DOTT WATCH LAB</strong><a href="#estilos" data-t="top"></a></footer>
 <dialog id="player"><div class="dialogTop"><strong id="topic"></strong><button class="quit" aria-label="Fechar / Close">×</button></div>
 <div id="modalStyles" role="group" aria-label="Paleta / Palette"></div><div class="playerBody"><video controls playsinline id="watch"></video><div class="info"><h2 id="title"></h2><p id="about"></p><p class="example" id="command"></p>
 <button class="btn primary" id="copy" data-t="copy"></button><div class="refs" id="downloads"></div></div></div>
