@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Preço com desconto — Dott Watch Lab</title>
+<script src="../dott-lista-v1/assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: GeorgiaLocal; src: url('../dott-lista-v1/assets/fonts/Georgia-Italic.ttf'); font-style: italic; }
+@font-face { font-family: Jakarta; src: url('../dott-lista-v1/assets/fonts/PlusJakartaSans.ttf'); font-weight: 200 800; }
+* { box-sizing: border-box; }
+body { margin: 0; background: transparent; }
+#root { position: relative; width: 360px; height: 640px; color: #f0f7f2; font-family: Jakarta, sans-serif; }
+#panel {
+  position: absolute; left: 42px; bottom: 92px; width: 276px;
+  padding: 14px 12px 15px; text-align: center;
+  border-block: 1px solid #769b80;
+  background: linear-gradient(90deg, #0a2016e8, #0a2016f5, #0a2016e8);
+}
+#name { margin: 0; font: italic 20.4px/1.1 GeorgiaLocal, Georgia, serif; }
+#reference { margin: 3px 0 0; color: #adc8b8; font: 600 10px/1.3 Jakarta, sans-serif; }
+#reference:empty { display: none; }
+#payment { display: block; margin-top: 2px; color: #f0f7f2; font: 700 10px/1.3 Jakarta, sans-serif; letter-spacing: 1px; }
+#original { margin: 7px 0 0; color: #adc8b8; font: 500 13px/1.3 Jakarta, sans-serif; }
+#discounted { margin: 3px 0 0; color: #7dcba0; font: 800 31px/1.14 Jakarta, sans-serif; font-variant-numeric: tabular-nums; }
+#coupon { margin: 7px 0 0; font: 700 12px/1.3 Jakarta, sans-serif; }
+#coupon [data-var-text='coupon'] { font-size: 14.4px; }
+#store { margin: 4px 0 0; color: #adc8b8; font: 600 10px/1.3 Jakarta, sans-serif; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<main id="root" data-composition-id="preco-com-desconto" data-start="0" data-duration="5.6" data-width="360" data-height="640">
+  <section class="clip" id="panel" data-start="0" data-duration="5.6" data-track-index="0">
+    <div id="identity"><h1 id="name" data-var-text="model">Seiko Presage Negroni</h1><p id="reference" data-var-text="reference"></p></div>
+    <p id="original"><s data-var-text="originalPrice">R$ 3.799</s></p>
+    <p id="discounted"><span data-var-text="discountedPrice">R$ 3.609,05</span><span id="payment">À VISTA</span></p>
+    <p id="coupon">CUPOM: <span data-var-text="coupon">DOTTWATCHES</span></p>
+    <p id="store"><span data-var-text="store">OREUM</span> • <span data-var-text="discount">5% DE DESCONTO</span></p>
+  </section>
+</main>
+<script>
+window.__timelines = window.__timelines || {};
+const timeline = gsap.timeline({ paused: true });
+timeline.fromTo('#panel', { opacity: 0, y: 9 }, { opacity: 1, y: 0, duration: .55, ease: 'power2.out' }, 0);
+timeline.fromTo('#identity', { opacity: 0, y: 5 }, { opacity: 1, y: 0, duration: .7, ease: 'power2.out' }, .22);
+timeline.fromTo('#original', { opacity: 0 }, { opacity: 1, duration: .5 }, .5);
+timeline.fromTo('#discounted', { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: .5 }, .7);
+timeline.fromTo('#coupon, #store', { opacity: 0 }, { opacity: 1, duration: .35, stagger: .12 }, 1);
+timeline.to('#panel', { opacity: 0, y: -5, duration: .4, ease: 'power2.in' }, 5.15);
+window.__timelines['preco-com-desconto'] = timeline;
+</script>
+<script>
+if(window.top===window.self){
+ const page=new URLSearchParams(location.search);
+ if(page.get('referencia')==='1')document.getElementById('reference').textContent='SRPE41J1';
+ Object.assign(document.body.style,{background:'#17291f',display:'grid',placeItems:'center',minHeight:'100vh'});
+ document.fonts.ready.then(()=>timeline.seek(2));
+ document.body.title='Clique para repetir / Click to replay';
+ document.body.onclick=()=>timeline.restart();
+ timeline.eventCallback('onComplete',()=>timeline.pause(2));
+}
+</script></body>
+</html>
