@@ -5,6 +5,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const lang=document.documentElement.lang==='en'?'en':'pt', en=lang==='en', say=(pt,us)=>en?us:pt;
 const file=en?'index-en.html':'index.html';
 const T={
+ formats:['Formatos','Formats'],trio:['Short com três hooks · kits completos','Short with three hooks · full kits'],
  skip:['Ir ao catálogo','Jump to catalogue'],kit:['Kit DottWatch','DottWatch kit'],studio:['Capas','Thumbnails'],library:['Biblioteca completa','Full library'],
  styles:['Estilos','Styles'],compare:['Comparar','Compare'],catalog:['Catálogo','Catalogue'],plan:['Montar pedido','Build a brief'],
  stylePrompt:['Escolha a paleta','Choose a palette'],details:['Cores e tipografia','Colors and type'],introLabel:['Vinheta','Intro'],
@@ -16,7 +17,7 @@ const T={
  kitBase:['Kit do vídeo','Video kit'],baseHint:['Os ajustes por hook têm prioridade.','Individual hook choices take priority.'],
  how:['Escolha um ou mais hooks. O primeiro começa com a vinheta em exibição. Legenda e título podem variar separadamente. Deixe em “Manter” para preservar a edição.','Choose one or more hooks. The first starts with the current intro. You can vary captions and titles independently. Select “Keep” to preserve the current edit.']
 };
-const groups={all:['Tudo','All'],grafica:['Cards e notas','Cards and notes'],tipo:['Legendas e títulos','Captions and titles'],vinhetas:['Vinhetas','Intros'],series:['Séries e Reels','Series and Reels'],youtube:['YouTube','YouTube'],movimento:['Movimento e leitura','Motion and readability'],listas:['Vinheta anterior','Original intro']};
+const groups={all:['Tudo','All'],'video-lista':['Vídeo de Lista','Watch lists'],grafica:['Cards e notas','Cards and notes'],tipo:['Legendas e títulos','Captions and titles'],vinhetas:['Vinhetas','Intros'],series:['Séries e Reels','Series and Reels'],youtube:['YouTube','YouTube'],movimento:['Movimento e leitura','Motion and readability'],listas:['Vinheta anterior','Original intro']};
 const names={classica:'Classic',mostrador:'Dial',janela:'Window',assinatura:'Signature',faixas:'Bands'};
 const motions={
  classica:['Dois filetes se abrem e o título sobe até o centro.','Two rules open as the title rises into the center.'],
@@ -133,7 +134,7 @@ function buildGrid(){
   const img=node('img');img.loading='lazy';img.alt='';img.src=media(k,'jpg');art.style.setProperty('--poster','url("'+img.src+'")');
   art.append(img,node('span','play','▶  '+String(r.seconds).replace('.',en?'.':',')+' s'));
   body.append(node('span','tag',tag),node('h3','',title));card.append(art,body);$('#grid').append(card);
-  card.dataset.search=norm([k.replaceAll('-',' '),...groups[r.group],title,desc,...(r.model?[models[r.model],names[r.model],'list intro abertura hook vinheta']:[...r.pt.slice(0,2),...r.en.slice(0,2)])].join(' '));
+  card.dataset.search=norm([k.replaceAll('-',' '),...groups[r.group],title,desc,k.startsWith('preco-')?'preço à vista cash price':'',...(r.model?[models[r.model],names[r.model],'list intro abertura hook vinheta']:[...r.pt.slice(0,2),...r.en.slice(0,2)])].join(' '));
  }
  $('#search').placeholder=say('Buscar nome ou aplicação','Search by name or use');
  $('#search').oninput=update;filter.onchange=()=>{style=filter.value||'dott';showStyle();if(filter.value&&['movimento','listas'].includes(group))group='all';update()};
@@ -195,7 +196,7 @@ function themedText(k,s){
  const [name,description,command]=get(k);
  if(!items[k].kits)return [name,description,command];
  const spec=k==='specs'||k==='estudo-ficha';
- return [name+' · '+styles[s],spec?say(...fnotes[s]):description,command+say(' Aplique a paleta '+styles[s]+' a esta peça.',' Apply the '+styles[s]+' palette to this element.')+(spec?' '+say(...fnotes[s]):'')];
+ return [name+' · '+styles[s],spec?say(...fnotes[s])+(s!=='dott'?say(' Proposta em avaliação.',' Proposal under review.'):''):description,command+say(' Aplique a paleta '+styles[s]+' a esta peça.',' Apply the '+styles[s]+' palette to this element.')+(spec?' '+say(...fnotes[s]):'')];
 }
 function setKit(k,reset=true){
  style=k;
@@ -208,7 +209,7 @@ function optionTag(s){
 function drawCompare(){
  const k=compareKey, grid=$('#compareGrid');grid.replaceChildren();grid.dataset.key=k;
  $('#compareSelect').value=k;
- const sheet=k==='specs'||k==='estudo-ficha';
+ const sheet=k==='specs'||k==='estudo-ficha'||k==='lista-comparativo';
  for(const [s,name] of Object.entries(styles)){
   const b=button('compareCard','',()=>show(k,s,true));
   b.dataset.style=s;
@@ -219,7 +220,7 @@ function drawCompare(){
   b.append(holder,label);if(sheet)b.append(node('span','compareDesc',say(...treatments[s])));
   grid.append(b);
  }
- $('#compareNote').textContent=sheet?say('A ficha DOTT continua em marfim. As demais mantêm a ordem de leitura e a entrada linha a linha.','The DOTT card keeps its ivory panel. The other palettes preserve the reading order and row-by-row reveal.'):say('Abra qualquer prévia e troque a paleta no player para comparar o mesmo instante.','Open any preview and change the palette in the player to compare the same moment.');
+ $('#compareNote').textContent=k==='lista-comparativo'?say('As cinco versões da ficha comparativa de Lista estão aprovadas.','All five list comparison cards are approved.'):sheet?say('A ficha DOTT continua em marfim. As quatro adaptações são propostas em avaliação.','The DOTT card keeps its ivory panel. The four alternatives are proposals under review.'):say('Abra qualquer prévia e troque a paleta no player para comparar o mesmo instante.','Open any preview and change the palette in the player to compare the same moment.');
 }
 function compareRoute(){
  return compareKey==='specs'?'#fichas':'#comparar/'+compareKey;
@@ -331,8 +332,20 @@ function buildPlan(){
  select(baseKit,'',keep);
  for(const s in styles)select(baseKit,s,styles[s]);
  baseKit.onchange=()=>{dirty=true;brief()};
+ const trio=$('#threeHooks'),second=$('#secondKit'),third=$('#thirdKit');
+ for(const k in styles)if(k!=='dott'){select(second,k,styles[k]);select(third,k,styles[k])}
+ second.value='marfim';third.value='grafite';
+ const keepDistinct=()=>{for(const x of third.options)x.disabled=x.value===second.value;if(third.value===second.value)third.value=Array.from(third.options).find(x=>!x.disabled).value};
+ trio.onchange=second.onchange=third.onchange=()=>{dirty=true;keepDistinct();brief()};
  function brief(){
   const lines=[];
+  $('#trioOptions').hidden=!trio.checked;
+  for(const el of [choices,baseKit.parentElement,$('#baseHint'),$('#builder [data-t="how"]')])el.hidden=trio.checked;
+  if(trio.checked){
+   lines.push('Hook 1 · YouTube Shorts · DOTT','Hook 2 · Instagram · '+styles[second.value],'Hook 3 · Instagram · '+styles[third.value],
+    say('Use as três aberturas gravadas com um único corte do corpo. Aplique o kit de cada hook até o fim, incluindo legenda, título, vinheta e cards previstos. Preserve as cores do relógio.','Use the three recorded openings and one shared main edit. Apply each hook’s kit through the end, including planned captions, titles, intro and cards. Preserve the watch colors.'));
+   $('#selection').textContent=lines.join('\n');$('#save').disabled=$('#planCopy').disabled=false;return;
+  }
   if(baseKit.value)lines.push(fullBrief(baseKit.value),say('Ajustes específicos por hook têm prioridade.','Individual hook overrides take priority.'));
   $$('#choices fieldset').forEach((set,i)=>{
    const [m,s,c,t]=Array.from(set.querySelectorAll('select'));
@@ -359,7 +372,7 @@ function buildPlan(){
     const lab=node('label','',label),sel=node('select');sel.name=key;
     if(key!=='estilo')select(sel,'',keep);
     for(const [id,title] of Object.entries(opts))select(sel,id,key==='modelo'?modelName(id):title);
-    if(i===1&&key==='modelo')sel.value=model;
+    if(i===1&&key==='modelo'&&($('#formatos').hidden||location.hash.includes('video-de-lista')))sel.value=model;
     if(key==='estilo')sel.value=style;
     lab.append(sel);set.append(lab);
    }
@@ -378,7 +391,11 @@ $$('[data-portal-route]').forEach(a=>a.href=({kit:'',editor:'capas/',library:'bi
 try{localStorage.setItem('dott.portal.language',lang)}catch{}
 const initial=hashState();
 makeStyles();showStyle();buildGrid();buildCompare();buildPlayer();buildPlan();
-const sections={estilos:'navStyle',fichas:'navCompare',catalogo:'navCatalog'};
+const formats=window.initFormats({items,styles,t:say,get,norm,media,stem,node,button,copy,url,optionTag,
+ setStyle:s=>{if(style!==s){style=s;showStyle();if($('#styleFilter').value)$('#styleFilter').value=s;update()}},
+ openItem:(k,s)=>{if(!items[k].kits&&!visible.includes(k)){group='all';$('#styleFilter').value=$('#search').value='';update()}show(k,s,!!items[k].kits)}
+});
+const sections={formatos:'navFormats',estilos:'navStyle',fichas:'navCompare',catalogo:'navCatalog'};
 function reveal(view){
  document.querySelectorAll('video').forEach(v=>{if(!v.paused)v.pause()});
  for(const [key,link] of Object.entries(sections)){
@@ -390,17 +407,19 @@ function reveal(view){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function goView(view){
- const hash=view==='estilos'?route():view==='fichas'?compareRoute():'#catalogo';
+ const hash=view==='formatos'?'#formatos'+(style==='dott'?'':'/todos/'+style):view==='estilos'?route():view==='fichas'?compareRoute():'#catalogo';
  if(view==='fichas')drawCompare();
  if(location.hash!==hash){try{history.pushState(null,'',hash)}catch{}}
+ if(view==='formatos'){formats.reset();formats.render(style)}
  reveal(view);
 }
 function readView(key){
  const arg=location.hash.slice(1).split('/')[1];
- if(key==='comparar'||key==='fichas'){
+ if(!key||key==='formatos'){reveal('formatos');formats.render(style)}else if(key==='comparar'||key==='fichas'){
   compareKey=kitKeys.includes(arg)?arg:'specs';drawCompare();reveal('fichas');
  }else if(key==='catalogo'||key==='todos-videos'){
-  if(key==='todos-videos')intros();
+  if(key==='catalogo'&&arg==='video-lista'){group='video-lista';$('#styleFilter').value='';$('#search').value='';update()}
+  else if(key==='todos-videos')intros();
   else if(group==='vinhetas'&&!$('#styleFilter').value){group='all';update()}
   reveal('catalogo');
  }else{

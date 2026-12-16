@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark"><title>Kit DottWatch · Dott Watch Lab</title>
-<meta name="description" content="Explore os cinco estilos do Dott Watch Lab, combine vinhetas e encontre modelos para a edição.">
+<meta name="description" content="Veja seis formatos de vídeo e os cinco estilos do Dott Watch Lab, combine vinhetas e encontre modelos para a edição.">
 <link rel="stylesheet" href="assets/portal-theme.css">
 <link rel="stylesheet" href="assets/kit.css">
 <script defer src="assets/kit-data.js"></script>
+<link rel="stylesheet" href="assets/formatos.css">
+<script defer src="assets/formatos_dados.js"></script>
+<script defer src="assets/formatos.js"></script>
 <script defer src="assets/kit.js"></script>
 </head>
 <body data-portal="kit" data-portal-base="">
@@ -24,13 +27,15 @@
 <div class="head">
 <h1 data-t="kit"></h1>
 <nav class="views" aria-label="Kit DottWatch">
+<a id="navFormats" href="#formatos" data-t="formats"></a>
 <a id="navStyle" href="#estilos" data-t="styles"></a>
 <a id="navCompare" href="#fichas" data-t="compare"></a>
 <a id="navCatalog" href="#catalogo" data-t="catalog"></a>
 </nav>
 <button class="btn primary" id="plan" data-t="plan"></button>
 </div>
-<section id="estilos" aria-label="Estilos / Styles">
+<section id="formatos" aria-label="Formatos / Formats"></section>
+<section hidden id="estilos" aria-label="Estilos / Styles">
 <div class="showcase">
 <div class="guide">
 <h2 data-t="stylePrompt"></h2>
@@ -69,7 +74,9 @@
 <div class="bottom"><button id="prev" class="text" data-t="prev"></button><output id="counter"></output><button id="next" class="text" data-t="next"></button></div></dialog>
 <dialog id="builder">
 <div class="dialogTop"><strong data-t="plan"></strong><button class="quit" aria-label="Fechar / Close">×</button></div>
-<p data-t="how"></p><label class="kitBase"><span data-t="kitBase"></span><select id="baseKit"></select></label><small id="baseHint" data-t="baseHint"></small><div id="choices"></div><p class="example" id="selection" aria-live="polite"></p>
+<p data-t="how"></p>
+<label class="kitBase"><span data-t="trio"></span><input id="threeHooks" type="checkbox"></label>
+<div id="trioOptions" class="ft-choices" hidden><label>Hook 2 <select id="secondKit"></select></label><label>Hook 3 <select id="thirdKit"></select></label></div><label class="kitBase"><span data-t="kitBase"></span><select id="baseKit"></select></label><small id="baseHint" data-t="baseHint"></small><div id="choices"></div><p class="example" id="selection" aria-live="polite"></p>
 <div class="foot"><button class="btn primary" id="planCopy" data-t="copy"></button><button class="btn" id="save" data-t="save"></button></div>
 </dialog>
 <output id="flash" role="status" hidden></output>
