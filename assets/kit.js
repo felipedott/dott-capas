@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll
 const lang=document.documentElement.lang==='en'?'en':'pt', en=lang==='en', say=(pt,us)=>en?us:pt;
 const file=en?'index-en.html':'index.html';
 const T={
- formats:['Formatos','Formats'],trio:['Short com três hooks · kits completos','Short with three hooks · full kits'],
+ flow:['Fluxo','Workflow'],formats:['Formatos','Formats'],trio:['Short com três hooks · kits completos','Short with three hooks · full kits'],
  skip:['Ir ao catálogo','Jump to catalogue'],kit:['Kit DottWatch','DottWatch kit'],studio:['Capas','Thumbnails'],library:['Biblioteca completa','Full library'],
  styles:['Estilos','Styles'],compare:['Comparar','Compare'],catalog:['Catálogo','Catalogue'],plan:['Montar pedido','Build a brief'],
  stylePrompt:['Escolha a paleta','Choose a palette'],details:['Cores e tipografia','Colors and type'],introLabel:['Vinheta','Intro'],
@@ -395,7 +395,61 @@ const formats=window.initFormats({items,styles,t:say,get,norm,media,stem,node,bu
  setStyle:s=>{if(style!==s){style=s;showStyle();if($('#styleFilter').value)$('#styleFilter').value=s;update()}},
  openItem:(k,s)=>{if(!items[k].kits&&!visible.includes(k)){group='all';$('#styleFilter').value=$('#search').value='';update()}show(k,s,!!items[k].kits)}
 });
-const sections={formatos:'navFormats',estilos:'navStyle',fichas:'navCompare',catalogo:'navCatalog'};
+
+// The public guide contains editorial prompts only. No project records or media inventory.
+function renderFlow(){
+ const pane=$('#fluxo'), [,current,kind]=location.hash.split('/');
+ const entries=[
+  ['review-relogios',say('Review longo','Long review'),say('Mostre cada detalhe quando a fala pedir. Volte à câmera nas viradas pessoais e reserve um plano forte para fechar. Use 65–85% de B-roll como referência flexível.','Show details as they come up. Return to camera for personal observations and save a strong closing shot. Treat 65–85% B-roll as a flexible guide.')],
+  ['mini',say('Mini-review','Mini review'),say('Demonstre uma ideia por vez. Se duas medidas ajudarem, mantenha a ficha abaixo do mostrador.','Demonstrate one idea at a time. If two measurements help, keep the spec strip below the dial.')],
+  ['video-de-lista',say('Vídeo de Lista','Watch list'),say('Escolha o subformato pela fala. Confira ordem, versões, moedas e condições. Marque a vinheta aos 5 segundos de cada abertura, com duração de 5,7 segundos.','Use the narration to identify the list type. Check order, variants, currencies and terms. Place the 5.7-second intro five seconds into each opening.')],
+  ['giro-da-semana',say('Giro da Semana','Weekly roundup'),say('Use a montagem B por bloco. Preserve o humor e apresente a marca antes das fotos. Na tela dividida, um relógio por vez e sem preço.','Use edit B for each story. Preserve the joke and introduce the brand before the stills. On split screen, show one watch at a time and leave out prices.')],
+  ['opiniao-sobre-relogios',say('Opinião','Opinion'),say('Deixe a tese conduzir a montagem. Preserve o gesto e retorne à câmera para a conclusão.','Let the argument lead. Keep the gesture and return to camera for the conclusion.')],
+  ['passa-no-debito','Passa no Débito',say('Compare câmera, produto e reação sobre a mesma fala. Use a assinatura uma vez e movimento suave nas fotos em tela cheia.','Compare presenter, product and reaction openings over the same speech. Use one signature and gentle motion on full-screen stills.')],
+  ['unboxing','Unboxing',say('Preserve a abertura, a revelação e o som da caixa. Depois, combine a estrutura A, os detalhes C e o encerramento D.','Preserve the opening, reveal and natural box sounds. Then combine structure A, details C and ending D.')]
+ ];
+ const stages=[
+  ['retomar',say('Retomar','Resume'),say('Qual foi a última decisão?','What was the last decision?'),say('Confira a versão escolhida e a próxima ação. Sinalize qualquer divergência antes de editar.','Check the chosen version and next action. Flag discrepancies before editing.'),say('Onde paramos? Resuma a etapa, a última decisão confirmada e o próximo passo. Não altere o projeto.','Where did we stop? Summarize the stage, last confirmed decision and next step. Leave the project unchanged.')],
+  ['corte',say('Corte bruto','Rough cut'),say('A fala funciona sozinha?','Does the speech stand on its own?'),say('Compare as tomadas pela intenção. Confira os finais de palavra e os respiros na emenda.','Compare the intent of each take. Check word endings and breaths at each join.'),say('Prepare só o corte bruto. Reaproveite a transcrição da mesma gravação, preserve o ritmo natural e marque as aberturas realmente gravadas.','Prepare the rough cut only. Reuse the transcript of the same recording, keep natural pacing and mark the openings actually recorded.')],
+  ['imagens','B-roll',say('Qual plano comprova a fala?','Which shot supports the point?'),say('Confira referência, cor, gesto, orientação e intervalo útil. Use imagens disponíveis na resolução original.','Check reference, color, gesture, orientation and usable range. Use available images at original resolution.'),say('Consulte o catálogo pela fala. Liste os planos úteis por trecho e reúna as pastas que preciso baixar em uma única resposta. Deixe as transferências comigo.','Check the catalogue against the narration. List useful shots by passage and tell me which folders to download in one reply. I will handle transfers.')],
+  ['montagem',say('Montagem','Edit'),say('Onde entra o relógio?','When do we see the watch?'),say('Trabalhe sobre o corte escolhido. Abra a prévia do formato para comparar o ritmo e a aplicação das peças.','Build on the chosen cut. Check the format preview for pacing and graphic placement.'),say('Monte a prévia sobre o corte escolhido. Inclua as peças pertinentes à fala e indique lacunas de imagem.','Build the preview from the selected cut. Include relevant graphics and flag any footage gaps.')],
+  ['hooks',say('Hooks e kits','Hooks & kits'),say('Cada abertura tem seu próprio ritmo?','Does each opening have its own rhythm?'),say('Nos Shorts com três hooks, confira as três junções. A identidade acompanha toda a versão, inclusive títulos, legendas e cards quando usados.','For Shorts with three hooks, check all three joins. Apply the chosen style throughout each version, including titles, captions and cards where used.'),say('Use apenas as aberturas gravadas. Para três hooks, mantenha H1 em DOTT para YouTube. Use dois kits alternativos distintos em H2 e H3 para Instagram. Preserve o corpo e recalcule os tempos.','Use recorded openings only. For three hooks, keep H1 in DOTT for YouTube. Use two different alternative kits for H2 and H3 on Instagram. Preserve the body and retime the layers.')],
+  ['acabamento',say('Acabamento','Finishing'),say('O texto funciona em movimento?','Is the text readable in motion?'),say('Leia os textos sobre o quadro mais claro e o mais escuro. Ouça a voz nas entradas de efeitos.','Read the text on the brightest and darkest frames. Listen to the voice when effects come in.'),say('Confira as camadas do kit escolhido, a legibilidade e o sincronismo. Preserve a montagem. Para legendas DOTT, confira o fundo de 60% e o verde progressivo.','Check style consistency, readability and sync. Keep the edit. For DOTT captions, check the 60% background and progressive green highlight.')],
+  ['capas',say('Capas','Thumbnails'),say('O relógio se destaca em tamanho pequeno?','Does the watch stand out at small sizes?'),say('Varie pulso, mesa e macro. Verifique foco, reflexos e espaço para texto.','Vary wrist, tabletop and macro shots. Check focus, glare and room for text.'),say('Separe de 15 a 20 frames distintos do relógio em PNG original, sem rosto. Priorize o B-roll. Entregue só as imagens na pasta de capas do vídeo finalizado. Avise se faltarem opções.','Select 15–20 distinct watch frames at native resolution as PNGs, with no faces. Prioritize B-roll. Deliver only the images in the final video’s thumbnail folder. Flag any shortfall.')],
+  ['reuso',say('Reaproveitar','Reuse'),say('A legenda anterior ficou coberta?','Is the previous caption fully covered?'),say('Parta de um vídeo vertical pronto. Confira a cobertura em cada troca de legenda e a sincronia de áudio.','Start from a finished vertical video. Check coverage at every caption change and verify audio sync.'),say('Preserve a montagem pronta. Gere A com zoom de 110% a 1,02× e B com 105% na velocidade original e outra legenda cobrindo integralmente a anterior.','Keep the finished edit. Create A at 110% zoom and 1.02× speed, and B at 105% and original speed with a different caption style fully covering the old one.')],
+  ['entrega',say('Conferir entrega','Check delivery'),say('O que falta para fechar?','What remains before delivery?'),say('Compare imagem, áudio e duração com a versão escolhida. A conferência é separada da exportação e da publicação.','Compare picture, sound and duration with the chosen version. Export and publishing are separate actions.'),say('Confira a versão escolhida, o som, a resolução e os arquivos de legenda. Indique pendências antes da exportação. Não exporte, publique ou remova arquivos.','Check the chosen version, sound, resolution and caption files. List remaining issues before export. Do not export, publish or remove files.')]
+ ];
+ const active=stages.find(x=>x[0]===current)||stages[0];
+ const form=entries.find(x=>x[0]===kind)||entries[0];
+ const nav=node('nav','flow-steps'), box=node('div','flow-body');
+ nav.setAttribute('aria-label',say('Etapas de edição','Editing stages'));
+ stages.forEach(([key,name],i)=>{
+  const a=node('a');a.href='#fluxo/'+key+'/'+form[0];
+  a.append(node('span',null,String(i+1).padStart(2,'0')),name);
+  if(key===active[0])a.setAttribute('aria-current','step');
+  nav.append(a);
+ });
+ const field=node('label','flow-field',say('Formato','Format')), select=node('select');
+ for(const [key,name] of entries)select.add(new Option(name,key,false,key===form[0]));
+ select.onchange=()=>{location.hash='#fluxo/'+active[0]+'/'+select.value};
+ field.append(select);
+ const preview=node('a','text',say('Ver exemplo','View preview')+' ↗');
+ preview.href='#formatos/'+(form[0]==='mini'?'review-relogios':form[0])+'/'+style+(form[0]==='mini'?'/estudo-mini':'');
+ const top=node('div','row');top.append(field,preview);
+ const title=node('h2',null,active[2]);title.tabIndex=-1;
+ box.append(top,title,node('p','flow-check',active[3]));
+ const brief=node('div','flow-brief'),action=node('button','btn primary',say('Copiar pedido','Copy brief'));
+ const detail=active[0]==='montagem'?' '+form[2]:'';
+ const prompt=form[1]+' · '+active[4]+detail;
+ action.onclick=()=>copy(prompt,action);
+ brief.append(node('p',null,prompt),action);
+ box.append(brief);
+ const previous=pane.contains(document.activeElement)?document.activeElement.tagName:'';
+ pane.replaceChildren(nav,box);
+ if(previous==='SELECT')select.focus({preventScroll:true});
+ else if(previous==='A')nav.querySelector('[aria-current]').focus({preventScroll:true});
+}
+const sections={formatos:'navFormats',fluxo:'navFlow',estilos:'navStyle',fichas:'navCompare',catalogo:'navCatalog'};
 function reveal(view){
  document.querySelectorAll('video').forEach(v=>{if(!v.paused)v.pause()});
  for(const [key,link] of Object.entries(sections)){
@@ -407,15 +461,16 @@ function reveal(view){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function goView(view){
- const hash=view==='formatos'?'#formatos'+(style==='dott'?'':'/todos/'+style):view==='estilos'?route():view==='fichas'?compareRoute():'#catalogo';
+ const hash=view==='fluxo'?'#fluxo':view==='formatos'?'#formatos'+(style==='dott'?'':'/todos/'+style):view==='estilos'?route():view==='fichas'?compareRoute():'#catalogo';
  if(view==='fichas')drawCompare();
+ if(view==='fluxo')renderFlow();
  if(location.hash!==hash){try{history.pushState(null,'',hash)}catch{}}
  if(view==='formatos'){formats.reset();formats.render(style)}
  reveal(view);
 }
 function readView(key){
  const arg=location.hash.slice(1).split('/')[1];
- if(!key||key==='formatos'){reveal('formatos');formats.render(style)}else if(key==='comparar'||key==='fichas'){
+ if(key==='fluxo'){reveal('fluxo');renderFlow()}else if(!key||key==='formatos'){reveal('formatos');formats.render(style)}else if(key==='comparar'||key==='fichas'){
   compareKey=kitKeys.includes(arg)?arg:'specs';drawCompare();reveal('fichas');
  }else if(key==='catalogo'||key==='todos-videos'){
   if(key==='catalogo'&&arg==='video-lista'){group='video-lista';$('#styleFilter').value='';$('#search').value='';update()}

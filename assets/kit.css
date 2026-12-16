@@ -203,3 +203,34 @@ body[data-portal=kit] .settings{border:none!important;border-radius:0!important;
  #grid{gap:14px}.demo .text{font-size:11px}.pageBar{margin:12px 0}
 }
 @media(max-width:375px){.videolabel{flex-direction:column;align-items:flex-start;justify-content:flex-end;min-height:59px}.videolabel b{margin-bottom:9px}#models{max-width:100%;width:100%}#tabs .choice{font-size:10px}}
+
+/* Editing guide */
+#fluxo{display:grid;grid-template-columns:minmax(188px,24%) minmax(0,1fr);gap:clamp(26px,6vw,78px);padding-block:32px}
+.flow-steps{display:grid;align-content:start}
+.flow-steps a{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:600;padding:14px 10px;border-bottom:1px solid var(--rule);color:var(--quiet)}
+.flow-steps span{font-size:11px;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.flow-steps a:hover,.flow-steps [aria-current]{color:var(--green);background:var(--field)}
+.flow-body{max-width:710px}
+.flow-body h2{font:var(--serif);font-size:clamp(29px,3.4vw,46px);margin:32px 0 14px;max-width:23ch;text-wrap:balance}
+.flow-field{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--quiet)}
+.flow-field select{color:var(--paper);max-width:100%}
+.flow-check{color:var(--quiet);line-height:1.7;max-width:60ch}
+.flow-brief{margin-top:28px;padding:clamp(18px,3vw,28px);background:var(--field);border-left:2px solid var(--green);line-height:1.7}
+.flow-brief button{margin-top:20px}
+@media(max-width:1090px){.views{gap:16px}}
+@media(max-width:730px){
+ #fluxo{grid-template-columns:1fr;gap:22px;padding-top:16px}
+ .flow-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .flow-steps a{font-size:12px;padding:8px 2px;min-height:44px;justify-content:center;text-align:center}
+ .flow-steps span{display:none}
+ .flow-field{display:grid;gap:4px}
+ .flow-body .row{align-items:end;gap:8px}
+ .flow-body h2{margin-top:20px}
+ .flow-brief{margin-top:18px}
+}
+@media(max-width:410px){
+ .head .views{gap:4px;flex-wrap:wrap;justify-content:space-between}
+ .head .views a{font-size:clamp(10px,3.02vw,12px)}
+ .flow-field select{padding-inline:6px}
+ .flow-steps a{font-size:11px}
+}
